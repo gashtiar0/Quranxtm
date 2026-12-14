@@ -1,0 +1,27 @@
+name: Probe
+on:
+  push:
+    paths: [ ".github/probe.txt" ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s "https://mp3quran.net/api/v3/reciters?language=ar" -o r.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('r.json'))
+          for r in d['reciters']:
+              if any(k in r['name'] for k in ['كردي','الكردي','بيشوا','پێشەوا','رعد','قادر','كوردي','بشوا']):
+                  for m in r['moshaf']:
+                      print('REC', r['id'], r['name'], '|', m['name'], '|', m['server'], '|', m['surah_total'])
+          PY
+          curl -s "https://mp3quran.net/api/v3/reciters?language=eng" -o e.json
+          python3 -c "
+          import json
+          for r in json.load(open('e.json'))['reciters']:
+              if 'urdi' in r['name'] or 'Peshawa' in r['name'] or 'Raad' in r['name']:
+                  for m in r['moshaf']: print('ENG', r['id'], r['name'], '|', m['server'], m['surah_total'])
+          "
+          for u in "https://api.quran.com/api/v4/resources/recitations" ; do curl -s "$u" | head -c 4000; echo; done
+          curl -s -o /dev/null -w "EVERY %{http_code}\n" -I "https://everyayah.com/data/Raad_Al_Kurdi_128kbps/001001.mp3"
