@@ -1,0 +1,12 @@
+name: Probe
+on:
+  push:
+    paths: [ ".github/probe.txt" ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for n in 01 02 03 04 05 06 07 08 11; do
+            curl -sL -r 0-1000 -o /dev/null -w "AUD $n %{http_code} %{url_effective}\n" "https://archive.org/download/makkah-live.-net-athkar-01/MakkahLive.Net_athkar_$n.mp3"
+          done
