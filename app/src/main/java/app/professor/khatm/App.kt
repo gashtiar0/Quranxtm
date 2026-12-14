@@ -14,5 +14,9 @@ class App : Application() {
         Notifs.createChannels(this)
         if (Prefs.lockEnabled) KhatmService.start(this)
         Scheduler.scheduleAll(this)
+        if (Prefs.adhanEnabled) Thread {
+            app.professor.khatm.audio.Adhan.download(this, Prefs.adhanVoice)
+            app.professor.khatm.audio.Adhan.download(this, Prefs.fajrVoice)
+        }.start()
     }
 }

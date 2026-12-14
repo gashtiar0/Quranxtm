@@ -275,6 +275,10 @@ fun AdhanCard() {
                 Icon(Icons.Rounded.Stop, null); Text("وەستاندن")
             }
         }
+        Button(onClick = {
+            Scheduler.test(ctx, 60)
+            android.widget.Toast.makeText(ctx, "دوای ١ خولەک بانگ لێدەدرێت — مۆبایلەکە قفڵ بکە و چاوەڕێ بکە", android.widget.Toast.LENGTH_LONG).show()
+        }, Modifier.fillMaxWidth()) { Icon(Icons.Rounded.Alarm, null); Spacer(Modifier.width(6.dp)); Text("تاقیکردنەوەی بانگ دوای ١ خولەک") }
         TextButton(onClick = { pick.launch(arrayOf("audio/*")) }, Modifier.fillMaxWidth()) { Text("📁 هەڵبژاردنی دەنگی بانگ لە مۆبایلەکەت") }
         status?.let { Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary) }
     }

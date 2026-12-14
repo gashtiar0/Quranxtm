@@ -72,66 +72,106 @@ object Adhan {
         else -> Uri.parse(url(name))
     }
 
-    fun play(ctx: Context, prayer: Int) {
-        val i = Intent(ctx, AdhanService::class.java).putExtra("prayer", prayer)
-        try { ContextCompat.startForegroundService(ctx, i) } catch (_: Exception) {}
+    /** Returns true if playback was started by some route */
+    fun play(ctx: Context, prayer: Int): Boolean {
+        // 1) the khatm foreground service is already running -> play inside it (always allowed)
+        if (app.professor.khatm.service.KhatmService.running) {
+            try {
+                ctx.startService(Intent(ctx, app.professor.khatm.service.KhatmService::class.java)
+                    .setAction(app.professor.khatm.service.KhatmService.ACTION_ADHAN).putExtra("prayer", prayer))
+                return true
+            } catch (_: Exception) {}
+        }
+        // 2) own media foreground service (allowed right after an exact alarm)
+        return try {
+            ContextCompat.startForegroundService(ctx, Intent(ctx, AdhanService::class.java).putExtra("prayer", prayer)); true
+        } catch (_: Exception) { false }
     }
 
-    fun preview(ctx: Context, name: String) {
-        val i = Intent(ctx, AdhanService::class.java).putExtra("prayer", -1).putExtra("voice", name)
-        try { ContextCompat.startForegroundService(ctx, i) } catch (_: Exception) {}
-    }
+    fun preview(ctx: Context, name: String) { AdhanPlayback.start(ctx, -1, name) }
 
-    fun stop(ctx: Context) { ctx.stopService(Intent(ctx, AdhanService::class.java)) }
+    fun stop(ctx: Context) { AdhanPlayback.stop(ctx) }
 }
 
-class AdhanService : Service() {
+/** Plays the adhan with a notification that has a stop button. Usable from any running service. */
+object AdhanPlayback {
     private var mp: MediaPlayer? = null
+    const val NOTIF = 79
+
+    fun notification(ctx: Context, prayer: Int, voice: String): android.app.Notification {
+        val title = if (prayer >= 0) "کاتی نوێژی ${PrayerTimes.NAMES[prayer]} 🕌" else "گوێگرتن لە بانگ"
+        val stopPi = PendingIntent.getBroadcast(ctx, 77, Intent(ctx, AdhanStopReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
+        return NotificationCompat.Builder(ctx, Notifs.CH_PRAYER)
+            .setSmallIcon(R.drawable.ic_notif).setColor(0xFF0F5C46.toInt())
+            .setContentTitle(title)
+            .setContentText("${Adhan.VOICES[voice] ?: ""} · ${Prefs.city}")
+            .setContentIntent(Notifs.openApp(ctx, "prayer", 78))
+            .addAction(0, "وەستاندنی بانگ", stopPi)
+            .setDeleteIntent(stopPi)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setSilent(true)
+            .build()
+    }
+
+    /** Returns false if the audio source could not be prepared */
+    fun start(ctx: Context, prayer: Int, voiceOverride: String?, postNotification: Boolean = true): Boolean {
+        Prefs.init(ctx); Notifs.createChannels(ctx)
+        val voice = voiceOverride ?: Adhan.voiceFor(prayer.coerceAtLeast(0))
+        stopPlayer()
+        if (postNotification && Notifs.canPost(ctx)) {
+            try { androidx.core.app.NotificationManagerCompat.from(ctx).notify(NOTIF, notification(ctx, prayer, voice)) } catch (_: SecurityException) {}
+        }
+        val src = Adhan.source(ctx, voice) ?: return false
+        val app = ctx.applicationContext
+        mp = MediaPlayer().apply {
+            setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            setWakeMode(app, android.os.PowerManager.PARTIAL_WAKE_LOCK)
+            try {
+                setDataSource(app, src)
+                val v = Prefs.adhanVolume / 100f; setVolume(v, v)
+                setOnPreparedListener { it.start() }
+                setOnCompletionListener { stop(app) }
+                setOnErrorListener { _, _, _ ->
+                    // e.g. no internet for a voice that was never downloaded: fall back to the default notification sound
+                    stop(app); Notifs.show(app, 300 + prayer.coerceAtLeast(0), Notifs.CH_PRAYER, "کاتی نوێژی ${PrayerTimes.NAMES[prayer.coerceAtLeast(0)]} 🕌",
+                        "ئێستا کاتی بانگە لە ${Prefs.city}", "prayer"); true
+                }
+                prepareAsync()
+            } catch (e: Exception) { stop(app); return false }
+        }
+        return true
+    }
+
+    private fun stopPlayer() { try { mp?.stop() } catch (_: Exception) {}; mp?.release(); mp = null }
+
+    fun stop(ctx: Context) {
+        stopPlayer()
+        androidx.core.app.NotificationManagerCompat.from(ctx).cancel(NOTIF)
+        ctx.stopService(Intent(ctx, AdhanService::class.java))
+    }
+
+    fun isPlaying() = try { mp?.isPlaying == true } catch (_: Exception) { false }
+}
+
+/** Foreground service used when the khatm service is not running */
+class AdhanService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Prefs.init(this); Notifs.createChannels(this)
         val prayer = intent?.getIntExtra("prayer", 0) ?: 0
         val voice = intent?.getStringExtra("voice") ?: Adhan.voiceFor(prayer.coerceAtLeast(0))
-        val title = if (prayer >= 0) "کاتی نوێژی ${PrayerTimes.NAMES[prayer]} 🕌" else "گوێگرتن لە بانگ"
-        val stopPi = PendingIntent.getBroadcast(this, 77, Intent(this, AdhanStopReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(this, Notifs.CH_PRAYER)
-            .setSmallIcon(R.drawable.ic_notif).setColor(0xFF0F5C46.toInt())
-            .setContentTitle(title)
-            .setContentText("${Adhan.VOICES[voice] ?: ""} · ${Prefs.city}")
-            .setContentIntent(Notifs.openApp(this, "prayer", 78))
-            .addAction(0, "وەستاندنی بانگ", stopPi)
-            .setDeleteIntent(stopPi)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .build()
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
-        try { ServiceCompat.startForeground(this, 79, n, type) } catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
-
-        mp?.release()
-        val src = Adhan.source(this, voice)
-        if (src == null) { stopSelf(); return START_NOT_STICKY }
-        mp = MediaPlayer().apply {
-            setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            try {
-                setDataSource(this@AdhanService, src)
-                val v = Prefs.adhanVolume / 100f; setVolume(v, v)
-                setOnPreparedListener { it.start() }
-                setOnCompletionListener { stopSelf() }
-                setOnErrorListener { _, _, _ -> stopSelf(); true }
-                prepareAsync()
-            } catch (e: Exception) { stopSelf() }
-        }
+        try { ServiceCompat.startForeground(this, AdhanPlayback.NOTIF, AdhanPlayback.notification(this, prayer, voice), type) }
+        catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
+        if (!AdhanPlayback.start(this, prayer, voice, postNotification = false)) stopSelf()
         return START_NOT_STICKY
     }
 
-    override fun onDestroy() {
-        try { mp?.stop() } catch (_: Exception) {}
-        mp?.release(); mp = null
-        super.onDestroy()
-    }
+    override fun onDestroy() { super.onDestroy() }
 }
 
 class AdhanStopReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) { Adhan.stop(ctx) }
+    override fun onReceive(ctx: Context, intent: Intent) { AdhanPlayback.stop(ctx) }
 }

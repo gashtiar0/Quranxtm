@@ -75,7 +75,7 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                 }
                 if (Prefs.lockEnabled) {
                     Label("کەی نیشان بدرێت؟")
-                    ChipRow(listOf("هەڵکردنی شاشە" to 0, "دوای کردنەوەی قفڵ" to 1), Prefs.lockTrigger) { Prefs.lockTrigger = it }
+                    ChipRow(listOf("دوای کردنەوەی قفڵ" to 1, "لەسەر شاشەی قفڵ" to 0, "هەردووکیان" to 2), Prefs.lockTrigger) { Prefs.lockTrigger = it }
                     Label("شێوەی نیشاندان")
                     ChipRow(listOf("کارتی سەر شاشە" to 0, "پڕ بە شاشە" to 1), Prefs.popupStyle) { Prefs.popupStyle = it }
                     Label("شاردنەوەی ئایەت (بۆ لەبەرکردن)")

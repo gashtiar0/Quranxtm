@@ -27,6 +27,22 @@ object Scheduler {
         return PendingIntent.getBroadcast(ctx, req, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
+    private fun setClock(ctx: Context, at: LocalDateTime, p: PendingIntent) {
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        val ms = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setAlarmClock(AlarmManager.AlarmClockInfo(ms, Notifs.openApp(ctx, "prayer", 90)), p); return
+            }
+        } catch (_: SecurityException) {}
+        set(ctx, at, p)
+    }
+
+    /** Fires a test adhan in [seconds] */
+    fun test(ctx: Context, seconds: Int = 60) {
+        setClock(ctx, LocalDateTime.now().plusSeconds(seconds.toLong()), pi(ctx, 120, T_PRAYER, PrayerTimes.PRAYER_IDX[1]))
+    }
+
     private fun set(ctx: Context, at: LocalDateTime, p: PendingIntent) {
         val am = ctx.getSystemService(AlarmManager::class.java)
         val ms = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -60,7 +76,7 @@ object Scheduler {
                 date = date.plusDays(1)
                 t = date.atStartOfDay().plusMinutes(PrayerTimes.todayMinutes(date)[idx].toLong())
             }
-            set(ctx, t, p)
+            setClock(ctx, t, p)
         }
         pi(ctx, 200, T_MULK).let { if (Prefs.notifMulk) set(ctx, nextDaily(Prefs.mulkTime), it) else cancel(ctx, it) }
         pi(ctx, 201, T_MORNING).let { if (Prefs.notifMorning) set(ctx, nextDaily(Prefs.morningTime), it) else cancel(ctx, it) }

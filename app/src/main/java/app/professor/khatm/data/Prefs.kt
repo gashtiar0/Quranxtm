@@ -65,7 +65,7 @@ object Prefs {
 
     // ---- Lock screen ----
     var lockEnabled by p("lockEnabled", true)
-    var lockTrigger by p("lockTrigger", 0)        // 0 = screen on, 1 = after unlock
+    var lockTrigger by p("lockTrigger2", 1)       // 0 = on lock screen, 1 = after unlock, 2 = both
     var ayahsPerShow by p("ayahsPerShow", 1)
     var minGapMin by p("minGapMin", 0)            // 0 = every time
     var quietEnabled by p("quietEnabled", false)
@@ -119,7 +119,7 @@ object Prefs {
     var readerHide by p("readerHide", 2)
 
     // ---- Adhan ----
-    var adhanEnabled by p("adhanEnabled", false)
+    var adhanEnabled by p("adhanEnabled2", true)
     var adhanVoice by p("adhanVoice", "Athan Makkah.mp3")
     var fajrVoice by p("fajrVoice", "Athan Al-fajer - Malek chebae.mp3")
     var adhanMask by p("adhanMask", "11111")     // fajr, dhuhr, asr, maghrib, isha

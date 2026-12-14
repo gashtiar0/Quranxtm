@@ -25,8 +25,18 @@ class KhatmService : Service() {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
-            val want = if (Prefs.lockTrigger == 0) Intent.ACTION_SCREEN_ON else Intent.ACTION_USER_PRESENT
-            if (i.action == want) maybeShow(c)
+            val km = c.getSystemService(android.app.KeyguardManager::class.java)
+            val t = Prefs.lockTrigger
+            when (i.action) {
+                Intent.ACTION_SCREEN_ON -> when {
+                    t == 0 || t == 2 -> maybeShow(c)
+                    !km.isKeyguardLocked -> maybeShow(c)          // phone has no lock screen
+                }
+                Intent.ACTION_USER_PRESENT -> when (t) {
+                    1 -> maybeShow(c)
+                    2 -> if (!AyahLockActivity.visible && System.currentTimeMillis() - Prefs.lastShown > 60_000) maybeShow(c)
+                }
+            }
         }
     }
 
@@ -42,20 +52,30 @@ class KhatmService : Service() {
         } catch (e: Exception) { stopSelf(); return }
         val f = IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT) }
         ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
+        running = true
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_ADHAN) {
+            app.professor.khatm.audio.AdhanPlayback.start(this, intent.getIntExtra("prayer", 0), null)
+            if (!Prefs.lockEnabled) return START_NOT_STICKY
+        }
+        if (intent?.action == ACTION_ADHAN_STOP) { app.professor.khatm.audio.AdhanPlayback.stop(this); return START_STICKY }
         if (!Prefs.lockEnabled) { stopSelf(); return START_NOT_STICKY }
         refresh(this)
         return START_STICKY
     }
 
     override fun onDestroy() {
+        running = false
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
         super.onDestroy()
     }
 
     companion object {
+        const val ACTION_ADHAN = "app.professor.khatm.ADHAN"
+        const val ACTION_ADHAN_STOP = "app.professor.khatm.ADHAN_STOP"
+        @Volatile var running = false
         const val NOTIF_ID = 7
         const val LOCK_NOTIF_ID = 8
 
