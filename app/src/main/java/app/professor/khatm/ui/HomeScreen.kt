@@ -99,6 +99,7 @@ fun HomeScreen(nav: Nav, perms: Perms) {
                         PermButton("١. ڕێگەدان بە ئاگادارکردنەوە") { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
                     if (!perms.overlay) PermButton("٢. پیشاندان لەسەر ئەپەکانی تر") { PermActions.overlay(ctx) }
                     if (!perms.battery) PermButton("٣. لابردنی سنووری پاتری (پێشنیار دەکرێت)") { PermActions.battery(ctx) }
+                    if (!perms.fullScreen) PermButton("٤. ئاگادارکردنەوەی پڕ بە شاشە (بۆ بانگ)") { PermActions.fullScreen(ctx) }
                 }
             }
 

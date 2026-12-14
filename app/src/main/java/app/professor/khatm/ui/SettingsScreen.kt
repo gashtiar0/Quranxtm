@@ -104,9 +104,31 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                 PermRow("پیشاندان لەسەر ئەپەکانی تر", perms.overlay) { PermActions.overlay(ctx) }
                 PermRow("لابردنی سنووری پاتری", perms.battery) { PermActions.battery(ctx) }
                 PermRow("ئاگادارکردنەوەی کاتی ورد", perms.exact) { PermActions.exact(ctx) }
+                PermRow("ئاگادارکردنەوەی پڕ بە شاشە (بۆ شاشەی بانگ)", perms.fullScreen) { PermActions.fullScreen(ctx) }
                 TextButton(onClick = { PermActions.details(ctx) }, Modifier.fillMaxWidth()) {
                     Text("شاومی/ڕیدمی: «پیشاندان لەسەر شاشەی قفڵ» چالاک بکە", textAlign = TextAlign.Center)
                 }
+            }
+
+            // ---------- Adhan test ----------
+            SectionTitle("بانگ")
+            KCard {
+                Text("بانگبێژ: ${app.professor.khatm.audio.Adhan.VOICES[Prefs.adhanVoice] ?: ""} · ${if (Prefs.adhanEnabled) "چالاکە ✓" else "کوژاوەیە"}",
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = { app.professor.khatm.audio.AdhanPlayback.start(ctx, PrayerTimes.next().first, null) },
+                    Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = K.Gold, contentColor = K.EmeraldNight)) {
+                    Icon(Icons.Rounded.Campaign, null); Spacer(Modifier.width(6.dp)); Text("تاقیکردنەوەی بانگ ئێستا", fontWeight = FontWeight.Bold)
+                }
+                OutlinedButton(onClick = {
+                    Prefs.adhanEnabled = true
+                    Scheduler.test(ctx, 60)
+                    android.widget.Toast.makeText(ctx, "دوای ١ خولەک بانگ لێدەدرێت — مۆبایلەکە قفڵ بکە و چاوەڕێ بکە", android.widget.Toast.LENGTH_LONG).show()
+                }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                    Icon(Icons.Rounded.Alarm, null); Spacer(Modifier.width(6.dp)); Text("تاقیکردنەوە دوای ١ خولەک (مۆبایل قفڵ بکە)")
+                }
+                Text("بۆ گۆڕینی بانگبێژ و ڕێکخستنی زیاتر: «کاتەکان» ← بەشی «بانگ»", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             // ---------- Khatm ----------

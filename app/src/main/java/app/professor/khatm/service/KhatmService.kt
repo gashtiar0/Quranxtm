@@ -28,17 +28,37 @@ class KhatmService : Service() {
             val km = c.getSystemService(android.app.KeyguardManager::class.java)
             val t = Prefs.lockTrigger
             when (i.action) {
-                Intent.ACTION_SCREEN_ON -> if (t == 0 || t == 2) maybeShow(c)
-                Intent.ACTION_USER_PRESENT -> when (t) {
-                    1 -> handler.postDelayed({ maybeShow(c, afterUnlock = true) }, 450)
-                    2 -> if (!AyahLockActivity.visible && System.currentTimeMillis() - Prefs.lastShown > 60_000)
-                        handler.postDelayed({ maybeShow(c, afterUnlock = true) }, 450)
+                Intent.ACTION_SCREEN_ON -> {
+                    if (t == 0 || t == 2) maybeShow(c)
+                    if (t == 1 || t == 2) watchUnlock(c, km)
                 }
+                Intent.ACTION_SCREEN_OFF -> handler.removeCallbacksAndMessages(null)
+                Intent.ACTION_USER_PRESENT -> if (t == 1 || t == 2) { handler.removeCallbacksAndMessages(null); unlocked(c) }
             }
         }
     }
 
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Called once per unlock (from USER_PRESENT or from polling the keyguard) */
+    private fun unlocked(c: Context) {
+        val t = Prefs.lockTrigger
+        if (t == 2 && (AyahLockActivity.visible || System.currentTimeMillis() - Prefs.lastShown < 60_000)) return
+        handler.postDelayed({ maybeShow(c, afterUnlock = true) }, 400)
+    }
+
+    /** Some phones (e.g. Samsung) don't reliably deliver USER_PRESENT: poll until the lock screen is gone */
+    private fun watchUnlock(c: Context, km: android.app.KeyguardManager) {
+        handler.removeCallbacksAndMessages(null)
+        val start = System.currentTimeMillis()
+        val r = object : Runnable {
+            override fun run() {
+                if (!km.isKeyguardLocked) { unlocked(c); return }
+                if (System.currentTimeMillis() - start < 120_000) handler.postDelayed(this, 500)
+            }
+        }
+        handler.postDelayed(r, 700)
+    }
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -49,8 +69,9 @@ class KhatmService : Service() {
         try {
             ServiceCompat.startForeground(this, NOTIF_ID, buildNotif(this), type)
         } catch (e: Exception) { stopSelf(); return }
-        val f = IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT) }
-        ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
+        val f = IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_USER_PRESENT) }
+        // these are protected system broadcasts (only the OS can send them); EXPORTED so SystemUI's USER_PRESENT is delivered
+        ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_EXPORTED)
         running = true
     }
 

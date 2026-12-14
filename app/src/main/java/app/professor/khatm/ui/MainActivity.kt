@@ -67,7 +67,7 @@ class Nav {
 }
 
 /** Permission status, refreshed on resume */
-class Perms(val notif: Boolean, val overlay: Boolean, val battery: Boolean, val exact: Boolean) {
+class Perms(val notif: Boolean, val overlay: Boolean, val battery: Boolean, val exact: Boolean, val fullScreen: Boolean = true) {
     val allCore get() = notif && overlay
     companion object {
         fun read(ctx: Context): Perms {
@@ -75,7 +75,8 @@ class Perms(val notif: Boolean, val overlay: Boolean, val battery: Boolean, val 
             val overlay = Settings.canDrawOverlays(ctx)
             val battery = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
             val exact = Build.VERSION.SDK_INT < 31 || ctx.getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms()
-            return Perms(notif, overlay, battery, exact)
+            val fsi = Build.VERSION.SDK_INT < 34 || ctx.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()
+            return Perms(notif, overlay, battery, exact, fsi)
         }
     }
 }
@@ -84,6 +85,9 @@ object PermActions {
     fun overlay(ctx: Context) = tryStart(ctx, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
     fun battery(ctx: Context) = tryStart(ctx, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")))
     fun exact(ctx: Context) { if (Build.VERSION.SDK_INT >= 31) tryStart(ctx, Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))) }
+    fun fullScreen(ctx: Context) {
+        if (Build.VERSION.SDK_INT >= 34) tryStart(ctx, Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")))
+    }
     fun details(ctx: Context) {
         // Xiaomi: "show on lock screen" & "display pop-up windows while running in background"
         val miui = Intent("miui.intent.action.APP_PERM_EDITOR").apply {
