@@ -137,7 +137,7 @@ fun HiddenAyah(text: String, mode: Int, color: Color, size: TextUnit, center: Bo
         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
 }
 
-private class Rec(ctx: Context, val onText: (String, Boolean) -> Unit, val onState: (String?) -> Unit) {
+class Rec(ctx: Context, val onText: (String, Boolean) -> Unit, val onState: (String?) -> Unit) {
     private val app = ctx.applicationContext
     private val handler = Handler(Looper.getMainLooper())
     var active = false

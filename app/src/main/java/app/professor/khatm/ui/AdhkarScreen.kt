@@ -128,6 +128,36 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
     val counted = cat.items.count { it.count > 0 }
     val doneCount = cat.items.indices.count { cat.items[it].count > 0 && remaining[it] == 0 }
     var celebrated by remember { mutableStateOf(false) }
+    val simple = remember { Quran.load(ctx, "ar_simple") }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val active = cat.items.indices.firstOrNull { cat.items[it].count > 0 && remaining[it] > 0 } ?: -1
+    var lastOcc by remember { mutableIntStateOf(0) }
+    var consumed by remember { mutableStateOf(false) }
+    val speaking by app.professor.khatm.audio.Speaker.speaking
+    val playingAyah by app.professor.khatm.audio.AyahPlayer.current
+
+    fun plainOf(d: Dhikr): String = d.quran?.let { r -> (r.first..r.last).joinToString(" ") { simple[it] } } ?: d.arabic
+    fun dec(i: Int, n: Int) {
+        if (i < 0 || n <= 0) return
+        val left = (remaining[i] - n).coerceAtLeast(0)
+        remaining[i] = left
+        vibrate(ctx, if (left == 0) 120 else 18)
+    }
+    val voice = rememberVoiceCounter { t, final ->
+        val i = cat.items.indices.firstOrNull { cat.items[it].count > 0 && remaining[it] > 0 } ?: return@rememberVoiceCounter
+        val d = cat.items[i]
+        val plain = plainOf(d)
+        val short = Words.split(plain).size <= 5
+        if (short) {
+            val occ = VoiceCount.count(t, VoiceCount.anchor(plain))
+            if (occ > lastOcc) { dec(i, occ - lastOcc); lastOcc = occ }
+        } else if (!consumed && VoiceCount.coverage(t, plain) >= (if (final) 0.55f else 0.8f)) { dec(i, 1); consumed = true }
+        if (final) { lastOcc = 0; consumed = false }
+    }
+    LaunchedEffect(active, voice.listening.value) {
+        if (voice.listening.value && active >= 0) { lastOcc = 0; consumed = false; listState.animateScrollToItem(active + 1 + if (celebrated) 1 else 0) }
+    }
+    DisposableEffect(Unit) { onDispose { app.professor.khatm.audio.Speaker.stop() } }
 
     LaunchedEffect(doneCount) {
         if (counted > 0 && doneCount == counted && !celebrated) {
@@ -139,13 +169,25 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar(cat.title, onBack) {
+            if (counted > 0) IconButton(onClick = voice.toggle) {
+                Icon(if (voice.listening.value) Icons.Rounded.MicOff else Icons.Rounded.Mic, "ژماردن بە دەنگ", tint = if (voice.listening.value) K.Gold else Color.White)
+            }
             IconButton(onClick = { cat.items.forEachIndexed { i, d -> remaining[i] = d.count }; celebrated = false }) {
                 Icon(Icons.Rounded.Refresh, "سەرلەنوێ", tint = Color.White)
             }
         }
         LinearProgressIndicator(progress = { if (counted == 0) 1f else doneCount.toFloat() / counted }, modifier = Modifier.fillMaxWidth().height(4.dp),
             color = K.Gold, trackColor = ex.soft)
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (voice.listening.value || voice.msg.value != null) Row(
+            Modifier.fillMaxWidth().background(if (voice.listening.value) BadRed.copy(alpha = 0.15f) else ex.soft).padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.Mic, null, tint = BadRed)
+            Spacer(Modifier.width(8.dp))
+            Text(voice.msg.value ?: "گوێ دەگرێت... زیکرەکە بە دەنگ بڵێ، خۆی دەیژمێرێت", fontSize = 13.sp, modifier = Modifier.weight(1f))
+            TextButton(onClick = voice.toggle) { Text(if (voice.listening.value) "وەستان" else "دەستپێکردن") }
+        }
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Text(if (counted == 0) cat.subtitle else "${cat.subtitle} · ${Ku.num(doneCount)} لە ${Ku.num(counted)} تەواوبوو", fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -171,7 +213,8 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                 Column(
                     Modifier.fillMaxWidth().scale(scale).clip(RoundedCornerShape(22.dp))
                         .background(if (done) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else ex.card)
-                        .border(1.dp, ex.gold.copy(alpha = 0.2f), RoundedCornerShape(22.dp))
+                        .border(if (voice.listening.value && idx == active) 2.dp else 1.dp,
+                            if (voice.listening.value && idx == active) BadRed else ex.gold.copy(alpha = 0.2f), RoundedCornerShape(22.dp))
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                             if (left > 0) { remaining[idx] = left - 1; vibrate(ctx, if (left == 1) 120 else 18) }
                         }
@@ -182,6 +225,25 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                     if (d.kurdish.isNotEmpty()) Text(d.kurdish, fontSize = 14.sp, lineHeight = 24.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (text.isNotEmpty()) {
+                            val sid = "d-$key-$idx"
+                            val isOn = speaking == sid || (d.quran != null && playingAyah in (d.quran ?: IntRange.EMPTY))
+                            Row(
+                                Modifier.clip(CircleShape).background(if (isOn) MaterialTheme.colorScheme.primary else ex.soft)
+                                    .clickable {
+                                        val r = d.quran
+                                        if (r != null) { app.professor.khatm.audio.Speaker.stop(); if (isOn) app.professor.khatm.audio.AyahPlayer.stop() else app.professor.khatm.audio.AyahPlayer.play(ctx, r.first, r.last) }
+                                        else app.professor.khatm.audio.Speaker.speak(ctx, d.arabic, sid)
+                                    }.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(if (isOn) Icons.Rounded.Stop else Icons.Rounded.VolumeUp, null, Modifier.size(18.dp),
+                                    tint = if (isOn) Color.White else MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (isOn) "وەستان" else "خوێندنەوە", fontSize = 12.sp, color = if (isOn) Color.White else MaterialTheme.colorScheme.primary)
+                            }
+                            Spacer(Modifier.width(8.dp))
+                        }
                         if (d.note.isNotEmpty()) Text("📚 ${d.note}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         else Spacer(Modifier.weight(1f))
                         if (!info) Box(
@@ -194,7 +256,10 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                     }
                 }
             }
-            item { Spacer(Modifier.height(30.dp)) }
+            item {
+                app.professor.khatm.audio.Speaker.error.value?.let { Text(it, color = BadRed, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+                Spacer(Modifier.height(30.dp))
+            }
         }
     }
 }
@@ -208,6 +273,16 @@ fun TasbihScreen(onBack: () -> Unit) {
     var count by remember { mutableIntStateOf(0) }
     var rounds by remember { mutableIntStateOf(0) }
     val press = remember { MutableInteractionSource() }
+    var lastOcc by remember { mutableIntStateOf(0) }
+    fun inc() {
+        count++; Prefs.tasbihTotal = Prefs.tasbihTotal + 1
+        if (target > 0 && count >= target) { rounds++; count = 0; vibrate(ctx, 300) } else vibrate(ctx, 15)
+    }
+    val voice = rememberVoiceCounter { t, final ->
+        val occ = VoiceCount.count(t, VoiceCount.anchor(Adhkar.TASBIH[sel].first))
+        if (occ > lastOcc) { repeat(occ - lastOcc) { inc() }; lastOcc = occ }
+        if (final) lastOcc = 0
+    }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar("تەسبیح", onBack) {
@@ -229,10 +304,7 @@ fun TasbihScreen(onBack: () -> Unit) {
                     Modifier.size(210.dp).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(K.Emerald, K.EmeraldDeep)))
                         .islamicPattern(K.Gold.copy(alpha = 0.12f), 36.dp)
-                        .clickable(interactionSource = press, indication = null) {
-                            count++; Prefs.tasbihTotal = Prefs.tasbihTotal + 1
-                            if (target > 0 && count >= target) { rounds++; count = 0; vibrate(ctx, 300) } else vibrate(ctx, 15)
-                        },
+                        .clickable(interactionSource = press, indication = null) { inc() },
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -248,7 +320,21 @@ fun TasbihScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             ChipRow(listOf("٣٣" to 33, "٣٤" to 34, "١٠٠" to 100, "١٠٠٠" to 1000, "بێ سنوور" to 0), target) { target = it; count = 0 }
             Spacer(Modifier.height(10.dp))
-            Text("کرتە لەسەر بازنەکە بکە بۆ ژماردن", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("کرتە لەسەر بازنەکە بکە بۆ ژماردن، یان بە دەنگ بیڵێ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = { lastOcc = 0; voice.toggle() }, shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (voice.listening.value) BadRed else MaterialTheme.colorScheme.primary)) {
+                    Icon(if (voice.listening.value) Icons.Rounded.MicOff else Icons.Rounded.Mic, null); Spacer(Modifier.width(6.dp))
+                    Text(if (voice.listening.value) "وەستانی ژماردن بە دەنگ" else "ژماردن بە دەنگ")
+                }
+                OutlinedButton(onClick = { app.professor.khatm.audio.Speaker.speak(ctx, Adhkar.TASBIH[sel].first, "t$sel") }, shape = RoundedCornerShape(18.dp)) {
+                    Icon(Icons.Rounded.VolumeUp, null); Spacer(Modifier.width(4.dp)); Text("خوێندنەوە")
+                }
+            }
+            if (voice.listening.value) Text("🎙 گوێ دەگرێت — «${Adhkar.TASBIH[sel].first}» بڵێ، هەر جارێک دەژمێردرێت", fontSize = 12.sp,
+                color = BadRed, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            voice.msg.value?.let { Text(it, fontSize = 12.sp, color = BadRed, textAlign = TextAlign.Center) }
         }
     }
 }
