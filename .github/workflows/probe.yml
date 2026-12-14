@@ -1,0 +1,24 @@
+name: Probe
+on:
+  push:
+    paths: [ ".github/probe.txt" ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          curl -sL "https://mp3quran.net/api/v3/reciters?language=ar" -o r.json
+          curl -sL "https://mp3quran.net/api/v3/reciters?language=eng" -o e.json
+          curl -sL "https://mp3quran.net/api/v3/ayat_timing/reads" -o t.json
+          python3 - <<'PY'
+          import json
+          ar=json.load(open('r.json'))['reciters']; en={r['id']:r['name'] for r in json.load(open('e.json'))['reciters']}
+          t=json.load(open('t.json')); timed={x['id'] for x in t}
+          keys=['شوان','فرمان','كرد','كورد','بيشه','بشوا','زانا','ريبين','هيمن','سوران','دلشاد','شيرزاد','كاوه','هاوكار','آراس','ئاراس','رزگار','برزان','نوزاد','شوانى','عبدالله كوردي','ملا']
+          for r in ar:
+              n=r['name']; e=en.get(r['id'],'')
+              if any(k in n for k in keys) or any(k in e.lower() for k in ['kurd','shwan','farman','peshawa','zana','rebin','hemin']):
+                  for m in r['moshaf']:
+                      print('REC', r['id'], n, '|', e, '|', m['id'], m['name'], '|', m['server'], '|', m['surah_total'], '| timed' if m['id'] in timed else '')
+          PY
