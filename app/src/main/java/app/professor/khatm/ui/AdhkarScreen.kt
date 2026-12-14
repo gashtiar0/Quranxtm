@@ -225,7 +225,7 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                     if (d.kurdish.isNotEmpty()) Text(d.kurdish, fontSize = 14.sp, lineHeight = 24.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (text.isNotEmpty()) {
+                        if (d.quran != null) {
                             val sid = "d-$key-$idx"
                             val isOn = speaking == sid || (d.quran != null && playingAyah in (d.quran ?: IntRange.EMPTY))
                             Row(
@@ -327,9 +327,6 @@ fun TasbihScreen(onBack: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = if (voice.listening.value) BadRed else MaterialTheme.colorScheme.primary)) {
                     Icon(if (voice.listening.value) Icons.Rounded.MicOff else Icons.Rounded.Mic, null); Spacer(Modifier.width(6.dp))
                     Text(if (voice.listening.value) "وەستانی ژماردن بە دەنگ" else "ژماردن بە دەنگ")
-                }
-                OutlinedButton(onClick = { app.professor.khatm.audio.Speaker.speak(ctx, Adhkar.TASBIH[sel].first, "t$sel") }, shape = RoundedCornerShape(18.dp)) {
-                    Icon(Icons.Rounded.VolumeUp, null); Spacer(Modifier.width(4.dp)); Text("خوێندنەوە")
                 }
             }
             if (voice.listening.value) Text("🎙 گوێ دەگرێت — «${Adhkar.TASBIH[sel].first}» بڵێ، هەر جارێک دەژمێردرێت", fontSize = 12.sp,
