@@ -112,9 +112,9 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
                 }
             }
             // Mini player
-            AnimatedVisibility(visible = playing || current >= 0, modifier = Modifier.align(Alignment.BottomCenter)) {
+            if (playing || current >= 0) {
                 Row(
-                    Modifier.padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
                         .background(Brush.horizontalGradient(listOf(K.Emerald, K.EmeraldDeep)))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
