@@ -127,6 +127,17 @@ body.dark .tj-f{color:#6b74ff}body.dark .tj-g{color:#5d7fe8}
 .player.show{display:flex}
 .player button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:16px}
 @media (max-width:860px){.player{bottom:76px}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.mbox{background:var(--card);color:var(--text);border-radius:24px;max-width:1000px;width:100%;max-height:94vh;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.mbox{grid-template-columns:1fr}}
+.mbox canvas,.mbox video{width:100%;max-height:70vh;object-fit:contain;border-radius:16px;background:#000;display:block}
+.opt{margin-bottom:12px}.opt>div:first-child{font-size:13px;color:var(--muted);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;padding:6px 12px;font-size:13px}
+.chips button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;padding:0}
+.sw.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--card) inset}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center}
 .kv:last-child{border:0}
 .stat{text-align:center}
@@ -151,6 +162,24 @@ body.dark .tj-f{color:#6b74ff}body.dark .tj-g{color:#5d7fe8}
   <button id="plNext" title="داهاتوو">⏭</button>
   <button id="plStop" title="وەستان">✕</button>
 </div>
+<div class="modal" id="studio"><div class="mbox">
+  <div><canvas id="stCanvas"></canvas><video id="stVideo" controls playsinline style="display:none"></video></div>
+  <div>
+    <div class="row"><h3 class="grow">🎬 وێنە و ڤیدیۆی ئایەت</h3><button class="btn ghost sm" id="stClose">✕</button></div>
+    <div class="muted small" id="stRef" style="margin:4px 0 12px"></div>
+    <div class="opt"><div>شێوە</div><div class="chips" id="stFmt"></div></div>
+    <div class="opt"><div>ڕووکار</div><div class="chips" id="stTheme"></div></div>
+    <div class="opt"><div>ژمارەی ئایەت</div><div class="chips" id="stCount"></div></div>
+    <div class="opt"><label><input type="checkbox" id="stTr" checked> وەرگێڕانی کوردی</label></div>
+    <div class="row" style="flex-wrap:wrap;margin-top:10px">
+      <button class="btn gold" id="stImg">🖼️ دابەزاندنی وێنە</button>
+      <button class="btn" id="stVid">🎬 دروستکردنی ڤیدیۆ بە دەنگ</button>
+    </div>
+    <div id="stStatus" class="small" style="margin-top:12px"></div>
+    <div id="stDl" style="margin-top:10px"></div>
+    <p class="muted small" style="margin-top:12px">ڤیدیۆکە بە دەنگی قورئانخوێنی هەڵبژێردراو (لە ڕێکخستن) دروست دەبێت. لە کاتی دروستکردندا ئەم پەڕەیە دامەخە.</p>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="none"></audio>
 
@@ -273,6 +302,110 @@ $("#plStop").onclick=stopAudio;
 $("#plNext").onclick=()=>{if(playQ&&playQ.i<TOTAL-1)playAyah(playQ.i+1)};
 $("#plPrev").onclick=()=>{if(playQ&&playQ.i>0)playAyah(playQ.i-1)};
 
+
+/* ============================== IMAGE & VIDEO STUDIO ============================== */
+const THEMES=[
+  {n:"زمرودی",bg:["#0F5C46","#04140F"],ar:"#FBF0CF",gold:"#D9B45A",sub:"rgba(255,255,255,.85)",dot:"255,236,190"},
+  {n:"شەوی شین",bg:["#1E3A6E","#070F22"],ar:"#FFFFFF",gold:"#E0B85C",sub:"rgba(255,255,255,.82)",dot:"220,230,255"},
+  {n:"موسحەف",bg:["#FBF3DE","#E6D2A3"],ar:"#2B1D0A",gold:"#9C7430",sub:"#4A3820",dot:"156,116,48"},
+  {n:"مۆر",bg:["#5A3584","#170C24"],ar:"#FFF6E0",gold:"#E2BE6A",sub:"rgba(255,255,255,.82)",dot:"255,230,190"},
+  {n:"ڕەشی زێڕین",bg:["#2A2A2A","#000000"],ar:"#E9C877",gold:"#E3BF63",sub:"rgba(255,255,255,.8)",dot:"227,191,99"},
+  {n:"گوڵی",bg:["#8A3B55","#220C15"],ar:"#FFF1F4",gold:"#E5BE6E",sub:"rgba(255,255,255,.85)",dot:"255,210,220"},
+];
+const FORMATS=[["square",1080,1080,"چوارگۆشە ١:١"],["story",1080,1920,"ستۆری / تیکتۆک ٩:١٦"],["wide",1920,1080,"یوتیوب ١٦:٩"]];
+const ST={i:0,count:1,fmt:0,theme:0,tr:true,busy:false};
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wrapLines(c,text,maxW){const words=text.split(/\s+/).filter(Boolean);const L=[];let line="";for(const w of words){const t=line?line+" "+w:w;if(c.measureText(t).width>maxW&&line){L.push(line);line=w}else line=t}if(line)L.push(line);return L}
+function fitText(c,text,font,maxS,minS,maxW,maxH,lh){for(let sz=maxS;sz>=minS;sz-=2){c.font=font(sz);const L=wrapLines(c,text,maxW);if(L.length*sz*lh<=maxH)return{sz,L}}c.font=font(minS);return{sz:minS,L:wrapLines(c,text,maxW)}}
+function drawCard(c,W,H,o){
+  const th=THEMES[o.theme],U=Math.min(W,H);
+  const g=c.createLinearGradient(0,0,W*.6,H);g.addColorStop(0,th.bg[0]);g.addColorStop(1,th.bg[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  const rg=c.createRadialGradient(W*.75,H*.12,0,W*.75,H*.12,Math.max(W,H)*.75);rg.addColorStop(0,"rgba(217,180,90,.22)");rg.addColorStop(1,"rgba(217,180,90,0)");c.fillStyle=rg;c.fillRect(0,0,W,H);
+  const tm=o.time||0;
+  for(let k=0;k<46;k++){const sx=(k*977)%W,sy=(k*631)%H,sp=8+(k%5)*6;const x=(sx+Math.sin(tm*.6+k)*20+W)%W,y=((sy-tm*sp)%H+H)%H;c.fillStyle=`rgba(${th.dot},${.10+.25*((k%7)/7)*(0.6+0.4*Math.sin(tm*1.5+k))})`;c.beginPath();c.arc(x,y,1.5+(k%3)*1.3,0,7);c.fill()}
+  const m=U*.045;c.strokeStyle=th.gold;c.lineWidth=U*.004;rrect(c,m,m,W-2*m,H-2*m,U*.035);c.stroke();
+  c.globalAlpha=.45;c.lineWidth=U*.0018;rrect(c,m+U*.016,m+U*.016,W-2*m-U*.032,H-2*m-U*.032,U*.026);c.stroke();c.globalAlpha=1;
+  for(const[x,y]of[[m,m],[W-m,m],[m,H-m],[W-m,H-m]]){c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=th.gold;c.fillRect(-U*.012,-U*.012,U*.024,U*.024);c.restore()}
+  c.direction="rtl";c.textAlign="center";c.textBaseline="middle";
+  c.fillStyle=th.gold;c.font=`${Math.round(U*.058)}px AmiriQuran`;c.fillText(`سورة ${o.surah}`,W/2,m+U*.09);
+  const lg=c.createLinearGradient(W*.3,0,W*.7,0);lg.addColorStop(0,"rgba(0,0,0,0)");lg.addColorStop(.5,th.gold);lg.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=lg;c.fillRect(W*.3,m+U*.145,W*.4,Math.max(2,U*.002));
+  const top=m+U*.18,bottom=H-m-U*.15,maxW=W-2*m-U*.12,avail=bottom-top;
+  const trH=o.tr?avail*(H>W?.36:.32):0,gap=o.tr?U*.04:0,arH=avail-trH-gap;
+  const a=o.alpha==null?1:o.alpha;c.globalAlpha=a;
+  const ar=fitText(c,o.ar,sz=>`${sz}px AmiriQuran`,Math.round(U*.085),Math.round(U*.032),maxW,arH,1.85);
+  c.fillStyle=th.ar;c.font=`${ar.sz}px AmiriQuran`;let y=top+(arH-ar.L.length*ar.sz*1.85)/2+ar.sz*.92+(1-a)*U*.02;
+  for(const l of ar.L){c.fillText(l,W/2,y);y+=ar.sz*1.85}
+  if(o.tr){const dy=top+arH+gap/2;c.fillStyle=lg;c.fillRect(W*.3,dy,W*.4,Math.max(2,U*.002));
+    const t=fitText(c,o.tr,sz=>`500 ${sz}px Vazir`,Math.round(U*.044),Math.round(U*.022),maxW,trH-gap/2,1.75);
+    c.fillStyle=th.sub;c.font=`500 ${t.sz}px Vazir`;let y2=dy+gap/2+(trH-gap/2-t.L.length*t.sz*1.75)/2+t.sz*.88;for(const l of t.L){c.fillText(l,W/2,y2);y2+=t.sz*1.75}}
+  c.globalAlpha=1;
+  c.fillStyle=th.gold;c.font=`700 ${Math.round(U*.034)}px Vazir`;c.fillText(o.ref,W/2,H-m-U*.095);
+  c.globalAlpha=.65;c.fillStyle=th.sub;c.font=`${Math.round(U*.024)}px Vazir`;c.fillText("ختمی ئاسان",W/2,H-m-U*.05);c.globalAlpha=1;
+  if(o.progress!=null){const bw=W-2*m-U*.1,bx=m+U*.05,by=H-m-U*.022;c.fillStyle="rgba(255,255,255,.18)";c.fillRect(bx,by,bw,U*.005);c.fillStyle=th.gold;c.fillRect(bx+bw*(1-o.progress),by,bw*o.progress,U*.005)}
+}
+async function studioTexts(){const[ar,tr]=await Promise.all([txt("ar"),txt(S.v.translation)]);const s=surahOf(ST.i);const end=Math.min(ST.i+ST.count-1,SURAH_START[s]-1);
+  const items=[];for(let i=ST.i;i<=end;i++)items.push({i,ar:`${ar[i]} ﴿${kn(ayahOf(i))}﴾`,tr:tr[i]});
+  const refTxt=end>ST.i?`${NAMES[s-1]} · ${kn(ayahOf(ST.i))}-${kn(ayahOf(end))}`:ref(ST.i);return{items,s,refTxt}}
+async function studioPreview(){const[,W,H]=FORMATS[ST.fmt];const cv=$("#stCanvas");cv.width=W;cv.height=H;cv.style.display="block";$("#stVideo").style.display="none";
+  await Promise.all([document.fonts.load("40px AmiriQuran"),document.fonts.load("500 40px Vazir"),document.fonts.load("700 40px Vazir")]);
+  const{items,s,refTxt}=await studioTexts();
+  drawCard(cv.getContext("2d"),W,H,{theme:ST.theme,surah:NAMES[s-1],ar:items.map(x=>x.ar).join(" "),tr:ST.tr?items.map(x=>x.tr).join(" "):"",ref:refTxt,time:1.3});
+  $("#stRef").textContent=refTxt}
+function studioUI(){
+  $("#stFmt").innerHTML=FORMATS.map((f,k)=>`<button data-k="${k}" class="${k===ST.fmt?"on":""}">${f[3]}</button>`).join("");
+  $("#stTheme").innerHTML=THEMES.map((t,k)=>`<button data-k="${k}" title="${t.n}" class="sw ${k===ST.theme?"on":""}" style="background:linear-gradient(135deg,${t.bg[0]},${t.bg[1]})"></button>`).join("");
+  $("#stCount").innerHTML=[1,2,3,5,10].map(n=>`<button data-k="${n}" class="${n===ST.count?"on":""}">${kn(n)}</button>`).join("");
+  $("#stTr").checked=ST.tr}
+function openStudio(i){ST.i=i;ST.count=1;$("#stDl").innerHTML="";$("#stStatus").textContent="";studioUI();$("#studio").classList.add("show");studioPreview()}
+$("#stClose").onclick=()=>{if(ST.busy&&!confirm("ڤیدیۆکە هێشتا دروست دەکرێت. دایبخەیت؟"))return;ST.cancel=true;$("#studio").classList.remove("show")};
+$("#stFmt").onclick=e=>{const b=e.target.closest("button");if(!b||ST.busy)return;ST.fmt=+b.dataset.k;studioUI();studioPreview()};
+$("#stTheme").onclick=e=>{const b=e.target.closest("button");if(!b||ST.busy)return;ST.theme=+b.dataset.k;studioUI();studioPreview()};
+$("#stCount").onclick=e=>{const b=e.target.closest("button");if(!b||ST.busy)return;ST.count=+b.dataset.k;studioUI();studioPreview()};
+$("#stTr").onchange=e=>{ST.tr=e.target.checked;studioPreview()};
+function dlLink(blob,name,label){const u=URL.createObjectURL(blob);return `<a class="btn gold" href="${u}" download="${name}">⬇️ ${label}</a>`}
+$("#stImg").onclick=async()=>{await studioPreview();$("#stCanvas").toBlob(b=>{const s=surahOf(ST.i);const name=`ayah-${s}-${ayahOf(ST.i)}.png`;
+  $("#stDl").innerHTML=dlLink(b,name,"دابەزاندنی وێنەکە");const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("وێنەکە دابەزی ✓")},"image/png")};
+const ISLAMIC_NET={"Alafasy_128kbps":"ar.alafasy","Husary_128kbps":"ar.husary","Husary_Muallim_128kbps":"ar.husarymujawwad","Minshawy_Murattal_128kbps":"ar.minshawi","Minshawy_Mujawwad_192kbps":"ar.minshawimujawwad","Abdul_Basit_Murattal_192kbps":"ar.abdulbasitmurattal","Abdurrahmaan_As-Sudais_192kbps":"ar.abdurrahmaansudais","MaherAlMuaiqly128kbps":"ar.mahermuaiqly","Saood_ash-Shuraym_128kbps":"ar.saoodshuraym","Hudhaify_128kbps":"ar.hudhaify","Muhammad_Ayyoub_128kbps":"ar.muhammadayyoub","Muhammad_Jibreel_128kbps":"ar.muhammadjibreel","Abu_Bakr_Ash-Shaatree_128kbps":"ar.shaatree","Ghamadi_40kbps":"ar.saadalghamadi"};
+async function loadAyahAudio(ac,i){const urls=[audioUrl(i)];const id=ISLAMIC_NET[S.v.reciter]||"ar.alafasy";urls.push(`https://cdn.islamic.network/quran/audio/128/${id}/${i+1}.mp3`,`https://cdn.islamic.network/quran/audio/64/${id}/${i+1}.mp3`);
+  for(const u of urls){try{const r=await fetch(u,{mode:"cors"});if(!r.ok)continue;return await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}}return null}
+$("#stVid").onclick=async()=>{
+  if(ST.busy)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){alert("ئەم وێبگەڕە پشتگیری دروستکردنی ڤیدیۆ ناکات. Chrome یان Edge بەکاربهێنە.");return}
+  ST.busy=true;ST.cancel=false;stopAudio();const st=$("#stStatus");$("#stDl").innerHTML="";
+  try{
+    const[,W,H]=FORMATS[ST.fmt];const cv=$("#stCanvas");cv.width=W;cv.height=H;cv.style.display="block";$("#stVideo").style.display="none";const c=cv.getContext("2d");
+    await Promise.all([document.fonts.load("40px AmiriQuran"),document.fonts.load("500 40px Vazir")]);
+    const{items,s,refTxt}=await studioTexts();
+    const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    st.textContent="⏬ دەنگی قورئانخوێن دادەبەزێت...";
+    const bufs=[];for(const it of items){bufs.push(await loadAyahAudio(ac,it.i));if(ST.cancel)throw new Error("cancel")}
+    const hasAudio=bufs.some(Boolean);
+    const durs=items.map((it,k)=>bufs[k]?bufs[k].duration:Math.max(4,it.ar.split(/\s+/).length*.55));
+    const LEAD=.8,TAIL=1.5,total=LEAD+durs.reduce((a,b)=>a+b,0)+TAIL;
+    const dest=ac.createMediaStreamDestination();const stream=cv.captureStream(30);
+    const t0=ac.currentTime+.25;let off=LEAD;
+    bufs.forEach((b,k)=>{if(b){const src=ac.createBufferSource();src.buffer=b;src.connect(dest);src.connect(ac.destination);src.start(t0+off)}off+=durs[k]});
+    if(hasAudio)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:{});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    const done=new Promise(r=>rec.onstop=r);rec.start(500);
+    st.textContent=hasAudio?"🎬 ڤیدیۆکە دروست دەکرێت... (پەڕەکە دامەخە)":"🎬 ڤیدیۆکە بێدەنگ دروست دەکرێت، چونکە دەنگەکە دانەبەزی... (پەڕەکە دامەخە)";
+    await new Promise(resolve=>{const frame=()=>{if(ST.cancel){resolve();return}const el=ac.currentTime-t0;
+      let acc=LEAD,k=0;while(k<items.length-1&&el>=acc+durs[k]){acc+=durs[k];k++}
+      const local=el<LEAD?0:el-acc;const alpha=items.length>1?Math.min(1,Math.max(0,local/.45)):Math.min(1,Math.max(0,el/.6));
+      drawCard(c,W,H,{theme:ST.theme,surah:NAMES[s-1],ar:items[k].ar,tr:ST.tr?items[k].tr:"",ref:items.length>1?ref(items[k].i):refTxt,time:el,alpha,progress:Math.min(1,Math.max(0,el/total))});
+      st.textContent=`🎬 دروست دەکرێت: ${kn(Math.min(100,Math.round(el*100/total)))}٪ (پەڕەکە دامەخە)`;
+      if(el>=total){resolve();return}requestAnimationFrame(frame)};frame()});
+    rec.stop();await done;ac.close();
+    if(ST.cancel)throw new Error("cancel");
+    const type=(mime||"video/webm").split(";")[0];const blob=new Blob(chunks,{type});const ext=type.includes("mp4")?"mp4":"webm";
+    const v=$("#stVideo");v.src=URL.createObjectURL(blob);v.style.display="block";cv.style.display="none";
+    $("#stDl").innerHTML=dlLink(blob,`ayah-${s}-${ayahOf(ST.i)}.${ext}`,`دابەزاندنی ڤیدیۆکە (${ext.toUpperCase()})`);
+    st.innerHTML=hasAudio?"✅ ڤیدیۆکە ئامادەیە!":"✅ ڤیدیۆکە ئامادەیە، بەڵام بێدەنگە، چونکە سێرڤەری دەنگەکە ڕێگەی نەدا. قورئانخوێنێکی تر لە ڕێکخستن تاقی بکەرەوە.";
+    if(ext==="webm")st.innerHTML+='<br><span class="muted">تێبینی: فایلەکە WEBM ە. بۆ MP4، Chrome ی نوێ بەکاربهێنە.</span>';
+  }catch(e){if(e.message!=="cancel"){console.error(e);st.textContent="⚠️ ڤیدیۆکە دروست نەبوو: "+e.message}}
+  ST.busy=false};
+
 /* ============================== NAV ============================== */
 const TABS=[["home","🏠","سەرەکی"],["quran","📖","قورئان"],["prayer","🕌","کاتی بانگ"],["adhkar","📿","زیکرەکان"],["tasbih","🔢","تەسبیح"],["names","✨","ناوە جوانەکان"],["bookmarks","🔖","نیشانەکان"],["settings","⚙️","ڕێکخستن"]];
 function renderNav(cur){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<a href="#/${k}" class="${cur===k?"on":""}"><span class="ic">${i}</span>${l}</a>`).join("");
@@ -338,7 +471,7 @@ PAGES.home=async main=>{
     <div class="ar">${esc(ar[di])}</div><div class="divider"></div>
     <div class="tr" style="text-align:center">${esc(trn[di])}</div>
     <div class="gold small" style="text-align:center;margin-top:8px">${esc(ref(di))}</div>
-    <div style="text-align:center;margin-top:8px"><button class="btn ghost sm" onclick="event.stopPropagation();copyText(${JSON.stringify(ar[di]+"\n\n"+trn[di]+"\n("+ref(di)+")\n\n— ختمی ئاسان")})">📋 کۆپیکردن</button></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();openStudio(${di})">🎬 وێنە و ڤیدیۆ</button> <button class="btn ghost sm" onclick="event.stopPropagation();copyText(${JSON.stringify(ar[di]+"\n\n"+trn[di]+"\n("+ref(di)+")\n\n— ختمی ئاسان")})">📋 کۆپیکردن</button></div>
   </div>
   <p class="muted small" style="text-align:center;margin-top:26px">دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر · <a class="gold" href="https://t.me/professorkurdish" target="_blank" rel="noopener">t.me/professorkurdish</a></p>`;
   clockTimer=setInterval(()=>{if((location.hash||"#/home").match(/^#?\/?(home)?$/))route()},60000);
@@ -386,6 +519,7 @@ PAGES.read=async(main,s,a,mode)=>{
         <button data-act="read" data-i="${i}" title="هەموو ئایەتەکانی پێش ئەمە وەک خوێندراو تۆمار دەکات">✓ تا ئێرە خوێندمەوە</button>
         <button data-act="bm" data-i="${i}" class="${isBm(i)?"on":""}">🔖 نیشانە</button>
         <button data-act="taf" data-i="${i}">📘 تەفسیر</button>
+        <button data-act="media" data-i="${i}">🎬 وێنە و ڤیدیۆ</button>
         <button data-act="copy" data-i="${i}">📋 کۆپی</button>
         <button data-act="pos" data-i="${i}" title="شوێنی ختمەکەت دەگوازێتەوە بۆ ئێرە">📍 دەستپێکردن لێرەوە</button>
         ${cur?'<span class="pill" style="background:var(--gold);color:#2a1d00">شوێنی ختمەکەت</span>':""}
@@ -421,6 +555,7 @@ PAGES.read=async(main,s,a,mode)=>{
       case"play":playAyah(i,true);break;
       case"bm":toggleBm(i);b.classList.toggle("on");toast(isBm(i)?"نیشانە کرا 🔖":"نیشانە لابرا");break;
       case"copy":copyText(`${ar[i]}\n\n${tr[i]}\n(${ref(i)})\n\n— ختمی ئاسان`);break;
+      case"media":openStudio(i);break;
       case"pos":moveTo(i);toast("شوێنی ختم گواسترایەوە بۆ "+ref(i));route();break;
       case"read":{const p=S.v.position;if(i<p){if(!confirm("ئەم ئایەتە پێش شوێنی ختمەکەتە. شوێنەکە بگوازمەوە بۆ دوای ئەم ئایەتە؟"))return;moveTo(Math.min(TOTAL-1,i+1));toast("شوێن گواسترایەوە");route();return}
         const done=markRead(i-p+1);if(done){alert("🎉 پیرۆزە! ختمێکی تەواوی قورئانت کرد.\nخوای گەورە لێت قبوڵ بکات.");go("#/home")}else{toast(`✓ ${kn(i-p+1)} ئایەت تۆمار کرا`);route()}break}
