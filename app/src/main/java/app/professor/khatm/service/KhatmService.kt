@@ -28,18 +28,17 @@ class KhatmService : Service() {
             val km = c.getSystemService(android.app.KeyguardManager::class.java)
             val t = Prefs.lockTrigger
             when (i.action) {
-                Intent.ACTION_SCREEN_ON -> when {
-                    t == 0 || t == 2 -> maybeShow(c)
-                    !km.isKeyguardLocked -> maybeShow(c)          // phone has no lock screen
-                }
+                Intent.ACTION_SCREEN_ON -> if (t == 0 || t == 2) maybeShow(c)
                 Intent.ACTION_USER_PRESENT -> when (t) {
-                    1 -> maybeShow(c)
-                    2 -> if (!AyahLockActivity.visible && System.currentTimeMillis() - Prefs.lastShown > 60_000) maybeShow(c)
+                    1 -> handler.postDelayed({ maybeShow(c, afterUnlock = true) }, 450)
+                    2 -> if (!AyahLockActivity.visible && System.currentTimeMillis() - Prefs.lastShown > 60_000)
+                        handler.postDelayed({ maybeShow(c, afterUnlock = true) }, 450)
                 }
             }
         }
     }
 
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -111,7 +110,7 @@ class KhatmService : Service() {
             return if (f <= t) now in f until t else (now >= f || now < t)
         }
 
-        fun maybeShow(ctx: Context, force: Boolean = false) {
+        fun maybeShow(ctx: Context, force: Boolean = false, afterUnlock: Boolean = false) {
             Prefs.init(ctx)
             if (!force) {
                 if (!Prefs.lockEnabled || inQuiet()) return
@@ -119,9 +118,11 @@ class KhatmService : Service() {
                 if (am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION || am.mode == AudioManager.MODE_RINGTONE) return
                 val gap = maxOf(4_000L, Prefs.minGapMin * 60_000L)
                 if (System.currentTimeMillis() - Prefs.lastShown < gap) return
-                if (AyahLockActivity.visible) return
+                if (AyahLockActivity.visible || app.professor.khatm.ui.AyahOverlay.visible) return
             }
             Prefs.lastShown = System.currentTimeMillis()
+            // After unlock: draw a floating card over the current app (no background activity launch needed)
+            if (afterUnlock && Prefs.popupStyle == 0 && app.professor.khatm.ui.AyahOverlay.show(ctx)) return
             val i = Intent(ctx, AyahLockActivity::class.java).addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
             )
