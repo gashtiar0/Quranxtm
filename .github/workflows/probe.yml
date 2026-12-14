@@ -7,21 +7,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -s "https://mp3quran.net/api/v3/reciters?language=ar" -o r.json
-          python3 - <<'PY'
-          import json
-          d=json.load(open('r.json'))
-          for r in d['reciters']:
-              if any(k in r['name'] for k in ['كردي','الكردي','بيشوا','پێشەوا','رعد','قادر','كوردي','بشوا']):
-                  for m in r['moshaf']:
-                      print('REC', r['id'], r['name'], '|', m['name'], '|', m['server'], '|', m['surah_total'])
-          PY
-          curl -s "https://mp3quran.net/api/v3/reciters?language=eng" -o e.json
-          python3 -c "
-          import json
-          for r in json.load(open('e.json'))['reciters']:
-              if 'urdi' in r['name'] or 'Peshawa' in r['name'] or 'Raad' in r['name']:
-                  for m in r['moshaf']: print('ENG', r['id'], r['name'], '|', m['server'], m['surah_total'])
+          set +e
+          for u in "https://mp3quran.net/api/v3/reciters?language=ar" "https://www.mp3quran.net/api/v3/reciters?language=ar" "https://mp3quran.net/api/_arabic.json"; do
+            curl -sL -A "Mozilla/5.0" "$u" -o r.json; echo "URL $u size $(wc -c < r.json) head: $(head -c 150 r.json)"
+            python3 -c "
+          import json,sys
+          try: d=json.load(open('r.json'))
+          except Exception as e: print('BAD',e); sys.exit(0)
+          rs=d.get('reciters',[])
+          for r in rs:
+              n=str(r.get('name',''))
+              if any(k in n for k in ['كردي','الكردي','بيشوا','رعد','كوردي','بشوا','پێشەوا']):
+                  for m in r.get('moshaf',[{'name':'','server':r.get('Server'),'surah_total':r.get('count')}]):
+                      print('REC', r.get('id'), n, '|', m.get('name'), '|', m.get('server'), '|', m.get('surah_total'))
           "
-          for u in "https://api.quran.com/api/v4/resources/recitations" ; do curl -s "$u" | head -c 4000; echo; done
-          curl -s -o /dev/null -w "EVERY %{http_code}\n" -I "https://everyayah.com/data/Raad_Al_Kurdi_128kbps/001001.mp3"
+          done
+          for s in server6 server7 server8 server10 server11 server12 server13 server16; do
+            for n in kurdi peshawa raad bshwa; do c=$(curl -s -o /dev/null -w "%{http_code}" -I "https://$s.mp3quran.net/$n/001.mp3"); [ "$c" = "200" ] && echo "HIT $s/$n"; done
+          done
+          echo done
