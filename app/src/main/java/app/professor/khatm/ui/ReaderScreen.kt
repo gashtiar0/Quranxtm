@@ -29,7 +29,7 @@ import app.professor.khatm.data.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah: (Int) -> Unit, onRecite: (Int, Int) -> Unit = { _, _ -> }) {
+fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah: (Int) -> Unit, onRecite: (Int, Int) -> Unit = { _, _ -> }, onMushaf: ((Int) -> Unit)? = null) {
     val ctx = LocalContext.current
     val ex = LocalExtra.current
     val ar = remember { Quran.ar(ctx) }
@@ -68,6 +68,10 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
             IconButton(onClick = {
                 if (playing && current in first until first + count) AyahPlayer.pause() else AyahPlayer.play(ctx, first, first + count - 1)
             }) { Icon(if (playing && current in first until first + count) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "گوێگرتن", tint = Color.White) }
+            if (onMushaf != null) IconButton(onClick = {
+                val firstVis = (listState.firstVisibleItemIndex - 1).coerceIn(0, count - 1)
+                onMushaf(Quran.pageOf(first + firstVis))
+            }) { Icon(Icons.Rounded.AutoStories, "شێوەی موسحەف", tint = Color.White) }
             IconButton(onClick = { Prefs.showTranslation = !Prefs.showTranslation }) {
                 Icon(Icons.Rounded.Translate, "وەرگێڕان", tint = if (Prefs.showTranslation) K.Gold else Color.White)
             }

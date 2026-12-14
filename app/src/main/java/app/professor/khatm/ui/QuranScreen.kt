@@ -78,6 +78,18 @@ fun QuranScreen(nav: Nav) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (tab) {
                 0 -> {
+                    if (query.isEmpty()) item {
+                        KCard(onClick = { nav.push(Screen.Mushaf(Prefs.mushafPage)) }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RoundIcon(Icons.Rounded.AutoStories, K.Gold.copy(alpha = 0.2f), LocalExtra.current.gold, 44.dp)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("خوێندن بە شێوەی موسحەف", fontWeight = FontWeight.Bold)
+                                    Text("لاپەڕە بە لاپەڕە، تەنها قورئان · بەردەوامبە لە لاپەڕە ${Ku.num(Prefs.mushafPage)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
                     val surahs = Quran.searchSurah(query)
                     items(surahs) { s -> SurahRow(s) { nav.push(Screen.Reader(s)) } }
                     if (searching) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }

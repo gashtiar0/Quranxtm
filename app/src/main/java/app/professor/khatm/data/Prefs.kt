@@ -143,6 +143,8 @@ object Prefs {
     var hifzPerDay by p("hifzPerDay", 5)
     var hifzItems by p("hifzItems", "")           // "start-end:stage:dueDay;"
     var quizBest by p("quizBest", 0)
+    var mushafSize by p("mushafSize", 24)
+    var mushafPage by p("mushafPage", 1)
 
     // ---- Prayer tracker ----
     var prayerLog by p("prayerLog", "")           // "epochDay:bits;"

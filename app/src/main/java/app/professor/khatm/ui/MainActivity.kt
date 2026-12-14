@@ -43,6 +43,7 @@ sealed class Screen {
     data object Zakat : Screen()
     data object Stats : Screen()
     data object Quiz : Screen()
+    data class Mushaf(val page: Int) : Screen()
 }
 
 class Nav {
@@ -186,13 +187,14 @@ fun AppRoot(nav: Nav) {
                     }
                 }
                 is Screen.Reader -> ReaderScreen(screen.surah, screen.ayah, onBack = { nav.pop() }, onOpenSurah = { nav.pop(); nav.push(Screen.Reader(it)) },
-                    onRecite = { a, b -> nav.push(Screen.Recite(a, b)) })
+                    onRecite = { a, b -> nav.push(Screen.Recite(a, b)) }, onMushaf = { nav.push(Screen.Mushaf(it)) })
                 is Screen.Recite -> ReciteScreen(screen.from, screen.to, onBack = { nav.pop() })
                 Screen.Names -> NamesScreen(onBack = { nav.pop() })
                 Screen.Hifz -> HifzScreen(nav, onBack = { nav.pop() })
                 Screen.Zakat -> ZakatScreen(onBack = { nav.pop() })
                 Screen.Stats -> StatsScreen(onBack = { nav.pop() })
                 Screen.Quiz -> QuizScreen(onBack = { nav.pop() })
+                is Screen.Mushaf -> MushafScreen(screen.page, onBack = { nav.pop() })
                 is Screen.AdhkarList -> AdhkarListScreen(screen.key, onBack = { nav.pop() })
                 Screen.Tasbih -> TasbihScreen(onBack = { nav.pop() })
                 Screen.Qibla -> QiblaScreen(onBack = { nav.pop() })
