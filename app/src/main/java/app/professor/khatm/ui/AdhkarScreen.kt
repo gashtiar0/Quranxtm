@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,54 +36,76 @@ private class Cat(val key: String, val icon: ImageVector, val color: Color)
 @Composable
 fun AdhkarScreen(nav: Nav) {
     val ex = LocalExtra.current
-    val cats = listOf(
-        Cat("morning", Icons.Rounded.WbSunny, Color(0xFFE0A526)),
-        Cat("evening", Icons.Rounded.WbTwilight, Color(0xFFD9733A)),
-        Cat("prayer", Icons.Rounded.Spa, Color(0xFF2F8F6A)),
-        Cat("sleep", Icons.Rounded.Bedtime, Color(0xFF4B4F8F)),
-        Cat("wake", Icons.Rounded.LightMode, Color(0xFFCC8B2C)),
-        Cat("daily", Icons.Rounded.VolunteerActivism, Color(0xFF8A4FBF)),
+    val style = mapOf(
+        "morning" to Cat("morning", Icons.Rounded.WbSunny, Color(0xFFE0A526)),
+        "evening" to Cat("evening", Icons.Rounded.WbTwilight, Color(0xFFD9733A)),
+        "prayer" to Cat("prayer", Icons.Rounded.Spa, Color(0xFF2F8F6A)),
+        "sleep" to Cat("sleep", Icons.Rounded.Bedtime, Color(0xFF6B4FA8)),
+        "wake" to Cat("wake", Icons.Rounded.LightMode, Color(0xFFCC8B2C)),
+        "daily" to Cat("daily", Icons.Rounded.VolunteerActivism, Color(0xFF8A4FBF)),
+        "fadl" to Cat("fadl", Icons.Rounded.Star, Color(0xFFC79A2E)),
+        "adab" to Cat("adab", Icons.Rounded.Favorite, Color(0xFFD0453F)),
+        "times" to Cat("times", Icons.Rounded.AccessTime, Color(0xFF1F7A8C)),
+        "dress" to Cat("dress", Icons.Rounded.Checkroom, Color(0xFF2F6FD0)),
+        "toilet" to Cat("toilet", Icons.Rounded.Opacity, Color(0xFF2AA3C9)),
+        "home" to Cat("home", Icons.Rounded.Home, Color(0xFF7A5C3A)),
+        "adhan" to Cat("adhan", Icons.Rounded.Campaign, Color(0xFF0F7A5C)),
+        "istikhara" to Cat("istikhara", Icons.Rounded.Explore, Color(0xFF5B6BC0)),
+        "distress" to Cat("distress", Icons.Rounded.SentimentDissatisfied, Color(0xFF9C5B2E)),
+        "sick" to Cat("sick", Icons.Rounded.LocalHospital, Color(0xFFD0453F)),
+        "food" to Cat("food", Icons.Rounded.Restaurant, Color(0xFFE0782E)),
+        "travel" to Cat("travel", Icons.Rounded.FlightTakeoff, Color(0xFF2F8FD0)),
+        "nature" to Cat("nature", Icons.Rounded.Cloud, Color(0xFF4F9FC0)),
+        "social" to Cat("social", Icons.Rounded.People, Color(0xFF8A5BB5)),
+        "ruqya" to Cat("ruqya", Icons.Rounded.Shield, Color(0xFF2F8F6A)),
+        "quranic" to Cat("quranic", Icons.AutoMirrored.Rounded.MenuBook, Color(0xFF0F5C46)),
+        "special" to Cat("special", Icons.Rounded.EmojiEvents, Color(0xFFB8892E)),
     )
     val today = Prefs.today()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         HeaderBox {
-            Text("زیکر و دوعا", color = K.Gold, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("وێردەکان", color = K.Gold, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", fontFamily = QuranFont, color = Color.White, fontSize = 22.sp,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), textAlign = TextAlign.Center)
         }
-        Column(Modifier.padding(16.dp)) {
-            cats.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { c ->
-                        val cat = Adhkar.byKey(c.key)
-                        val done = (c.key == "morning" && Prefs.morningDone == today) || (c.key == "evening" && Prefs.eveningDone == today)
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(ex.card)
-                                .border(1.dp, ex.gold.copy(alpha = 0.18f), RoundedCornerShape(22.dp))
-                                .clickable { nav.push(Screen.AdhkarList(c.key)) }.padding(16.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                RoundIcon(c.icon, c.color.copy(alpha = 0.15f), c.color, 44.dp)
-                                Spacer(Modifier.weight(1f))
-                                if (done) Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            Text(cat.title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("${Ku.num(cat.items.size)} زیکر", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
+        Column(Modifier.padding(14.dp)) {
             KCard(onClick = { nav.push(Screen.Tasbih) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    RoundIcon(Icons.Rounded.Fingerprint, MaterialTheme.colorScheme.primary, Color.White, 52.dp)
+                    RoundIcon(Icons.Rounded.Fingerprint, MaterialTheme.colorScheme.primary, Color.White, 48.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("تەسبیحی ژمێردار", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text("تەسبیحی ژمێردار", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Text("کۆی گشتی: ${Ku.num(Prefs.tasbihTotal)} جار", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.Rounded.ChevronLeft, null)
                 }
+            }
+            Spacer(Modifier.height(12.dp))
+            Adhkar.CATEGORIES.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { cat ->
+                        val c = style[cat.key] ?: Cat(cat.key, Icons.Rounded.Spa, K.Emerald)
+                        val done = (cat.key == "morning" && Prefs.morningDone == today) || (cat.key == "evening" && Prefs.eveningDone == today)
+                        Column(
+                            Modifier.weight(1f).height(128.dp).clip(RoundedCornerShape(20.dp)).background(ex.card)
+                                .border(1.dp, ex.gold.copy(alpha = 0.16f), RoundedCornerShape(20.dp))
+                                .clickable { nav.push(Screen.AdhkarList(cat.key)) }.padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+                        ) {
+                            Box {
+                                RoundIcon(c.icon, c.color.copy(alpha = 0.14f), c.color, 52.dp)
+                                if (done) Icon(Icons.Rounded.CheckCircle, null, tint = OkGreen, modifier = Modifier.size(18.dp).align(Alignment.TopEnd))
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text(cat.title, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 17.sp)
+                        }
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            SectionTitle("ناوە جوانەکانی خوا")
+            KCard(onClick = { nav.push(Screen.Names) }) {
+                Text("٩٩ ناوی خوای گەورە لەگەڵ مانای کوردی", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
         }
     }
@@ -102,11 +125,12 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
     val cat = remember(key) { Adhkar.byKey(key) }
     val ar = remember { Quran.ar(ctx) }
     val remaining = remember(key) { mutableStateListOf(*cat.items.map { it.count }.toTypedArray()) }
-    val doneCount = remaining.count { it == 0 }
+    val counted = cat.items.count { it.count > 0 }
+    val doneCount = cat.items.indices.count { cat.items[it].count > 0 && remaining[it] == 0 }
     var celebrated by remember { mutableStateOf(false) }
 
     LaunchedEffect(doneCount) {
-        if (doneCount == cat.items.size && !celebrated) {
+        if (counted > 0 && doneCount == counted && !celebrated) {
             celebrated = true
             when (key) { "morning" -> Prefs.morningDone = Prefs.today(); "evening" -> Prefs.eveningDone = Prefs.today() }
             vibrate(ctx, 250)
@@ -119,11 +143,11 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                 Icon(Icons.Rounded.Refresh, "سەرلەنوێ", tint = Color.White)
             }
         }
-        LinearProgressIndicator(progress = { doneCount.toFloat() / cat.items.size }, modifier = Modifier.fillMaxWidth().height(4.dp),
+        LinearProgressIndicator(progress = { if (counted == 0) 1f else doneCount.toFloat() / counted }, modifier = Modifier.fillMaxWidth().height(4.dp),
             color = K.Gold, trackColor = ex.soft)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Text("${cat.subtitle} · ${Ku.num(doneCount)} لە ${Ku.num(cat.items.size)} تەواوبوو", fontSize = 13.sp,
+                Text(if (counted == 0) cat.subtitle else "${cat.subtitle} · ${Ku.num(doneCount)} لە ${Ku.num(counted)} تەواوبوو", fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
             if (celebrated) item {
@@ -135,7 +159,8 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
             }
             itemsIndexed(cat.items) { idx, d ->
                 val left = remaining[idx]
-                val done = left == 0
+                val info = d.count == 0
+                val done = left == 0 && !info
                 val scale by animateFloatAsState(if (done) 0.97f else 1f, label = "s")
                 val text = remember(d) {
                     d.quran?.let { r ->
@@ -153,13 +178,13 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                         .padding(16.dp)
                 ) {
                     if (d.title.isNotEmpty()) Text(d.title, color = ex.gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(text, fontFamily = QuranFont, fontSize = 22.sp, lineHeight = 42.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
+                    if (text.isNotEmpty()) Text(text, fontFamily = QuranFont, fontSize = 22.sp, lineHeight = 42.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
                     if (d.kurdish.isNotEmpty()) Text(d.kurdish, fontSize = 14.sp, lineHeight = 24.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (d.note.isNotEmpty()) Text("📚 ${d.note}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         else Spacer(Modifier.weight(1f))
-                        Box(
+                        if (!info) Box(
                             Modifier.clip(CircleShape)
                                 .background(Brush.linearGradient(if (done) listOf(K.Emerald, K.Emerald) else listOf(K.Gold, K.GoldDeep)))
                                 .padding(horizontal = 18.dp, vertical = 8.dp)

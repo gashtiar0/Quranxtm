@@ -106,6 +106,24 @@ fun PrayerScreen(nav: Nav) {
             Text("ڕێگای هەژمارکردن: ${PrayerTimes.METHODS.getOrElse(Prefs.method) { PrayerTimes.METHODS[0] }.name}" +
                     "\nدەتوانیت لە ڕێکخستنەکاندا کاتەکان بە خولەک ڕێک بخەیت بۆ ئەوەی لەگەڵ مزگەوتی ناوچەکەت یەک بگرێتەوە.",
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            run {
+                val f2 = PrayerTimes.todayMinutes(now.toLocalDate().plusDays(1))[0] + 1440
+                val night = f2 - times[4]
+                val extra = listOf(
+                    Triple("چێشتەنگاو (ضحى)", (times[1] + 20) % 1440, Icons.Rounded.WbSunny),
+                    Triple("نیوەی شەو", (times[4] + night / 2) % 1440, Icons.Rounded.NightsStay),
+                    Triple("سێیەکی کۆتایی شەو (قیام)", (times[4] + night * 2 / 3) % 1440, Icons.Rounded.Bedtime),
+                )
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    extra.forEach { (t, m, ic) ->
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(ex.soft).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(ic, null, tint = ex.gold, modifier = Modifier.size(18.dp))
+                            Text(t, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
+                            Text(Ku.time(m), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { tableDialog = true }, Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
                     Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("خشتەی مانگ")

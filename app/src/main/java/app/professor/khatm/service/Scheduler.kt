@@ -19,6 +19,8 @@ object Scheduler {
     const val T_EVENING = "evening"
     const val T_KAHF = "kahf"
     const val T_SLEEP = "sleep"
+    const val T_FAST = "fast"
+    const val T_AYAH = "ayah"
 
     private fun pi(ctx: Context, req: Int, type: String, extra: Int = 0): PendingIntent {
         val i = Intent(ctx, AlarmReceiver::class.java).putExtra("type", type).putExtra("extra", extra)
@@ -64,6 +66,8 @@ object Scheduler {
         pi(ctx, 201, T_MORNING).let { if (Prefs.notifMorning) set(ctx, nextDaily(Prefs.morningTime), it) else cancel(ctx, it) }
         pi(ctx, 202, T_EVENING).let { if (Prefs.notifEvening) set(ctx, nextDaily(Prefs.eveningTime), it) else cancel(ctx, it) }
         pi(ctx, 204, T_SLEEP).let { if (Prefs.notifSleep) set(ctx, nextDaily(Prefs.mulkTime + 30), it) else cancel(ctx, it) }
+        pi(ctx, 205, T_FAST).let { if (Prefs.notifFast) set(ctx, nextDaily(21 * 60), it) else cancel(ctx, it) }
+        pi(ctx, 206, T_AYAH).let { if (Prefs.notifAyah) set(ctx, nextDaily(Prefs.ayahTime), it) else cancel(ctx, it) }
         pi(ctx, 203, T_KAHF).let {
             if (Prefs.notifKahf) {
                 var d: LocalDate = now.toLocalDate()

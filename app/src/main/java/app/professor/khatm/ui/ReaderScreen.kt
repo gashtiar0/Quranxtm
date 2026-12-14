@@ -53,8 +53,9 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
         w?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { w?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
-    // Follow audio
+    // Follow audio (continues into the next surah)
     LaunchedEffect(current) {
+        if (current >= 0 && playing && Quran.surahOf(current) != surah) { onOpenSurah(Quran.surahOf(current)); return@LaunchedEffect }
         if (current in first until first + count) {
             val idx = current - first + 1
             val vis = listState.layoutInfo.visibleItemsInfo.map { it.index }
@@ -88,6 +89,11 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
                     listOf(1 to "شاردنەوە: لێڵکردن", 2 to "شاردنەوە: وشەی یەکەم دیار بێت", 3 to "شاردنەوە: هەموو وشەکان").forEach { (m, t) ->
                         DropdownMenuItem(text = { Text(t) }, leadingIcon = { RadioButton(selected = Prefs.readerHide == m, onClick = null) },
                             onClick = { Prefs.readerHide = m; hideMode = true; menu = false })
+                    }
+                    HorizontalDivider()
+                    listOf(0.75f to "خێرایی: ٠.٧٥×", 1f to "خێرایی: ئاسایی", 1.25f to "خێرایی: ١.٢٥×", 1.5f to "خێرایی: ١.٥×").forEach { (sp, t) ->
+                        DropdownMenuItem(text = { Text(t) }, leadingIcon = { RadioButton(selected = Prefs.audioSpeed == sp, onClick = null) },
+                            onClick = { AyahPlayer.setSpeed(sp); menu = false })
                     }
                     HorizontalDivider()
                     listOf(0 to "تایمەری خەو: کوژاوە", 10 to "تایمەری خەو: ١٠ خولەک", 20 to "تایمەری خەو: ٢٠ خولەک", 30 to "تایمەری خەو: ٣٠ خولەک", 60 to "تایمەری خەو: ١ کاتژمێر").forEach { (m, t) ->

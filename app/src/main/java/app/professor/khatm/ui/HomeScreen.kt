@@ -165,6 +165,33 @@ fun HomeScreen(nav: Nav, perms: Perms) {
                 }
             }
 
+            // ---------- Tools ----------
+            SectionTitle("ئامرازەکان")
+            val tools = listOf(
+                QuickItem("پلانی لەبەرکردن", Icons.Rounded.School, Color(0xFF0F7A5C)) { nav.push(Screen.Hifz) },
+                QuickItem("پێشبڕکێی قورئان", Icons.Rounded.Quiz, Color(0xFF8A4FBF)) { nav.push(Screen.Quiz) },
+                QuickItem("ئامارەکانم", Icons.Rounded.BarChart, Color(0xFF2F6FD0)) { nav.push(Screen.Stats) },
+                QuickItem("ژمێرەری زەکات", Icons.Rounded.Calculate, Color(0xFFB8892E)) { nav.push(Screen.Zakat) },
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                tools.forEach { q ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(ex.card)
+                            .border(1.dp, ex.gold.copy(alpha = 0.15f), RoundedCornerShape(18.dp))
+                            .clickable { q.action() }.padding(vertical = 12.dp, horizontal = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        RoundIcon(q.icon, q.color.copy(alpha = 0.15f), q.color, 40.dp)
+                        Spacer(Modifier.height(6.dp))
+                        Text(q.title, fontSize = 11.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 15.sp)
+                    }
+                }
+            }
+
+            // ---------- Events ----------
+            SectionTitle("بۆنە ئاینییەکانی داهاتوو")
+            EventsCard()
+
             // ---------- Ayah of the day ----------
             SectionTitle("ئایەتی ڕۆژ")
             val dayIdx = remember(now.toLocalDate()) { ((now.toLocalDate().toEpochDay() * 2654435761L) % Quran.TOTAL).toInt().let { if (it < 0) it + Quran.TOTAL else it } }

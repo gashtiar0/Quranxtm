@@ -125,12 +125,48 @@ object Prefs {
     var customAdhan by p("customAdhan", "")       // content:// uri
     var adhanVolume by p("adhanVolume", 85)
 
+    // ---- Audio ----
+    var audioSpeed by p("audioSpeed", 1.0f)
+    var continuousPlay by p("continuousPlay", true)
+
+    // ---- More reminders ----
+    var notifFast by p("notifFast", true)
+    var notifAyah by p("notifAyah", true)
+    var ayahTime by p("ayahTime", 10 * 60)
+
+    // ---- Hifz planner ----
+    var hifzFrom by p("hifzFrom", -1)
+    var hifzTo by p("hifzTo", -1)
+    var hifzPos by p("hifzPos", -1)
+    var hifzPerDay by p("hifzPerDay", 5)
+    var hifzItems by p("hifzItems", "")           // "start-end:stage:dueDay;"
+    var quizBest by p("quizBest", 0)
+
     // ---- Prayer tracker ----
     var prayerLog by p("prayerLog", "")           // "epochDay:bits;"
     var qada by p("qada", "0,0,0,0,0")
     var onboarded by p("onboarded", false)
 
     fun today(): Long = LocalDate.now().toEpochDay()
+
+    fun exportJson(): String {
+        val o = org.json.JSONObject()
+        sp.all.forEach { (k, v) -> o.put(k, org.json.JSONArray().put(v?.javaClass?.simpleName ?: "").put(v)) }
+        return o.toString(2)
+    }
+
+    fun importJson(json: String): Boolean = try {
+        val o = org.json.JSONObject(json); val e = sp.edit()
+        o.keys().forEach { k ->
+            val a = o.getJSONArray(k)
+            when (a.getString(0)) {
+                "Integer" -> e.putInt(k, a.getInt(1)); "Long" -> e.putLong(k, a.getLong(1))
+                "Float" -> e.putFloat(k, a.getDouble(1).toFloat()); "Boolean" -> e.putBoolean(k, a.getBoolean(1))
+                "String" -> e.putString(k, a.getString(1))
+            }
+        }
+        e.commit(); props.forEach { it.load() }; true
+    } catch (e: Exception) { false }
 
     // ---------------- Khatm logic ----------------
     private fun ensureDay() {

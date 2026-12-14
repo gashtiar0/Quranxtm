@@ -114,7 +114,7 @@ object Adhkar {
         Dhikr("اللَّهُمَّ صَيِّبًا نَافِعًا", "خوایە بارانێکی بەسوود بێت.", 1, "بوخاری", title = "کاتی باران"),
     ))
 
-    val CATEGORIES = listOf(MORNING, EVENING, AFTER_PRAYER, SLEEP, WAKE, DAILY)
+    val CATEGORIES: List<AdhkarCategory> by lazy { listOf(MORNING, EVENING, AFTER_PRAYER, SLEEP, WAKE, DAILY) + Hisn.ALL }
     fun byKey(k: String) = CATEGORIES.firstOrNull { it.key == k } ?: MORNING
 
     val TASBIH = listOf(

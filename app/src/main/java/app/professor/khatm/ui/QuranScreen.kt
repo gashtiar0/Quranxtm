@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,7 +83,7 @@ fun QuranScreen(nav: Nav) {
                     if (searching) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
                     if (results.isNotEmpty()) {
                         item { SectionTitle("ئایەتەکان (${Ku.num(results.size)})") }
-                        items(results) { i -> AyahSnippet(i, ar[i]) { nav.openReaderAt(i) } }
+                        items(results) { i -> AyahSnippet(i, ar[i], query) { nav.openReaderAt(i) } }
                     }
                     if (surahs.isEmpty() && results.isEmpty() && !searching) item { CenterText("هیچ ئەنجامێک نەدۆزرایەوە") }
                     if (query.isEmpty()) item {
@@ -146,9 +147,30 @@ fun SurahRow(s: Int, onClick: () -> Unit) {
 }
 
 @Composable
-fun AyahSnippet(i: Int, text: String, onClick: () -> Unit) {
+fun AyahSnippet(i: Int, text: String, query: String = "", onClick: () -> Unit) {
+    val ctx = LocalContext.current
+    val ex = LocalExtra.current
+    val hl = Color(0xFFFFD54F)
+    val qWords = remember(query) { Words.split(query).map { Words.norm(it) }.filter { it.length >= 2 } }
+    val qKu = remember(query) { query.split(' ').map { Quran.normalize(it) }.filter { it.length >= 2 } }
+    fun mark(t: String, arabic: Boolean): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
+        val parts = t.split(' ')
+        parts.forEachIndexed { k, w ->
+            val n = if (arabic) Words.norm(w) else Quran.normalize(w.lowercase())
+            val hit = if (arabic) qWords.any { q -> n.contains(q) || Words.match(q, n) } else qKu.any { q -> n.contains(q) }
+            if (hit) withStyle(androidx.compose.ui.text.SpanStyle(background = hl.copy(alpha = 0.55f), color = Color(0xFF1B1B1B))) { append(w) }
+            else append(w)
+            if (k < parts.lastIndex) append(' ')
+        }
+    }
+    val tr = remember { Quran.tr(ctx) }
     KCard(onClick = onClick) {
-        Text(text, fontFamily = QuranFont, fontSize = 20.sp, lineHeight = 38.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        Text(Quran.ref(i), fontSize = 12.sp, color = LocalExtra.current.gold, modifier = Modifier.padding(top = 4.dp))
+        Text(mark(text, true), fontFamily = QuranFont, fontSize = 21.sp, lineHeight = 40.sp)
+        if (query.isNotBlank()) {
+            val t = tr[i]
+            if (qKu.any { Quran.normalize(t).contains(it) })
+                Text(mark(t, false), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+        Text(Quran.ref(i), fontSize = 12.sp, color = ex.gold, modifier = Modifier.padding(top = 4.dp))
     }
 }

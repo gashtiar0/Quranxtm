@@ -41,6 +41,19 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
     var methodDialog by remember { mutableStateOf(false) }
     var cityDialog by remember { mutableStateOf(false) }
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) try {
+            ctx.contentResolver.openOutputStream(uri)?.use { it.write(Prefs.exportJson().toByteArray()) }
+            android.widget.Toast.makeText(ctx, "پاشەکەوت کرا ✓", android.widget.Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) { android.widget.Toast.makeText(ctx, "هەڵە ڕوویدا", android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val ok = try { ctx.contentResolver.openInputStream(uri)?.use { Prefs.importJson(it.bufferedReader().readText()) } ?: false } catch (e: Exception) { false }
+            android.widget.Toast.makeText(ctx, if (ok) "گەڕێندرایەوە ✓" else "فایلەکە دروست نییە", android.widget.Toast.LENGTH_SHORT).show()
+            if (ok) { Scheduler.scheduleAll(ctx); KhatmService.refresh(ctx) }
+        }
+    }
 
     fun pickTime(cur: Int, set: (Int) -> Unit) {
         TimePickerDialog(ctx, { _, h, m -> set(h * 60 + m); Scheduler.scheduleAll(ctx) }, cur / 60, cur % 60, false).show()
@@ -124,6 +137,10 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                 Label("قەبارەی فۆنتی وەرگێڕان: ${Ku.num(Prefs.transSize)}")
                 Slider(value = Prefs.transSize.toFloat(), onValueChange = { Prefs.transSize = it.toInt() }, valueRange = 12f..26f)
                 ActionRow(Icons.Rounded.RecordVoiceOver, "قورئانخوێن", AyahPlayer.RECITERS[Prefs.reciter] ?: "") { reciterDialog = true }
+                Label("خێرایی خوێندنەوە")
+                ChipRow(listOf("٠.٧٥×" to 75, "ئاسایی" to 100, "١.٢٥×" to 125, "١.٥×" to 150), (Prefs.audioSpeed * 100).toInt()) { AyahPlayer.setSpeed(it / 100f) }
+                SwitchRow(Icons.Rounded.Repeat, "بەردەوامبوون بۆ سورەتی دواتر", Prefs.continuousPlay) { Prefs.continuousPlay = it }
+                Text("دەنگە گوێلێگیراوەکان پاشەکەوت دەبن و جاری دواتر بێ ئینتەرنێت کار دەکەن.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             // ---------- Prayer ----------
@@ -153,6 +170,8 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                 TimeSwitchRow(Icons.Rounded.NightsStay, "سورەتی مولک شەوان", Prefs.notifMulk, Prefs.mulkTime, { Prefs.notifMulk = it; Scheduler.scheduleAll(ctx) }) { pickTime(Prefs.mulkTime) { Prefs.mulkTime = it } }
                 SwitchRow(Icons.Rounded.Bedtime, "زیکری خەوتن (نیو کاتژمێر دوای مولک)", Prefs.notifSleep) { Prefs.notifSleep = it; Scheduler.scheduleAll(ctx) }
                 SwitchRow(Icons.Rounded.AutoAwesome, "سورەتی کەهف ڕۆژانی هەینی", Prefs.notifKahf) { Prefs.notifKahf = it; Scheduler.scheduleAll(ctx) }
+                SwitchRow(Icons.Rounded.Restaurant, "ڕۆژووی سوننەت (دووشەممە، پێنجشەممە، بیض، عەرەفە...)", Prefs.notifFast) { Prefs.notifFast = it; Scheduler.scheduleAll(ctx) }
+                TimeSwitchRow(Icons.AutoMirrored.Rounded.Send, "ئایەتی ڕۆژ", Prefs.notifAyah, Prefs.ayahTime, { Prefs.notifAyah = it; Scheduler.scheduleAll(ctx) }) { pickTime(Prefs.ayahTime) { Prefs.ayahTime = it } }
             }
 
             // ---------- Appearance ----------
@@ -184,6 +203,17 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                 }
                 Label("ڕووناکی")
                 ChipRow(listOf("وەک سیستەم" to 0, "ڕووناک ☀️" to 1, "تاریک 🌙" to 2), Prefs.theme) { Prefs.theme = it }
+            }
+
+            // ---------- Backup ----------
+            SectionTitle("پاشەکەوتکردن و گەڕاندنەوە")
+            KCard {
+                Text("هەموو زانیارییەکانت (شوێنی ختم، دڵخوازەکان، ڕێکخستن، حیفز...) وەک فایلێک پاشەکەوت بکە تا لە مۆبایلی نوێدا بیگەڕێنیتەوە.",
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    Button(onClick = { exportLauncher.launch("khatmi-asan-backup.json") }, Modifier.weight(1f)) { Text("پاشەکەوتکردن") }
+                    OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/*", "*/*")) }, Modifier.weight(1f)) { Text("گەڕاندنەوە") }
+                }
             }
 
             // ---------- About ----------
