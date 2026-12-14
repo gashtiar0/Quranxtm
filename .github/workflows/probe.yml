@@ -8,21 +8,15 @@ jobs:
     steps:
       - run: |
           set +e
-          for u in "https://mp3quran.net/api/v3/reciters?language=ar" "https://www.mp3quran.net/api/v3/reciters?language=ar" "https://mp3quran.net/api/_arabic.json"; do
-            curl -sL -A "Mozilla/5.0" "$u" -o r.json; echo "URL $u size $(wc -c < r.json) head: $(head -c 150 r.json)"
-            python3 -c "
-          import json,sys
-          try: d=json.load(open('r.json'))
-          except Exception as e: print('BAD',e); sys.exit(0)
-          rs=d.get('reciters',[])
-          for r in rs:
-              n=str(r.get('name',''))
-              if any(k in n for k in ['كردي','الكردي','بيشوا','رعد','كوردي','بشوا','پێشەوا']):
-                  for m in r.get('moshaf',[{'name':'','server':r.get('Server'),'surah_total':r.get('count')}]):
-                      print('REC', r.get('id'), n, '|', m.get('name'), '|', m.get('server'), '|', m.get('surah_total'))
+          for r in peshawa-kurdi raad-kurdi; do echo "CDN $r $(curl -s -o /dev/null -w '%{http_code} %{size_download}' https://cdn.mp3quran.net/audio/$r/r1/067.mp3)"; done
+          curl -sL "https://mp3quran.net/api/v3/ayat_timing/reads" -o reads.json; echo "READS $(head -c 300 reads.json)"
+          python3 -c "
+          import json
+          d=json.load(open('reads.json'))
+          d=d if isinstance(d,list) else d.get('reads',d)
+          for x in d:
+              s=json.dumps(x,ensure_ascii=False)
+              if 'كرد' in s or 'peshawa' in s or 'kurdi' in s or '268' in s or '221' in s: print('TIM', s[:300])
+          print('TOTAL', len(d))
           "
-          done
-          for s in server6 server7 server8 server10 server11 server12 server13 server16; do
-            for n in kurdi peshawa raad bshwa; do c=$(curl -s -o /dev/null -w "%{http_code}" -I "https://$s.mp3quran.net/$n/001.mp3"); [ "$c" = "200" ] && echo "HIT $s/$n"; done
-          done
-          echo done
+          for id in 268 221; do curl -sL "https://mp3quran.net/api/v3/reciters?language=ar&reciter=$id" | head -c 600; echo; done
