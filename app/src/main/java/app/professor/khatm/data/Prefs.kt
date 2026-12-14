@@ -148,7 +148,7 @@ object Prefs {
         } else { position = np; false }
     }
 
-    fun setPosition(idx: Int) {
+    fun moveTo(idx: Int) {
         ensureDay()
         position = idx.coerceIn(0, Quran.TOTAL - 1)
         dayStartPos = position

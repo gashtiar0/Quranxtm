@@ -176,7 +176,7 @@ object Khatm {
         return done
     }
     fun setPos(ctx: Context, i: Int) {
-        Prefs.setPosition(i)
+        Prefs.moveTo(i)
         KhatmService.refresh(ctx); AyahWidget.updateAll(ctx)
     }
     fun share(ctx: Context, text: String) {
