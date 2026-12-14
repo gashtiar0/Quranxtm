@@ -16,6 +16,8 @@ object Prefs {
         if (inited) return
         sp = ctx.applicationContext.getSharedPreferences("khatm", Context.MODE_PRIVATE)
         props.forEach { it.load() }
+        if (reciter == "Abdul_Basit_Murattal_64kbps") reciter = "Abdul_Basit_Murattal_192kbps"
+        if (reciter == "Husary_64kbps") reciter = "Husary_128kbps"
     }
 
     private val props = mutableListOf<P<*>>()
@@ -79,6 +81,8 @@ object Prefs {
     var arabicSize by p("arabicSize", 28)
     var transSize by p("transSize", 16)
     var theme by p("theme", 0)                    // 0 system, 1 light, 2 dark
+    var palette by p("palette", 0)
+    var popupStyle by p("popupStyle", 0)          // 0 floating card, 1 full screen
     var lastReadSurah by p("lastReadSurah", 1)
     var lastReadAyah by p("lastReadAyah", 1)
 

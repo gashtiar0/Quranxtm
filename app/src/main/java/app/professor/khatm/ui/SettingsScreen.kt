@@ -63,6 +63,8 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                 if (Prefs.lockEnabled) {
                     Label("کەی نیشان بدرێت؟")
                     ChipRow(listOf("هەڵکردنی شاشە" to 0, "دوای کردنەوەی قفڵ" to 1), Prefs.lockTrigger) { Prefs.lockTrigger = it }
+                    Label("شێوەی نیشاندان")
+                    ChipRow(listOf("کارتی سەر شاشە" to 0, "پڕ بە شاشە" to 1), Prefs.popupStyle) { Prefs.popupStyle = it }
                     Label("چەند ئایەت لە هەر جارێکدا؟")
                     ChipRow(listOf("١" to 1, "٢" to 2, "٣" to 3, "٥" to 5, "١٠" to 10), Prefs.ayahsPerShow) { Prefs.ayahsPerShow = it }
                     Label("ماوەی نێوان دوو نیشاندان")
@@ -154,6 +156,31 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
             // ---------- Appearance ----------
             SectionTitle("ڕووکار")
             KCard {
+                Label("ڕەنگی ڕووکار")
+                Palettes.ALL.chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { pal ->
+                            val i = Palettes.ALL.indexOf(pal)
+                            val sel = Prefs.palette == i
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                                    .border(if (sel) 2.dp else 1.dp, if (sel) pal.gold else MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                                    .clickable { Prefs.palette = i }.padding(8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(10.dp))
+                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(pal.primary, pal.deep, pal.night))),
+                                    contentAlignment = Alignment.Center) {
+                                    if (sel) Icon(Icons.Rounded.Check, null, tint = pal.gold)
+                                    else Box(Modifier.size(12.dp).clip(RoundedCornerShape(50)).background(pal.gold))
+                                }
+                                Text(pal.name, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                            }
+                        }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                Label("ڕووناکی")
                 ChipRow(listOf("وەک سیستەم" to 0, "ڕووناک ☀️" to 1, "تاریک 🌙" to 2), Prefs.theme) { Prefs.theme = it }
             }
 

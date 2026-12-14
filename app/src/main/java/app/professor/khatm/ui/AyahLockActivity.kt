@@ -83,7 +83,13 @@ private fun LockRoot(onClose: () -> Unit) {
     var page by remember { mutableStateOf<LockPage>(LockPage.Main) }
     BackHandler { if (page != LockPage.Main) page = LockPage.Main else onClose() }
     when (val p = page) {
-        LockPage.Main -> LockScreen(onClose) { page = it }
+        LockPage.Main -> if (Prefs.popupStyle == 0) FloatingLock(onClose) { target ->
+            page = when (target) {
+                is Int -> LockPage.Surah(target)
+                is String -> LockPage.Adhkar(target.removePrefix("adhkar:"))
+                else -> LockPage.Main
+            }
+        } else LockScreen(onClose) { page = it }
         is LockPage.Adhkar -> AdhkarListScreen(p.key) { page = LockPage.Main }
         is LockPage.Surah -> ReaderScreen(p.s, 1, onBack = { page = LockPage.Main }, onOpenSurah = { page = LockPage.Surah(it) })
     }
