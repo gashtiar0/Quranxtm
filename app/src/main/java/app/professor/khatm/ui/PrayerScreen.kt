@@ -275,6 +275,10 @@ fun AdhanCard() {
                 Icon(Icons.Rounded.Stop, null); Text("وەستاندن")
             }
         }
+        Button(onClick = { app.professor.khatm.audio.AdhanPlayback.start(ctx, PrayerTimes.next().first, null) },
+            Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = K.Gold, contentColor = K.EmeraldNight)) {
+            Icon(Icons.Rounded.Campaign, null); Spacer(Modifier.width(6.dp)); Text("تاقیکردنەوەی بانگ ئێستا (لەگەڵ شاشەی بانگ)", fontWeight = FontWeight.Bold)
+        }
         Button(onClick = {
             Scheduler.test(ctx, 60)
             android.widget.Toast.makeText(ctx, "دوای ١ خولەک بانگ لێدەدرێت — مۆبایلەکە قفڵ بکە و چاوەڕێ بکە", android.widget.Toast.LENGTH_LONG).show()
