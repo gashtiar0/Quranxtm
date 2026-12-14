@@ -1,0 +1,2 @@
+-keep class app.professor.khatm.** { *; }
+-dontwarn org.jetbrains.annotations.**

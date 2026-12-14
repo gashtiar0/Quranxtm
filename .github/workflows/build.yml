@@ -1,0 +1,55 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS_SECRET: ${{ secrets.KS_PASS }}
+        run: |
+          mkdir -p keystore
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > keystore/khatm.jks
+            echo "KS_PASS=$KS_PASS_SECRET" >> $GITHUB_ENV
+            echo "KS_ALIAS=${{ secrets.KS_ALIAS || 'khatm' }}" >> $GITHUB_ENV
+          else
+            echo "::warning::KEYSTORE_B64 secret not set - using a temporary signing key"
+            PASS=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore keystore/khatm.jks -alias khatm -keyalg RSA -keysize 2048 -validity 36500 \
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=Khatmi Asan, O=Professor"
+            echo "KS_PASS=$PASS" >> $GITHUB_ENV
+          fi
+      - name: Build release APK
+        run: gradle :app:assembleRelease --stacktrace
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk KhatmiAsan.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KhatmiAsan
+          path: KhatmiAsan.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ختمی ئاسان v1.0.${{ github.run_number }}
+          body: "ختمی ئاسان — دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر\nhttps://t.me/professorkurdish"
+          files: KhatmiAsan.apk
+          make_latest: true

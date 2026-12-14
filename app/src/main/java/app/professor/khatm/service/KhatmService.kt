@@ -1,0 +1,130 @@
+package app.professor.khatm.service
+
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.media.AudioManager
+import android.os.Build
+import android.os.IBinder
+import android.provider.Settings
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import app.professor.khatm.R
+import app.professor.khatm.data.Prefs
+import app.professor.khatm.data.Quran
+import app.professor.khatm.ui.AyahLockActivity
+import java.time.LocalTime
+
+class KhatmService : Service() {
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val want = if (Prefs.lockTrigger == 0) Intent.ACTION_SCREEN_ON else Intent.ACTION_USER_PRESENT
+            if (i.action == want) maybeShow(c)
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        Prefs.init(this)
+        Notifs.createChannels(this)
+        val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        try {
+            ServiceCompat.startForeground(this, NOTIF_ID, buildNotif(this), type)
+        } catch (e: Exception) { stopSelf(); return }
+        val f = IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT) }
+        ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!Prefs.lockEnabled) { stopSelf(); return START_NOT_STICKY }
+        refresh(this)
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        try { unregisterReceiver(receiver) } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
+    companion object {
+        const val NOTIF_ID = 7
+        const val LOCK_NOTIF_ID = 8
+
+        fun start(ctx: Context) {
+            try { ContextCompat.startForegroundService(ctx, Intent(ctx, KhatmService::class.java)) } catch (_: Exception) {}
+        }
+        fun stop(ctx: Context) { ctx.stopService(Intent(ctx, KhatmService::class.java)) }
+
+        fun buildNotif(ctx: Context): android.app.Notification {
+            val p = Prefs.position
+            val pct = p * 100 / Quran.TOTAL
+            return NotificationCompat.Builder(ctx, Notifs.CH_SERVICE)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setColor(0xFF0F5C46.toInt())
+                .setContentTitle("ختمی ئاسان · ${app.professor.khatm.data.Ku.num(pct)}٪")
+                .setContentText("ئایەتی داهاتوو: " + Quran.ref(p))
+                .setContentIntent(Notifs.openApp(ctx, null, 1))
+                .setOngoing(true)
+                .setShowWhen(false)
+                .setPriority(NotificationCompat.PRIORITY_MIN)
+                .build()
+        }
+
+        fun refresh(ctx: Context) {
+            if (!Notifs.canPost(ctx)) return
+            try { NotificationManagerCompat.from(ctx).notify(NOTIF_ID, buildNotif(ctx)) } catch (_: SecurityException) {}
+        }
+
+        fun inQuiet(): Boolean {
+            if (!Prefs.quietEnabled) return false
+            val now = LocalTime.now().let { it.hour * 60 + it.minute }
+            val f = Prefs.quietFrom; val t = Prefs.quietTo
+            return if (f <= t) now in f until t else (now >= f || now < t)
+        }
+
+        fun maybeShow(ctx: Context, force: Boolean = false) {
+            Prefs.init(ctx)
+            if (!force) {
+                if (!Prefs.lockEnabled || inQuiet()) return
+                val am = ctx.getSystemService(AudioManager::class.java)
+                if (am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION || am.mode == AudioManager.MODE_RINGTONE) return
+                val gap = maxOf(4_000L, Prefs.minGapMin * 60_000L)
+                if (System.currentTimeMillis() - Prefs.lastShown < gap) return
+                if (AyahLockActivity.visible) return
+            }
+            Prefs.lastShown = System.currentTimeMillis()
+            val i = Intent(ctx, AyahLockActivity::class.java).addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+            )
+            val canOverlay = Settings.canDrawOverlays(ctx)
+            if (canOverlay || Build.VERSION.SDK_INT < 29) {
+                try { ctx.startActivity(i); return } catch (_: Exception) {}
+            }
+            // Fallback: full-screen intent notification
+            if (!Notifs.canPost(ctx)) return
+            val pi = PendingIntent.getActivity(ctx, 99, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val n = NotificationCompat.Builder(ctx, Notifs.CH_LOCK)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setColor(0xFF0F5C46.toInt())
+                .setContentTitle("ئایەتی ئەمجارەت")
+                .setContentText(Quran.ref(Prefs.position))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setFullScreenIntent(pi, true)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .setTimeoutAfter(60_000)
+                .build()
+            try { NotificationManagerCompat.from(ctx).notify(LOCK_NOTIF_ID, n) } catch (_: SecurityException) {}
+        }
+    }
+}
