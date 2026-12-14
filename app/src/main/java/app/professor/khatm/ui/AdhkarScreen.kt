@@ -157,7 +157,7 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
     LaunchedEffect(active, voice.listening.value) {
         if (voice.listening.value && active >= 0) { lastOcc = 0; consumed = false; listState.animateScrollToItem(active + 1 + if (celebrated) 1 else 0) }
     }
-    DisposableEffect(Unit) { onDispose { app.professor.khatm.audio.Speaker.stop() } }
+    DisposableEffect(Unit) { onDispose { app.professor.khatm.audio.Speaker.stop(); app.professor.khatm.audio.AdhkarAudio.stop() } }
 
     LaunchedEffect(doneCount) {
         if (counted > 0 && doneCount == counted && !celebrated) {
@@ -192,6 +192,7 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                 Text(if (counted == 0) cat.subtitle else "${cat.subtitle} · ${Ku.num(doneCount)} لە ${Ku.num(counted)} تەواوبوو", fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
+            app.professor.khatm.audio.AdhkarAudio.BY_CATEGORY[key]?.let { recs -> item { FullAudioCard(recs) } }
             if (celebrated) item {
                 KCard {
                     Text("🤲 قبوڵ بێت", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = MaterialTheme.colorScheme.primary,
@@ -333,5 +334,60 @@ fun TasbihScreen(onBack: () -> Unit) {
                 color = BadRed, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             voice.msg.value?.let { Text(it, fontSize = 12.sp, color = BadRed, textAlign = TextAlign.Center) }
         }
+    }
+}
+
+
+@Composable
+fun FullAudioCard(recs: List<app.professor.khatm.audio.AdhkarAudio.Rec>) {
+    val ctx = LocalContext.current
+    val ex = LocalExtra.current
+    val A = app.professor.khatm.audio.AdhkarAudio
+    val url by A.url
+    val playing by A.playing
+    val loading by A.loading
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+            .background(Brush.linearGradient(listOf(K.Emerald, K.EmeraldDeep)))
+            .islamicPattern(K.Gold.copy(alpha = 0.08f), 40.dp)
+            .border(1.dp, K.Gold.copy(alpha = 0.5f), RoundedCornerShape(22.dp)).padding(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Headphones, null, tint = K.Gold)
+            Spacer(Modifier.width(8.dp))
+            Text("گوێگرتن لە هەموو زیکرەکان بە دەنگی قورئانخوێنان", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        }
+        Spacer(Modifier.height(10.dp))
+        recs.forEach { r ->
+            val on = url == r.url
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (on) K.Gold.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.08f))
+                    .clickable { A.toggle(ctx, r.url) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (on && loading) CircularProgressIndicator(Modifier.size(22.dp), color = K.Gold, strokeWidth = 2.dp)
+                else Icon(if (on && playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = K.Gold)
+                Spacer(Modifier.width(10.dp))
+                Text(r.reciter, color = Color.White, modifier = Modifier.weight(1f))
+            }
+        }
+        if (url != null && recs.any { it.url == url }) {
+            val pos by A.pos; val dur by A.dur
+            Spacer(Modifier.height(6.dp))
+            Slider(value = if (dur > 0) pos.toFloat() / dur else 0f, onValueChange = { A.seekTo(it) },
+                colors = SliderDefaults.colors(thumbColor = K.Gold, activeTrackColor = K.Gold, inactiveTrackColor = Color.White.copy(alpha = 0.2f)))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                fun t(ms: Long) = Ku.str("%d:%02d".format(java.util.Locale.US, ms / 60000, (ms / 1000) % 60))
+                Text(t(pos), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { A.seekBy(-15000) }) { Icon(Icons.Rounded.Replay10, null, tint = Color.White) }
+                IconButton(onClick = { A.stop() }) { Icon(Icons.Rounded.Stop, null, tint = Color.White) }
+                IconButton(onClick = { A.seekBy(15000) }) { Icon(Icons.Rounded.Forward10, null, tint = Color.White) }
+                Spacer(Modifier.weight(1f))
+                Text(t(dur), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+            }
+        }
+        A.error.value?.let { Text(it, color = Color(0xFFFFB4B4), fontSize = 12.sp) }
     }
 }
