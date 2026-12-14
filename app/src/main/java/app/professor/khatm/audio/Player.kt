@@ -160,6 +160,7 @@ object AyahPlayer {
     val RECITERS = linkedMapOf(
         "mq:peshawa-kurdi:268" to "پێشەوا قادر کوردی",
         "mq:raad-kurdi:221" to "ڕەعد محەمەد کوردی",
+        "mq:shirzad-taher:38" to "شێرزاد عەبدولڕەحمان طاهیر",
         "Minshawy_Murattal_128kbps" to "محەمەد صدیق مینشاوی (مورەتتەل)",
         "Minshawy_Mujawwad_192kbps" to "محەمەد صدیق مینشاوی (موجەووەد)",
         "Minshawy_Teacher_128kbps" to "مینشاوی (فێرکاری لەگەڵ منداڵان)",
