@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ختمی ئاسان</title>
+<meta name="description" content="ختمی ئاسان — قورئان، ختم، کاتی بانگ، زیکر و تەسبیح">
+<style>
+@font-face{font-family:Vazir;src:url(fonts/vazir_regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Vazir;src:url(fonts/vazir_medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Vazir;src:url(fonts/vazir_bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:AmiriQuran;src:url(fonts/amiri_quran.ttf);font-display:swap}
+:root{
+  --primary:#0F5C46;--primary2:#0A3B2E;--night:#061A15;--accent:#4FC59A;--gold:#D9B45A;--gold2:#B8892E;--paper:#FBF6EA;
+  --bg:#F5F0E3;--card:#FFFFFF;--text:#1B2420;--muted:#5D655F;--line:rgba(184,137,46,.18);--soft:#EFE8D6;
+  --ar-size:30px;--tr-size:17px;
+}
+body.dark{--bg:#04130F;--card:#0C2A21;--text:#EDE7D7;--muted:#B5BCB1;--line:rgba(217,180,90,.18);--soft:#12352A}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Vazir,Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:250px;flex:none;background:linear-gradient(180deg,var(--primary),var(--night));color:#fff;position:sticky;top:0;height:100vh;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand .logo{width:46px;height:46px;border-radius:14px;background:rgba(217,180,90,.18);border:1px solid rgba(217,180,90,.5);display:grid;place-items:center;font-size:24px}
+.brand b{color:var(--gold);font-size:22px;display:block;line-height:1.2}
+.brand small{opacity:.7;font-size:12px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;font-weight:500;opacity:.85;transition:.15s}
+.nav a:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav a.on{background:rgba(217,180,90,.18);color:var(--gold);opacity:1;box-shadow:inset 0 0 0 1px rgba(217,180,90,.35)}
+.nav .ic{width:22px;text-align:center;font-size:18px}
+.side .foot{margin-top:auto;font-size:11px;opacity:.6;padding:8px;text-align:center}
+.side .foot a{color:var(--gold)}
+main{flex:1;min-width:0;padding:26px 32px 80px;max-width:1100px;margin:0 auto}
+/* mobile bar */
+.mbar{display:none}
+@media (max-width:860px){
+  .side{display:none}
+  main{padding:16px 14px 90px}
+  .mbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--primary2);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .mbar a{color:#fff;opacity:.75;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:10px}
+  .mbar a.on{opacity:1;color:var(--gold)}
+  .mbar .ic{font-size:20px}
+}
+/* common */
+.hero{background:radial-gradient(1200px 300px at 80% -20%,rgba(79,197,154,.35),transparent),linear-gradient(135deg,var(--primary),var(--night));color:#fff;border-radius:28px;padding:24px 26px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto -60px -80px auto;width:260px;height:260px;border-radius:50%;border:1px solid rgba(217,180,90,.25);box-shadow:0 0 0 30px rgba(217,180,90,.05),0 0 0 60px rgba(217,180,90,.03)}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.gold{color:var(--gold)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+h1,h2,h3{margin:0;line-height:1.4}
+.title{font-size:20px;font-weight:700;margin:26px 2px 12px;display:flex;align-items:center;gap:8px}
+.title:before{content:"";width:5px;height:20px;border-radius:4px;background:linear-gradient(var(--gold),var(--gold2))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.04)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:4px 12px;font-size:12px;background:var(--soft);color:var(--text)}
+.btn{border:0;border-radius:14px;padding:10px 18px;font-weight:700;background:var(--primary);color:#fff;display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.btn:hover{filter:brightness(1.1)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1d00}
+.btn.ghost{background:var(--soft);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:11px}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 10px;text-align:center;font-weight:500;font-size:14px;transition:.15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.tile .ico{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;font-size:23px}
+.bar{height:10px;border-radius:10px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:10px}
+.card .bar{background:var(--soft)}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.search{width:100%;padding:13px 18px;font-size:16px}
+.ar{font-family:AmiriQuran,'Amiri',serif;font-size:var(--ar-size);line-height:2.1;text-align:center;direction:rtl}
+.tr{font-size:var(--tr-size);color:var(--muted);text-align:right;line-height:1.9}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;margin:12px 0}
+.num{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold2);font-weight:700;font-size:13px}
+.list .item{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;transition:.12s}
+.list .item:hover{background:var(--soft)}
+.list .item+.item{border-top:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:30px;padding:7px 16px;font-size:14px}
+.tabs button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* reader */
+.rhead{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.ayah{padding:18px 18px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin:12px 0;position:relative}
+.ayah.cur{box-shadow:0 0 0 2px var(--gold)}
+.ayah.playing{background:linear-gradient(0deg,rgba(217,180,90,.10),rgba(217,180,90,.10)),var(--card)}
+.ayah .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px;opacity:.75}
+.ayah:hover .acts{opacity:1}
+.ayah .acts button{border:0;background:var(--soft);color:var(--text);border-radius:10px;padding:5px 10px;font-size:12.5px}
+.ayah .acts button.on{background:var(--gold);color:#2a1d00}
+.tafsir{font-family:Vazir;font-size:15px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:8px;line-height:1.9;text-align:right}
+.bism{font-family:AmiriQuran,serif;font-size:32px;text-align:center;color:var(--primary);margin:10px 0}
+body.dark .bism{color:var(--gold)}
+.surah-banner{text-align:center;border-radius:22px;padding:18px;background:linear-gradient(135deg,var(--primary),var(--night));color:#fff;margin:14px 0}
+.surah-banner h2{font-family:AmiriQuran,serif;font-size:34px;color:var(--gold)}
+.mark{color:var(--gold2);font-family:AmiriQuran,serif}
+/* prayer */
+.ptable td,.ptable th{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);font-size:14px}
+.ptable{width:100%;border-collapse:collapse}
+.ptable tr.today td{background:rgba(217,180,90,.15);font-weight:700}
+.prow{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:16px;font-size:17px}
+.prow+.prow{border-top:1px solid var(--line)}
+.prow.next{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border-radius:16px}
+.prow.next b{color:var(--gold)}
+/* dhikr */
+.dh{cursor:pointer;user-select:none}
+.dh .cnt{min-width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;background:var(--soft);border:3px solid var(--gold);color:var(--gold2);flex:none}
+.dh.done{opacity:.55}
+.dh.done .cnt{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* tasbih */
+.beads{width:250px;height:250px;border-radius:50%;margin:20px auto;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,var(--accent),var(--primary) 55%,var(--night));color:#fff;font-size:64px;font-weight:700;cursor:pointer;user-select:none;box-shadow:0 20px 50px rgba(15,92,70,.35),inset 0 -10px 30px rgba(0,0,0,.3);transition:transform .08s}
+.beads:active{transform:scale(.96)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--primary2);color:#fff;padding:10px 20px;border-radius:30px;z-index:99;opacity:0;transition:.25s;pointer-events:none;font-size:14px}
+.toast.show{opacity:1}
+.loading{padding:60px;text-align:center;color:var(--muted)}
+.tj-a,.tj-b,.tj-c{color:#9E9E9E}.tj-d{color:#537FFF}.tj-e{color:#4050FF}.tj-g{color:#2144C1}.tj-f{color:#000EBC}
+.tj-h{color:#DD0008}.tj-j{color:#9400A8}.tj-i{color:#D500B7}.tj-m{color:#169777}.tj-n{color:#169200}.tj-k{color:#58B800}
+.tj-l{color:#26BFFD}.tj-q{color:#FF7E1E}.tj-o,.tj-p{color:#A1A1A1}
+body.dark .tj-f{color:#6b74ff}body.dark .tj-g{color:#5d7fe8}
+.player{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--primary2);color:#fff;border-radius:40px;padding:8px 10px 8px 18px;display:none;align-items:center;gap:10px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.player.show{display:flex}
+.player button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:16px}
+@media (max-width:860px){.player{bottom:76px}}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center}
+.kv:last-child{border:0}
+.stat{text-align:center}
+.stat b{display:block;font-size:24px;color:var(--gold)}
+.stat span{font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">📖</div><div><b>ختمی ئاسان</b><small>قورئان و زیکر و بانگ</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر<br><a href="https://t.me/professorkurdish" target="_blank" rel="noopener">t.me/professorkurdish</a></div>
+  </aside>
+  <main id="main"><div class="loading">خەریکی بارکردنە...</div></main>
+</div>
+<nav class="mbar" id="mbar"></nav>
+<div class="player" id="player">
+  <span id="plTitle" class="small"></span>
+  <button id="plPrev" title="پێشوو">⏮</button>
+  <button id="plToggle" title="لێدان">⏸</button>
+  <button id="plNext" title="داهاتوو">⏭</button>
+  <button id="plStop" title="وەستان">✕</button>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+const VERSE_COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const JUZ_START=[0,148,259,385,516,640,750,899,1041,1200,1327,1478,1648,1802,2029,2214,2483,2673,2875,3214,3385,3563,3732,4089,4264,4510,4705,5104,5241,5672];
+const SAJDA=[1159,1721,1950,2137,2307,2612,2671,2914,3184,3517,3993,4255,4845,5904,6124];
+const MAKKI="100001100111011111111010111111110111111111111100011111010000000000111111111011111111111111111111100111111111101111";
+const NAMES=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+const TOTAL=6236;
+const SURAH_START=[0];for(let i=0;i<114;i++)SURAH_START.push(SURAH_START[i]+VERSE_COUNTS[i]);
+const TRANSLATIONS={ku_bamoki:"محەمەد ساڵح بامۆکی",ku_burhan:"تەفسیری ئاسان — بورهان محەمەد ئەمین"};
+const RECITERS={"Alafasy_128kbps":"مشاری ڕاشید العەفاسی","Minshawy_Murattal_128kbps":"محەمەد صدیق مینشاوی (مورەتتەل)","Minshawy_Mujawwad_192kbps":"مینشاوی (موجەووەد)","Abdul_Basit_Murattal_192kbps":"عەبدولباسط (مورەتتەل)","Abdul_Basit_Mujawwad_128kbps":"عەبدولباسط (موجەووەد)","Husary_128kbps":"مەحموود خەلیل حوصەری","Husary_Muallim_128kbps":"حوصەری (فێرکاری)","Abdurrahmaan_As-Sudais_192kbps":"عەبدولڕەحمان سودەیس","Saood_ash-Shuraym_128kbps":"سعود شوڕەیم","MaherAlMuaiqly128kbps":"ماهیر موعەیقلی","Yasser_Ad-Dussary_128kbps":"یاسر دۆسەری","Nasser_Alqatami_128kbps":"ناصر قەطامی","Ghamadi_40kbps":"سەعد غامیدی","Abu_Bakr_Ash-Shaatree_128kbps":"ئەبوبەکر شاطری","Hudhaify_128kbps":"عەلی حوزەیفی","Muhammad_Ayyoub_128kbps":"محەمەد ئەییووب","Muhammad_Jibreel_128kbps":"محەمەد جیبریل","Fares_Abbad_64kbps":"فارس عەبباد","Abdullah_Basfar_192kbps":"عەبدوڵا بەصفەر"};
+const PRAYER_NAMES=["بەیانی","خۆرهەڵاتن","نیوەڕۆ","عەسر","ئێوارە","خەوتنان"];
+const PRAYER_IDX=[0,2,3,4,5];
+const TABLE_CITIES=[["erbil","هەولێر",36.1911,44.0092],["sulaymaniyah","سلێمانی",35.5613,45.4306],["duhok","دهۆک",36.8669,42.9503],["kirkuk","کەرکووک",35.4681,44.3922],["halabja","هەڵەبجە",35.1778,45.9861],["zakho","زاخۆ",37.1436,42.6819],["akre","ئاکرێ",36.7411,43.8933],["khanaqin","خانەقین",34.3486,45.3867],["taqtaq","تەقتەق",35.8858,44.5869],["jalawla","جەلەولا",34.2722,45.1617],["qara_hanjir","قەرەهەنجیر",35.4706,44.62],["shekhan","شێخان",36.6931,43.3528],["tuz_khurma","دووزخورماتوو",34.8833,44.6333]];
+const CITIES=[["هەولێر",36.1911,44.0092],["سلێمانی",35.5613,45.4306],["دهۆک",36.8669,42.9503],["کەرکووک",35.4681,44.3922],["هەڵەبجە",35.1778,45.9861],["زاخۆ",37.1436,42.6819],["ڕانیە",36.255,44.8828],["کۆیە",36.0828,44.6286],["سۆران",36.6528,44.5444],["کەلار",34.6297,45.3222],["ئاکرێ",36.7411,43.8933],["چەمچەماڵ",35.5306,44.8297],["خانەقین",34.3486,45.3867],["تەقتەق",35.8858,44.5869],["جەلەولا",34.2722,45.1617],["قەرەهەنجیر",35.4706,44.62],["شێخان",36.6931,43.3528],["دووزخورماتوو",34.8833,44.6333],["شەقڵاوە",36.4044,44.3214],["قەڵادزێ",36.1825,45.1278],["پێنجوێن",35.6186,45.9447],["دەربەندیخان",35.1131,45.6858],["مووسڵ",36.34,43.13],["بەغدا",33.3152,44.3661],["سنە",35.311,46.996],["ورمێ",37.5527,45.0761],["کرماشان",34.3142,47.065],["مەهاباد",36.7631,45.7222],["دیاربەکر",37.9144,40.2306],["وان",38.5012,43.3729],["قامیشلۆ",37.0522,41.2311],["کۆبانێ",36.8908,38.3536],["ئیستەنبوڵ",41.0082,28.9784],["لەندەن",51.5072,-0.1276],["بەرلین",52.52,13.405],["ستۆکهۆڵم",59.3293,18.0686]];
+const HIJRI_MONTHS=["موحەڕڕەم","سەفەر","ڕەبیعولئەووەڵ","ڕەبیعولئاخیر","جومادەلئوولا","جومادەلئاخیرە","ڕەجەب","شەعبان","ڕەمەزان","شەوواڵ","زولقەعدە","زولحیججە"];
+const G_MONTHS=["کانوونی دووەم","شوبات","ئازار","نیسان","ئایار","حوزەیران","تەممووز","ئاب","ئەیلوول","تشرینی یەکەم","تشرینی دووەم","کانوونی یەکەم"];
+const WEEKDAYS=["یەکشەممە","دووشەممە","سێشەممە","چوارشەممە","پێنجشەممە","هەینی","شەممە"];
+
+/* ============================== HELPERS ============================== */
+const $=s=>document.querySelector(s);
+const DIG="٠١٢٣٤٥٦٧٨٩";
+const kn=n=>String(n).replace(/[0-9]/g,d=>DIG[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const surahOf=i=>{let lo=0,hi=113;while(lo<hi){const m=(lo+hi+1)>>1;if(SURAH_START[m]<=i)lo=m;else hi=m-1}return lo+1};
+const ayahOf=i=>i-SURAH_START[surahOf(i)-1]+1;
+const idx=(s,a)=>SURAH_START[s-1]+a-1;
+const juzOf=i=>{let r=0;for(let k=0;k<JUZ_START.length;k++){if(JUZ_START[k]<=i)r=k;else break}return r+1};
+const ref=i=>`${NAMES[surahOf(i)-1]} · ${kn(ayahOf(i))}`;
+const pad3=n=>String(n).padStart(3,"0");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)}
+function kTime(min){min=((min%1440)+1440)%1440;const h=Math.floor(min/60),m=min%60;const h12=h%12===0?12:h%12;return kn(`${h12}:${String(m).padStart(2,"0")}`)+(h<12?" پ.ن":" د.ن")}
+function kDur(t){const h=Math.floor(t/60),m=t%60;if(h>0&&m>0)return `${kn(h)} کاتژمێر و ${kn(m)} خولەک`;if(h>0)return `${kn(h)} کاتژمێر`;return `${kn(m)} خولەک`}
+const epochDay=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("کۆپی کرا ✓")).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("کۆپی کرا ✓")}catch(e){}a.remove()})}
+const DIAC=/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/g;
+function norm(s){return s.replace(DIAC,"").replace(/[ٱأإآ]/g,"ا").replace(/[ىی]/g,"ي").replace(/[ةە]/g,"ه").replace(/ك/g,"ک").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ھ/g,"ه")}
+
+/* ============================== STORAGE ============================== */
+const S={
+  _d:{position:0,khatmCount:0,khatmStartDay:epochDay(),goalDays:30,dayStartDay:-1,dayStartPos:0,readLog:{},bookmarks:[],
+      translation:"ku_bamoki",reciter:"Alafasy_128kbps",arSize:30,trSize:17,dark:false,showTr:true,tajweed:false,
+      city:"هەولێر",lat:36.1911,lng:44.0092,useOfficial:true,tasbihTotal:0,done:{},lastSurah:1,lastAyah:1},
+  v:{},
+  load(){let saved={};try{saved=JSON.parse(localStorage.getItem("khatm-web")||"{}")}catch(e){}this.v=Object.assign({},this._d,saved)},
+  save(){try{localStorage.setItem("khatm-web",JSON.stringify(this.v))}catch(e){}}
+};
+S.load();
+const today=()=>epochDay();
+function ensureDay(){const t=today();if(S.v.dayStartDay!==t){S.v.dayStartDay=t;S.v.dayStartPos=S.v.position;S.save()}}
+function markRead(n){ensureDay();const t=today();S.v.readLog[t]=(S.v.readLog[t]||0)+n;const np=S.v.position+n;
+  if(np>=TOTAL){S.v.khatmCount++;S.v.position=0;S.v.khatmStartDay=t;S.v.dayStartPos=0;S.save();return true}
+  S.v.position=np;S.save();return false}
+function moveTo(i){ensureDay();S.v.position=Math.max(0,Math.min(TOTAL-1,i));S.v.dayStartPos=S.v.position;S.save()}
+function todayRead(){return S.v.readLog[today()]||0}
+function dailyTarget(){ensureDay();const el=today()-S.v.khatmStartDay;const left=Math.max(1,S.v.goalDays-el);return Math.max(1,Math.ceil((TOTAL-S.v.dayStartPos)/left))}
+function streak(){let d=today(),s=0;if(!(S.v.readLog[d]>0))d--;while(S.v.readLog[d]>0){s++;d--}return s}
+function isBm(i){return S.v.bookmarks.includes(i)}
+function toggleBm(i){const b=S.v.bookmarks;const k=b.indexOf(i);if(k>=0)b.splice(k,1);else b.push(i);S.save()}
+
+/* ============================== LOADERS ============================== */
+const cache={};
+async function txt(name){if(cache[name])return cache[name];const r=await fetch(`data/${name}.txt`);if(!r.ok)throw new Error(name);const t=(await r.text()).split("\n").filter(l=>l.length);cache[name]=t;return t}
+let ADH=null;async function adhkar(){if(!ADH)ADH=await (await fetch("data/adhkar.json")).json();return ADH}
+const tables={};
+async function table(key){if(tables[key])return tables[key];const m={};try{const t=await (await fetch(`data/kurdistan/${key}.txt`)).text();t.split("\n").forEach(l=>{if(!l.includes(":"))return;const[md,v]=l.split(":");const[mo,d]=md.split("/");m[+mo*100+ +d]=v.split(",").map(Number)})}catch(e){}tables[key]=m;return m}
+
+/* ============================== DATES ============================== */
+function hijri(d=new Date()){try{const f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric"});const p={};f.formatToParts(d).forEach(x=>p[x.type]=x.value);return[+p.day,+p.month-1,parseInt(p.year)]}catch(e){return[1,0,1448]}}
+const hijriText=d=>{const[a,m,y]=hijri(d);return `${kn(a)}ی ${HIJRI_MONTHS[m]} ${kn(y)}`};
+const gregText=d=>`${WEEKDAYS[d.getDay()]}، ${kn(d.getDate())}ی ${G_MONTHS[d.getMonth()]} ${kn(d.getFullYear())}`;
+function occasion(d){const[day,m]=hijri(d);const w=d.getDay();
+  if(m===8)return "مانگی ڕەمەزانی پیرۆز 🌙";if(m===9&&day<=3)return "جەژنی ڕەمەزان پیرۆز بێت";if(m===11&&day===9)return "ڕۆژی عەرەفە — ڕۆژووی سوننەتە";
+  if(m===11&&day>=10&&day<=13)return "جەژنی قوربان پیرۆز بێت";if(m===11&&day<9)return "دە ڕۆژە پیرۆزەکەی زولحیججە";if(m===0&&(day===9||day===10))return "ڕۆژانی تاسووعا و عاشووڕا — ڕۆژووی سوننەتە";
+  if(day>=13&&day<=15)return "ڕۆژانی بیض — ڕۆژووی سوننەتە";if(w===5)return "هەینییەکی پیرۆز — سورەتی کەهف و صەلەوات";if(w===1||w===4)return `ڕۆژووی سوننەتی ${WEEKDAYS[w]}`;return null}
+
+/* ============================== PRAYER TIMES ============================== */
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+const dsin=d=>Math.sin(rad(d)),dcos=d=>Math.cos(rad(d)),dtan=d=>Math.tan(rad(d));
+const fixA=a=>a-360*Math.floor(a/360),fixH=a=>a-24*Math.floor(a/24);
+function julian(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunPos(jd){const D=jd-2451545,g=fixA(357.529+.98560028*D),q=fixA(280.459+.98564736*D),L=fixA(q+1.915*dsin(g)+.02*dsin(2*g)),e=23.439-3.6e-7*D;
+  const ra=deg(Math.atan2(dcos(e)*dsin(L),dcos(L)))/15;return[deg(Math.asin(dsin(e)*dsin(L))),q/15-fixH(ra)]}
+function compute(date,lat,lng,fajrA=14,ishaA=17){const tz=-new Date(date.getFullYear(),date.getMonth(),date.getDate(),12).getTimezoneOffset()/60;
+  const jD=julian(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/(15*24);
+  const mid=t=>fixH(12-sunPos(jD+t)[1]);
+  const at=(ang,t,ccw)=>{const dec=sunPos(jD+t)[0],noon=mid(t);const x=(-dsin(ang)-dsin(dec)*dsin(lat))/(dcos(dec)*dcos(lat));const tt=deg(Math.acos(Math.max(-1,Math.min(1,x))))/15;return noon+(ccw?-tt:tt)};
+  const asr=(f,t)=>{const dec=sunPos(jD+t)[0];const ang=-deg(Math.atan(1/(f+dtan(Math.abs(lat-dec)))));return at(ang,t,false)};
+  const r=[at(fajrA,5/24,true),at(.833,6/24,true),mid(.5)+1/60,asr(1,13/24),at(.833,18/24,false)+1/60,at(ishaA,18/24,false)];
+  return r.map(h=>fixH(h+tz-lng/15))}
+function distKm(a,b,c,d){const dl=rad(c-a),dg=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dg/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function nearestTable(lat,lng){let best=null,bd=1e9;for(const c of TABLE_CITIES){const d=distKm(lat,lng,c[2],c[3]);if(d<bd){bd=d;best=c}}return[best,bd]}
+async function timesFor(date){const{lat,lng}=S.v;const calc=compute(date,lat,lng).map(h=>Math.round(h*60));
+  if(!S.v.useOfficial)return{t:calc,src:"ژمێرراو (بەیانی ١٤°)"};
+  const[c,d]=nearestTable(lat,lng);if(d>=160)return{t:calc,src:"ژمێرراو (بەیانی ١٤°)"};
+  const tab=(await table(c[0]))[(date.getMonth()+1)*100+date.getDate()];if(!tab)return{t:calc,src:"ژمێرراو"};
+  if(d<20)return{t:tab.slice(),src:`خشتەی فەرمیی ${c[1]}`};
+  const here=compute(date,lat,lng,18,17),there=compute(date,c[2],c[3],18,17);
+  return{t:tab.map((v,i)=>Math.round((here[i]+(v/60-there[i]))*60)),src:`خشتەی فەرمیی ${c[1]} (ڕێکخراو بۆ شوێنەکەت)`}}
+async function nextPrayer(now=new Date()){const{t}=await timesFor(now);const m=now.getHours()*60+now.getMinutes();
+  for(const i of PRAYER_IDX)if(t[i]>m)return{i,min:t[i],left:t[i]-m};
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);const t2=(await timesFor(tm)).t;return{i:0,min:t2[0],left:t2[0]+1440-m}}
+function qibla(lat,lng){const KL=21.422487,KG=39.826206;const y=dsin(KG-lng),x=dcos(lat)*dtan(KL)-dsin(lat)*dcos(KG-lng);return fixA(deg(Math.atan2(y,x)))}
+
+/* ============================== AUDIO ============================== */
+const audio=$("#audio");let playQ=null;
+function audioUrl(i){return `https://everyayah.com/data/${S.v.reciter}/${pad3(surahOf(i))}${pad3(ayahOf(i))}.mp3`}
+function playAyah(i,cont=true){playQ={i,cont};audio.src=audioUrl(i);audio.play().catch(()=>toast("دەنگ لێنەدرا"));
+  $("#player").classList.add("show");$("#plTitle").textContent=ref(i);$("#plToggle").textContent="⏸";
+  document.querySelectorAll(".ayah.playing").forEach(e=>e.classList.remove("playing"));const el=document.getElementById("a"+i);
+  if(el){el.classList.add("playing");el.scrollIntoView({behavior:"smooth",block:"center"})}}
+audio.addEventListener("ended",()=>{if(playQ&&playQ.cont&&playQ.i<TOTAL-1&&surahOf(playQ.i+1)===surahOf(playQ.i))playAyah(playQ.i+1);else stopAudio()});
+function stopAudio(){audio.pause();playQ=null;$("#player").classList.remove("show");document.querySelectorAll(".ayah.playing").forEach(e=>e.classList.remove("playing"))}
+$("#plToggle").onclick=()=>{if(audio.paused){audio.play();$("#plToggle").textContent="⏸"}else{audio.pause();$("#plToggle").textContent="▶"}};
+$("#plStop").onclick=stopAudio;
+$("#plNext").onclick=()=>{if(playQ&&playQ.i<TOTAL-1)playAyah(playQ.i+1)};
+$("#plPrev").onclick=()=>{if(playQ&&playQ.i>0)playAyah(playQ.i-1)};
+
+/* ============================== NAV ============================== */
+const TABS=[["home","🏠","سەرەکی"],["quran","📖","قورئان"],["prayer","🕌","کاتی بانگ"],["adhkar","📿","زیکرەکان"],["tasbih","🔢","تەسبیح"],["names","✨","ناوە جوانەکان"],["bookmarks","🔖","نیشانەکان"],["settings","⚙️","ڕێکخستن"]];
+function renderNav(cur){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<a href="#/${k}" class="${cur===k?"on":""}"><span class="ic">${i}</span>${l}</a>`).join("");
+  $("#mbar").innerHTML=TABS.filter(t=>["home","quran","prayer","adhkar","settings"].includes(t[0])).map(([k,i,l])=>`<a href="#/${k}" class="${cur===k?"on":""}"><span class="ic">${i}</span>${l}</a>`).join("")}
+function applyTheme(){document.body.classList.toggle("dark",!!S.v.dark);document.documentElement.style.setProperty("--ar-size",S.v.arSize+"px");document.documentElement.style.setProperty("--tr-size",S.v.trSize+"px")}
+applyTheme();
+let clockTimer=null;
+async function route(){const h=location.hash.replace(/^#\/?/,"")||"home";const[page,...args]=h.split("/");
+  clearInterval(clockTimer);renderNav(page==="read"?"quran":page.startsWith("adhkar")?"adhkar":page);const main=$("#main");main.innerHTML='<div class="loading">خەریکی بارکردنە...</div>';
+  try{const f=PAGES[page]||PAGES.home;await f(main,...args)}catch(e){console.error(e);main.innerHTML=`<div class="card">⚠️ هەڵەیەک ڕوویدا: ${esc(e.message)}</div>`}
+  if(page!=="read")window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+const go=h=>{location.hash=h};
+
+/* ============================== PAGES ============================== */
+const PAGES={};
+
+PAGES.home=async main=>{
+  const now=new Date();const hr=now.getHours();
+  const greet=hr>=4&&hr<=11?"بەیانیت باش ☀️":hr>=12&&hr<=16?"ڕۆژت باش 🌤":hr>=17&&hr<=19?"ئێوارەت باش 🌆":"شەوت شاد 🌙";
+  const np=await nextPrayer(now);const occ=occasion(now);
+  ensureDay();const pos=S.v.position;const pct=Math.floor(pos*100/TOTAL);const tgt=dailyTarget(),tr=todayRead();const tp=Math.min(100,Math.floor(tr*100/tgt));
+  const [ar,trn]=await Promise.all([txt("ar"),txt(S.v.translation)]);
+  let di=((today()*2654435761)%TOTAL);if(di<0)di+=TOTAL;di=Math.floor(di);
+  const w=now.getDay();
+  const quick=[["زیکری بەیانی","☀️","#E0A526","#/adhkar/morning"],["زیکری ئێوارە","🌇","#D9733A","#/adhkar/evening"],["سورەتی مولک","🌙","#3E5BA9","#/read/67"],["سورەتی کەهف","📗","#0F7A5C","#/read/18"],["تەسبیح","📿","#8A4FBF","#/tasbih"],["قیبلە","🧭","#1E8FA8","#/prayer"],["زیکری خەوتن","🛏️","#4B4F8F","#/adhkar/sleep"],["دوای نوێژ","🌿","#2F8F6A","#/adhkar/prayer"],["سورەتی یاسین","✨","#B8892E","#/read/36"],["ناوە جوانەکان","⭐","#C79A2E","#/names"],["کاتی بانگ","📢","#1F7A8C","#/prayer"],["دوعاکانی قورئان","🤲","#6B4E2E","#/adhkar/quranic"]];
+  main.innerHTML=`
+  <div class="hero">
+    <div class="row"><div class="grow"><div style="font-size:30px;font-weight:700;color:var(--gold)">ختمی ئاسان</div><div style="opacity:.85">${greet}</div></div>
+      <div style="text-align:left"><div style="font-weight:500">${hijriText(now)}</div><div class="small" style="opacity:.7">${gregText(now)}</div></div></div>
+    <a href="#/prayer" class="row" style="margin-top:16px;background:rgba(255,255,255,.1);border:1px solid rgba(217,180,90,.35);border-radius:20px;padding:14px">
+      <div style="width:46px;height:46px;border-radius:50%;background:rgba(217,180,90,.25);display:grid;place-items:center;font-size:22px">🕌</div>
+      <div class="grow"><b>نوێژی داهاتوو: ${PRAYER_NAMES[np.i]}</b><div class="small" style="opacity:.75">ماوە: ${kDur(np.left)} · ${esc(S.v.city)}</div></div>
+      <div style="color:var(--gold);font-size:20px;font-weight:700">${kTime(np.min)}</div></a>
+    ${occ?`<div style="text-align:center;color:var(--gold);margin-top:10px;font-size:14px">✦ ${occ}</div>`:""}
+  </div>
+
+  <div class="title">ختمەکەم</div>
+  <div class="card">
+    <div class="row"><div class="grow"><div style="font-size:18px;font-weight:700">ختمی ژمارە ${kn(S.v.khatmCount+1)}</div>
+      <div class="muted small">جوزئی ${kn(juzOf(pos))} · ${esc(ref(pos))}</div></div>
+      <div style="font-size:30px;font-weight:700;color:var(--gold2)">${kn(pct)}٪</div></div>
+    <div class="bar" style="margin:12px 0"><i style="width:${pct}%"></i></div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);margin:6px 0 14px">
+      <div class="stat"><b>${kn(tr)}</b><span>ئەمڕۆ خوێندراوە</span></div>
+      <div class="stat"><b>${kn(tgt)}</b><span>ئامانجی ئەمڕۆ</span></div>
+      <div class="stat"><b>${kn(streak())}</b><span>ڕۆژی بەردەوام 🔥</span></div>
+      <div class="stat"><b>${kn(S.v.khatmCount)}</b><span>ختمی تەواو</span></div>
+    </div>
+    <div class="small muted" style="margin-bottom:6px">پێشکەوتنی ئەمڕۆ: ${kn(tp)}٪ ${tr>=tgt?"— ئافەرین! ئامانجی ئەمڕۆت تەواو کرد 🎉":""}</div>
+    <div class="bar"><i style="width:${tp}%"></i></div>
+    <div class="row" style="margin-top:16px;flex-wrap:wrap">
+      <button class="btn gold" onclick="go('#/read/${surahOf(pos)}/${ayahOf(pos)}/k')">📖 بەردەوامبوون لە خوێندنەوە</button>
+      <span class="muted small">پلان: ختم لە ${kn(S.v.goalDays)} ڕۆژدا (لە ڕێکخستن دەگۆڕدرێت)</span>
+    </div>
+  </div>
+
+  <div class="title">دەستڕاگەیشتنی خێرا</div>
+  <div class="grid g3">${quick.map(([t,i,c,h])=>`<a class="tile" href="${h}"><div class="ico" style="background:${c}22;color:${c}">${i}</div>${t}</a>`).join("")}</div>
+
+  <div class="title">ئایەتی ڕۆژ</div>
+  <div class="card" style="cursor:pointer" onclick="go('#/read/${surahOf(di)}/${ayahOf(di)}')">
+    <div class="ar">${esc(ar[di])}</div><div class="divider"></div>
+    <div class="tr" style="text-align:center">${esc(trn[di])}</div>
+    <div class="gold small" style="text-align:center;margin-top:8px">${esc(ref(di))}</div>
+    <div style="text-align:center;margin-top:8px"><button class="btn ghost sm" onclick="event.stopPropagation();copyText(${JSON.stringify(ar[di]+"\n\n"+trn[di]+"\n("+ref(di)+")\n\n— ختمی ئاسان")})">📋 کۆپیکردن</button></div>
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:26px">دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر · <a class="gold" href="https://t.me/professorkurdish" target="_blank" rel="noopener">t.me/professorkurdish</a></p>`;
+  clockTimer=setInterval(()=>{if((location.hash||"#/home").match(/^#?\/?(home)?$/))route()},60000);
+};
+
+PAGES.quran=async main=>{
+  main.innerHTML=`<h1 style="font-size:26px">قورئانی پیرۆز</h1>
+  <div class="tabs" id="qt"><button data-t="s" class="on">سورەتەکان</button><button data-t="j">جوزئەکان</button></div>
+  <input class="search" id="qs" placeholder="🔍 گەڕان: ناوی سورەت، ژمارە، یان وشەیەک لە ئایەت و وەرگێڕان...">
+  <div id="qres" style="margin-top:14px"></div>`;
+  let mode="s";
+  const listSurahs=q=>{let arr=[...Array(114).keys()].map(i=>i+1);const nq=norm(q.trim());
+    if(nq){const n=parseInt(q.replace(/[٠-٩]/g,d=>DIG.indexOf(d)));arr=!isNaN(n)&&n>=1&&n<=114?[n]:arr.filter(s=>norm(NAMES[s-1]).includes(nq))}
+    return arr};
+  const render=async()=>{const q=$("#qs").value;const box=$("#qres");
+    if(mode==="j"){box.innerHTML=`<div class="grid g3">${JUZ_START.map((st,k)=>`<a class="tile" href="#/read/${surahOf(st)}/${ayahOf(st)}"><div class="num" style="margin:0 auto 6px">${kn(k+1)}</div>جوزئی ${kn(k+1)}<div class="muted small">${esc(ref(st))}</div></a>`).join("")}</div>`;return}
+    const ss=listSurahs(q);
+    let html=`<div class="card list" style="padding:6px">${ss.map(s=>`<a class="item" href="#/read/${s}"><span class="num">${kn(s)}</span><div class="grow"><b style="font-family:AmiriQuran,serif;font-size:21px">سورة ${NAMES[s-1]}</b><div class="muted small">${MAKKI[s-1]==="1"?"مەککی":"مەدەنی"} · ${kn(VERSE_COUNTS[s-1])} ئایەت</div></div><span class="gold">‹</span></a>`).join("")||'<div class="item muted">هیچ سورەتێک نەدۆزرایەوە</div>'}</div>`;
+    const nq=norm(q.trim());
+    if(nq.length>=2&&isNaN(parseInt(q))){const[ar,tr]=await Promise.all([txt("ar"),txt(S.v.translation)]);
+      if(!cache.nar)cache.nar=ar.map(norm);const res=[];for(let i=0;i<TOTAL&&res.length<150;i++)if(cache.nar[i].includes(nq)||norm(tr[i]).includes(nq))res.push(i);
+      html+=`<div class="title">ئایەتەکان (${kn(res.length)}${res.length>=150?"+":""})</div>`+res.map(i=>`<a class="card" style="display:block;margin-bottom:10px" href="#/read/${surahOf(i)}/${ayahOf(i)}"><div class="gold small">${esc(ref(i))}</div><div class="ar" style="font-size:24px;text-align:right">${esc(ar[i])}</div><div class="tr">${esc(tr[i])}</div></a>`).join("")}
+    box.innerHTML=html};
+  $("#qt").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.t;document.querySelectorAll("#qt button").forEach(x=>x.classList.toggle("on",x===b));render()};
+  let t;$("#qs").oninput=()=>{clearTimeout(t);t=setTimeout(render,250)};
+  render();
+};
+
+function tajweedHtml(s){return esc(s).replace(/\{([a-z])([^}]*)\}/g,(m,c,t)=>`<span class="tj-${c}">${t}</span>`)}
+
+PAGES.read=async(main,s,a,mode)=>{
+  s=Math.max(1,Math.min(114,parseInt(s)||1));a=parseInt(a)||0;const khatmMode=mode==="k";
+  const need=[txt("ar"),txt(S.v.translation)];if(S.v.tajweed)need.push(txt("tajweed"));
+  const[ar,tr,tj]=await Promise.all(need);
+  S.v.lastSurah=s;S.v.lastAyah=a||1;S.save();
+  const st=SURAH_START[s-1],n=VERSE_COUNTS[s-1];
+  const ayahHtml=i=>{const k=i-st+1;const cur=i===S.v.position;
+    const arTxt=S.v.tajweed&&tj?tajweedHtml(tj[i]):esc(ar[i]);
+    return `<div class="ayah ${cur?"cur":""}" id="a${i}">
+      <div class="ar">${arTxt} <span class="mark">﴿${kn(k)}﴾</span>${SAJDA.includes(i)?' <span class="pill">سەجدە ۩</span>':""}</div>
+      ${S.v.showTr?`<div class="divider"></div><div class="tr">${esc(tr[i])}</div>`:""}
+      <div class="tafbox" id="tf${i}"></div>
+      <div class="acts">
+        <button data-act="play" data-i="${i}">▶ گوێگرتن</button>
+        <button data-act="read" data-i="${i}" title="هەموو ئایەتەکانی پێش ئەمە وەک خوێندراو تۆمار دەکات">✓ تا ئێرە خوێندمەوە</button>
+        <button data-act="bm" data-i="${i}" class="${isBm(i)?"on":""}">🔖 نیشانە</button>
+        <button data-act="taf" data-i="${i}">📘 تەفسیر</button>
+        <button data-act="copy" data-i="${i}">📋 کۆپی</button>
+        <button data-act="pos" data-i="${i}" title="شوێنی ختمەکەت دەگوازێتەوە بۆ ئێرە">📍 دەستپێکردن لێرەوە</button>
+        ${cur?'<span class="pill" style="background:var(--gold);color:#2a1d00">شوێنی ختمەکەت</span>':""}
+      </div></div>`};
+  main.innerHTML=`
+  <div class="rhead">
+    <a class="btn ghost sm" href="#/read/${Math.max(1,s-1)}">→ پێشوو</a>
+    <select id="rs">${NAMES.map((nm,k)=>`<option value="${k+1}" ${k+1===s?"selected":""}>${kn(k+1)}. ${nm}</option>`).join("")}</select>
+    <select id="rtr">${Object.entries(TRANSLATIONS).map(([k,v])=>`<option value="${k}" ${k===S.v.translation?"selected":""}>${v}</option>`).join("")}</select>
+    <button class="btn ghost sm" id="rplay">▶ لێدانی سورەت</button>
+    <label class="small"><input type="checkbox" id="rtj" ${S.v.tajweed?"checked":""}> تەجوید</label>
+    <label class="small"><input type="checkbox" id="rtrc" ${S.v.showTr?"checked":""}> وەرگێڕان</label>
+    <button class="btn ghost sm" id="rminus">A-</button><button class="btn ghost sm" id="rplus">A+</button>
+    <a class="btn ghost sm" href="#/read/${Math.min(114,s+1)}">داهاتوو ←</a>
+  </div>
+  <div class="surah-banner"><h2>سورة ${NAMES[s-1]}</h2><div class="small" style="opacity:.8">${MAKKI[s-1]==="1"?"مەککی":"مەدەنی"} · ${kn(n)} ئایەت · جوزئی ${kn(juzOf(st))}</div></div>
+  ${s!==1&&s!==9?'<div class="bism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':""}
+  ${khatmMode?`<div class="card" style="margin:10px 0;background:var(--soft)">📖 دۆخی ختم: لە شوێنی خۆتەوە بخوێنەوە. کاتێک تەواو بوویت، لەسەر دوایین ئایەت <b>«✓ تا ئێرە خوێندمەوە»</b> دابگرە. ئامانجی ئەمڕۆ: ${kn(dailyTarget())} ئایەت، خوێندراو: ${kn(todayRead())}.</div>`:""}
+  <div id="ayahs"></div>
+  <div class="row" style="justify-content:space-between;margin-top:20px">
+    <a class="btn" href="#/read/${Math.max(1,s-1)}">→ سورەتی پێشوو</a>
+    <a class="btn" href="#/read/${Math.min(114,s+1)}">سورەتی داهاتوو ←</a></div>`;
+  const box=$("#ayahs");let html="";for(let i=st;i<st+n;i++)html+=ayahHtml(i);box.innerHTML=html;
+  $("#rs").onchange=e=>go("#/read/"+e.target.value);
+  $("#rtr").onchange=e=>{S.v.translation=e.target.value;S.save();route()};
+  $("#rtj").onchange=e=>{S.v.tajweed=e.target.checked;S.save();route()};
+  $("#rtrc").onchange=e=>{S.v.showTr=e.target.checked;S.save();route()};
+  $("#rplus").onclick=()=>{S.v.arSize=Math.min(60,S.v.arSize+2);S.v.trSize=Math.min(30,S.v.trSize+1);S.save();applyTheme()};
+  $("#rminus").onclick=()=>{S.v.arSize=Math.max(18,S.v.arSize-2);S.v.trSize=Math.max(12,S.v.trSize-1);S.save();applyTheme()};
+  $("#rplay").onclick=()=>playAyah(st);
+  box.onclick=async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const i=+b.dataset.i;
+    switch(b.dataset.act){
+      case"play":playAyah(i,true);break;
+      case"bm":toggleBm(i);b.classList.toggle("on");toast(isBm(i)?"نیشانە کرا 🔖":"نیشانە لابرا");break;
+      case"copy":copyText(`${ar[i]}\n\n${tr[i]}\n(${ref(i)})\n\n— ختمی ئاسان`);break;
+      case"pos":moveTo(i);toast("شوێنی ختم گواسترایەوە بۆ "+ref(i));route();break;
+      case"read":{const p=S.v.position;if(i<p){if(!confirm("ئەم ئایەتە پێش شوێنی ختمەکەتە. شوێنەکە بگوازمەوە بۆ دوای ئەم ئایەتە؟"))return;moveTo(Math.min(TOTAL-1,i+1));toast("شوێن گواسترایەوە");route();return}
+        const done=markRead(i-p+1);if(done){alert("🎉 پیرۆزە! ختمێکی تەواوی قورئانت کرد.\nخوای گەورە لێت قبوڵ بکات.");go("#/home")}else{toast(`✓ ${kn(i-p+1)} ئایەت تۆمار کرا`);route()}break}
+      case"taf":{const box2=document.getElementById("tf"+i);if(box2.innerHTML){box2.innerHTML="";return}box2.innerHTML='<div class="tafsir muted">...</div>';const tf=await txt("tafsir_muyassar");box2.innerHTML=`<div class="tafsir"><b class="gold small">التفسير الميسر</b><br>${esc(tf[i])}</div>`;break}
+    }};
+  const target=khatmMode?S.v.position:(a?idx(s,Math.min(a,n)):-1);
+  if(target>=st&&target<st+n)setTimeout(()=>{const el=document.getElementById("a"+target);if(el)el.scrollIntoView({block:"center"})},60);else window.scrollTo(0,0);
+};
+
+PAGES.prayer=async main=>{
+  const now=new Date();const{t,src}=await timesFor(now);const np=await nextPrayer(now);
+  const q=qibla(S.v.lat,S.v.lng);
+  main.innerHTML=`<h1 style="font-size:26px">کاتەکانی بانگ</h1>
+  <div class="row" style="margin:12px 0;flex-wrap:wrap">
+    <select id="pc">${CITIES.map(c=>`<option ${c[0]===S.v.city?"selected":""}>${c[0]}</option>`).join("")}${CITIES.some(c=>c[0]===S.v.city)?"":`<option selected>${esc(S.v.city)}</option>`}</select>
+    <button class="btn ghost sm" id="pgeo">📍 شوێنی ئێستام</button>
+    <span class="muted small">${esc(src)}</span></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px" id="pgrid">
+    <div class="card" style="padding:8px">${t.map((m,i)=>`<div class="prow ${i===np.i&&np.left<1440?"next":""}"><span>${i===1?"🌅":"🕌"} ${PRAYER_NAMES[i]}</span><b>${kTime(m)}</b></div>`).join("")}</div>
+    <div class="card" style="text-align:center">
+      <div class="muted">نوێژی داهاتوو</div><div style="font-size:26px;font-weight:700;color:var(--gold2)">${PRAYER_NAMES[np.i]}</div>
+      <div style="font-size:20px">${kTime(np.min)}</div><div class="muted small">ماوە: ${kDur(np.left)}</div>
+      <div class="divider"></div>
+      <div class="muted">ئاراستەی قیبلە</div>
+      <div style="width:120px;height:120px;margin:10px auto;border-radius:50%;border:2px solid var(--gold);position:relative;background:var(--soft)">
+        <div style="position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:11px" class="muted">باکوور</div>
+        <div style="position:absolute;left:50%;top:50%;width:4px;height:50px;background:linear-gradient(var(--gold),var(--gold2));border-radius:4px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(${q}deg)"></div>
+        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(${q}deg) translateY(-58px) rotate(${-q}deg);font-size:18px">🕋</div></div>
+      <div><b>${kn(Math.round(q))}°</b> <span class="muted small">لە باکوورەوە (بە ئاراستەی کاتژمێر)</span></div>
+    </div>
+  </div>
+  <div class="title">خشتەی مانگی ${G_MONTHS[now.getMonth()]}</div>
+  <div class="card" style="overflow:auto"><table class="ptable" id="pmonth"><tr><th>ڕۆژ</th>${PRAYER_NAMES.map(n=>`<th>${n}</th>`).join("")}</tr></table></div>`;
+  if(innerWidth<700)$("#pgrid").style.gridTemplateColumns="1fr";
+  $("#pc").onchange=e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(c){S.v.city=c[0];S.v.lat=c[1];S.v.lng=c[2];S.save();route()}};
+  $("#pgeo").onclick=()=>{if(!navigator.geolocation)return toast("وێبگەڕەکەت پشتگیری ناکات");navigator.geolocation.getCurrentPosition(p=>{S.v.lat=p.coords.latitude;S.v.lng=p.coords.longitude;
+    const[c,d]=nearestTable(S.v.lat,S.v.lng);S.v.city=d<20?c[1]:"شوێنی من";S.save();toast("شوێنەکەت دیاری کرا ✓");route()},()=>toast("ڕێگە بە شوێن نەدرا"))};
+  const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate();let rows="";
+  for(let d=1;d<=days;d++){const dt=new Date(y,mo,d);const r=(await timesFor(dt)).t;rows+=`<tr class="${d===now.getDate()?"today":""}"><td>${kn(d)} <span class="muted small">${WEEKDAYS[dt.getDay()]}</span></td>${r.map(m=>`<td>${kTime(m)}</td>`).join("")}</tr>`}
+  $("#pmonth").insertAdjacentHTML("beforeend",rows);
+  clockTimer=setInterval(()=>{if(location.hash.startsWith("#/prayer"))route()},60000);
+};
+
+PAGES.adhkar=async(main,key)=>{
+  const D=await adhkar();
+  if(!key){main.innerHTML=`<h1 style="font-size:26px">زیکر و دوعاکان</h1><p class="muted">حیصنی موسڵمان: زیکرەکانی بەیانی و ئێوارە، دوای نوێژ، خەوتن و دوعای ڕۆژانە</p>
+    <div class="grid g2">${D.categories.map(c=>`<a class="card row" href="#/adhkar/${c.key}"><div style="width:46px;height:46px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:22px">📿</div><div class="grow"><b>${esc(c.title)}</b><div class="muted small">${esc(c.sub||"")} · ${kn(c.items.length)}</div></div><span class="gold">‹</span></a>`).join("")}</div>`;return}
+  const c=D.categories.find(x=>x.key===key)||D.categories[0];
+  const ar=await txt("ar");
+  const quranText=q=>{let s="";for(let i=q[0];i<=q[1];i++)s+=(i>q[0]?" ":"")+ar[i]+` ﴿${kn(ayahOf(i))}﴾`;return s};
+  const left=c.items.map(d=>d.c);
+  main.innerHTML=`<a class="btn ghost sm" href="#/adhkar">→ هەموو بەشەکان</a>
+  <h1 style="font-size:26px;margin-top:12px">${esc(c.title)}</h1><p class="muted">${esc(c.sub||"")}</p>
+  <div class="card" style="margin-bottom:12px"><div class="row"><div class="grow small muted">پێشکەوتن</div><b id="dprog"></b></div><div class="bar" style="margin-top:8px"><i id="dbar" style="width:0"></i></div></div>
+  <div id="dlist">${c.items.map((d,k)=>{const title=d.t.startsWith("REF:")?ref(+d.t.slice(4)):d.t;const arab=d.q?quranText(d.q):d.a;
+    return `<div class="card dh" data-k="${k}" style="margin-bottom:12px">
+      ${title?`<div class="gold" style="font-weight:700;margin-bottom:6px">${esc(title)}</div>`:""}
+      <div class="row" style="align-items:flex-start"><div class="grow">
+        ${arab?`<div class="ar" style="font-size:calc(var(--ar-size) - 6px);text-align:right;line-height:2">${esc(arab)}</div>`:""}
+        ${d.k?`<div class="tr" style="margin-top:6px">${esc(d.k)}</div>`:""}
+        ${d.n?`<div class="small gold" style="margin-top:6px">📚 ${esc(d.n)}</div>`:""}
+      </div>${d.c>0?`<div class="cnt" id="c${k}">${kn(d.c)}</div>`:""}</div>
+      ${d.c>0?`<div class="muted small" style="margin-top:6px">${kn(d.c)} جار · کلیک بکە بۆ ژماردن</div>`:""}</div>`}).join("")}</div>
+  <div style="text-align:center;margin-top:16px"><button class="btn ghost" id="dreset">↺ دەستپێکردنەوە</button></div>`;
+  const total=left.reduce((a,b)=>a+b,0);
+  const upd=()=>{const doneN=total-left.reduce((a,b)=>a+b,0);const p=total?Math.round(doneN*100/total):100;$("#dprog").textContent=kn(p)+"٪";$("#dbar").style.width=p+"%";
+    if(total&&doneN===total){S.v.done[key]=today();S.save();toast("🎉 تەواو بوو! خوا لێت قبوڵ بکات")}};
+  $("#dlist").onclick=e=>{const card=e.target.closest(".dh");if(!card)return;const k=+card.dataset.k;if(!left[k])return;left[k]--;
+    const el=document.getElementById("c"+k);if(el)el.textContent=left[k]?kn(left[k]):"✓";if(!left[k]){card.classList.add("done");const nx=card.nextElementSibling;if(nx)nx.scrollIntoView({behavior:"smooth",block:"center"})}upd()};
+  $("#dreset").onclick=()=>route();upd();
+};
+
+PAGES.tasbih=async main=>{
+  const D=await adhkar();let sel=0,count=0,target=33;
+  const draw=()=>{main.innerHTML=`<h1 style="font-size:26px">تەسبیح</h1>
+    <div class="tabs">${D.tasbih.map((t,k)=>`<button data-k="${k}" class="${k===sel?"on":""}">${esc(t[0])}</button>`).join("")}</div>
+    <div class="card" style="text-align:center">
+      <div class="ar" style="font-size:34px">${esc(D.tasbih[sel][0])}</div><div class="muted">${esc(D.tasbih[sel][1])}</div>
+      <div class="beads" id="tb">${kn(count)}</div>
+      <div class="muted">ئامانج: ${kn(target)} · کۆی گشتی: ${kn(S.v.tasbihTotal)}</div>
+      <div class="tabs" style="justify-content:center">${[33,99,100,1000].map(n=>`<button data-t="${n}" class="${n===target?"on":""}">${kn(n)}</button>`).join("")}<button data-r="1">↺ سفر</button></div>
+      <p class="muted small">کلیک لەسەر بازنەکە بکە، یان دوگمەی Space ی کیبۆرد دابگرە</p></div>`;
+    main.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{sel=+b.dataset.k;count=0;draw()});
+    main.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{target=+b.dataset.t;draw()});
+    main.querySelector("[data-r]").onclick=()=>{count=0;draw()};
+    $("#tb").onclick=tick};
+  const tick=()=>{count++;S.v.tasbihTotal++;S.save();const b=$("#tb");if(!b)return;b.textContent=kn(count);if(navigator.vibrate)navigator.vibrate(15);
+    if(count%target===0){toast(`✓ ${kn(target)} جار تەواو بوو`);if(navigator.vibrate)navigator.vibrate([60,40,60])}};
+  const key=e=>{if(!location.hash.startsWith("#/tasbih")){removeEventListener("keydown",key);return}if(e.code==="Space"||e.code==="Enter"){e.preventDefault();tick()}};
+  addEventListener("keydown",key);draw();
+};
+
+PAGES.names=async main=>{
+  const D=await adhkar();
+  main.innerHTML=`<h1 style="font-size:26px">ناوە جوانەکانی خوا</h1><p class="muted">«وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا»</p>
+  <input class="search" id="ns" placeholder="🔍 گەڕان...">
+  <div class="grid g3" id="nl" style="margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))"></div>`;
+  const draw=()=>{const q=norm($("#ns").value.trim());$("#nl").innerHTML=D.names.map((n,k)=>[n,k]).filter(([n])=>!q||norm(n[0]).includes(q)||n[1].includes(q)).map(([n,k])=>`<div class="card" style="text-align:center"><div class="num" style="margin:0 auto">${kn(k+1)}</div><div class="ar" style="font-size:30px;color:var(--gold2)">${esc(n[0])}</div><div class="small muted">${esc(n[1])}</div></div>`).join("")};
+  $("#ns").oninput=draw;draw();
+};
+
+PAGES.bookmarks=async main=>{
+  const[ar,tr]=await Promise.all([txt("ar"),txt(S.v.translation)]);const b=[...S.v.bookmarks].sort((x,y)=>x-y);
+  main.innerHTML=`<h1 style="font-size:26px">نیشانەکراوەکان 🔖</h1>${b.length?"":'<div class="card muted" style="text-align:center">هێشتا هیچ ئایەتێکت نیشانە نەکردووە. لە کاتی خوێندنەوەدا «🔖 نیشانە» دابگرە.</div>'}
+  ${b.map(i=>`<div class="card" style="margin-bottom:10px"><div class="row"><a class="gold grow" href="#/read/${surahOf(i)}/${ayahOf(i)}">${esc(ref(i))} ‹</a><button class="btn ghost sm" data-rm="${i}">✕</button></div><div class="ar" style="font-size:24px;text-align:right">${esc(ar[i])}</div><div class="tr">${esc(tr[i])}</div></div>`).join("")}`;
+  main.querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>{toggleBm(+x.dataset.rm);route()});
+};
+
+PAGES.settings=async main=>{
+  const v=S.v;
+  main.innerHTML=`<h1 style="font-size:26px">ڕێکخستنەکان</h1>
+  <div class="title">ختم</div><div class="card">
+    <div class="kv"><span>ماوەی ختمکردن (ڕۆژ)</span><select id="sg">${[7,10,15,20,30,40,60,90,120,365].map(n=>`<option value="${n}" ${n===v.goalDays?"selected":""}>${kn(n)} ڕۆژ</option>`).join("")}</select></div>
+    <div class="kv"><span>شوێنی ئێستای ختم</span><span class="gold">${esc(ref(v.position))}</span></div>
+    <div class="kv"><span>گۆڕینی شوێن</span><span><select id="ss">${NAMES.map((n,k)=>`<option value="${k+1}" ${k+1===surahOf(v.position)?"selected":""}>${kn(k+1)}. ${n}</option>`).join("")}</select> <input id="sa" type="number" min="1" value="${ayahOf(v.position)}" style="width:80px"> <button class="btn sm" id="smove">گواستنەوە</button></span></div>
+    <div class="kv"><span>ختمی تەواوکراو</span><b>${kn(v.khatmCount)}</b></div>
+    <div class="kv"><span>دەستپێکردنەوەی ختم لە سەرەتاوە</span><button class="btn ghost sm" id="sreset">↺ دەستپێکردنەوە</button></div>
+  </div>
+  <div class="title">خوێندنەوە</div><div class="card">
+    <div class="kv"><span>وەرگێڕانی کوردی</span><select id="st">${Object.entries(TRANSLATIONS).map(([k,t])=>`<option value="${k}" ${k===v.translation?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="kv"><span>قورئانخوێن</span><select id="sr">${Object.entries(RECITERS).map(([k,t])=>`<option value="${k}" ${k===v.reciter?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="kv"><span>قەبارەی نووسینی قورئان</span><input type="range" id="sz" min="20" max="56" value="${v.arSize}"></div>
+    <div class="kv"><span>قەبارەی وەرگێڕان</span><input type="range" id="sz2" min="13" max="28" value="${v.trSize}"></div>
+    <div class="kv"><span>ڕەنگکردنی تەجوید</span><input type="checkbox" id="stj" ${v.tajweed?"checked":""}></div>
+  </div>
+  <div class="title">ڕووکار و بانگ</div><div class="card">
+    <div class="kv"><span>دۆخی تاریک 🌙</span><input type="checkbox" id="sd" ${v.dark?"checked":""}></div>
+    <div class="kv"><span>بەکارهێنانی خشتەی فەرمیی کوردستان</span><input type="checkbox" id="so" ${v.useOfficial?"checked":""}></div>
+  </div>
+  <div class="title">پاشەکەوت</div><div class="card">
+    <p class="muted small">زانیارییەکانت (شوێنی ختم، نیشانەکان...) لەسەر ئەم وێبگەڕە پاشەکەوت دەکرێن. بۆ گواستنەوە بۆ کۆمپیوتەرێکی تر، کۆپییەکی بگرە.</p>
+    <div class="row" style="flex-wrap:wrap"><button class="btn ghost sm" id="sexp">📤 کۆپیکردنی زانیارییەکان</button><button class="btn ghost sm" id="simp">📥 هێنانی زانیاری</button></div>
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:24px">ختمی ئاسان — دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر<br><a class="gold" href="https://github.com/gashtiar0/Quranxtm/releases/latest" target="_blank" rel="noopener">📱 دابەزاندنی ئەپی ئەندرۆید</a></p>`;
+  const set=(k,val,re)=>{S.v[k]=val;S.save();applyTheme();if(re)route()};
+  $("#sg").onchange=e=>{ensureDay();set("goalDays",+e.target.value);toast("پاشەکەوت کرا ✓")};
+  $("#smove").onclick=()=>{const s=+$("#ss").value;const a=Math.max(1,Math.min(VERSE_COUNTS[s-1],+$("#sa").value||1));moveTo(idx(s,a));toast("شوێن گواسترایەوە ✓");route()};
+  $("#sreset").onclick=()=>{if(confirm("ختمەکە لە سەرەتاوە دەست پێبکاتەوە؟")){S.v.position=0;S.v.khatmStartDay=today();S.v.dayStartPos=0;S.v.dayStartDay=today();S.save();route()}};
+  $("#st").onchange=e=>set("translation",e.target.value);
+  $("#sr").onchange=e=>set("reciter",e.target.value);
+  $("#sz").oninput=e=>set("arSize",+e.target.value);
+  $("#sz2").oninput=e=>set("trSize",+e.target.value);
+  $("#stj").onchange=e=>set("tajweed",e.target.checked);
+  $("#sd").onchange=e=>set("dark",e.target.checked);
+  $("#so").onchange=e=>set("useOfficial",e.target.checked);
+  $("#sexp").onclick=()=>copyText(JSON.stringify(S.v));
+  $("#simp").onclick=()=>{const t=prompt("ئەو زانیارییەی کۆپیت کردبوو لێرە دابنێ:");if(!t)return;try{const o=JSON.parse(t);S.v=Object.assign({},S._d,o);S.save();applyTheme();toast("هێنرا ✓");route()}catch(e){alert("زانیارییەکە دروست نییە")}};
+};
+
+route();
+</script>
+</body>
+</html>
