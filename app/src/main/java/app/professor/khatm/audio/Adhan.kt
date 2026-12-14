@@ -97,6 +97,25 @@ object Adhan {
 object AdhanPlayback {
     private var mp: MediaPlayer? = null
     private var appCtx: Context? = null
+    private var savedAlarmVol = -1
+    private var enhancer: android.media.audiofx.LoudnessEnhancer? = null
+
+    /** Raise the alarm stream to the chosen level while the adhan plays; restored in stop() */
+    private fun raiseVolume(ctx: Context) {
+        try {
+            val am = ctx.getSystemService(android.media.AudioManager::class.java)
+            val max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM)
+            val want = (max * Prefs.adhanVolume / 100f).toInt().coerceIn(1, max)
+            if (savedAlarmVol < 0) savedAlarmVol = am.getStreamVolume(android.media.AudioManager.STREAM_ALARM)
+            am.setStreamVolume(android.media.AudioManager.STREAM_ALARM, want, 0)
+        } catch (_: Exception) {}
+    }
+
+    private fun restoreVolume(ctx: Context) {
+        if (savedAlarmVol < 0) return
+        try { ctx.getSystemService(android.media.AudioManager::class.java).setStreamVolume(android.media.AudioManager.STREAM_ALARM, savedAlarmVol, 0) } catch (_: Exception) {}
+        savedAlarmVol = -1
+    }
     const val NOTIF = 79
     val active = androidx.compose.runtime.mutableStateOf(false)
 
@@ -139,8 +158,14 @@ object AdhanPlayback {
             setWakeMode(app, android.os.PowerManager.PARTIAL_WAKE_LOCK)
             try {
                 setDataSource(app, src)
-                val v = Prefs.adhanVolume / 100f; setVolume(v, v)
-                setOnPreparedListener { it.start() }
+                setVolume(1f, 1f)
+                raiseVolume(app)
+                setOnPreparedListener {
+                    if (Prefs.adhanBoost) try {
+                        enhancer = android.media.audiofx.LoudnessEnhancer(it.audioSessionId).apply { setTargetGain(900); enabled = true }
+                    } catch (_: Exception) {}
+                    it.start()
+                }
                 setOnCompletionListener { stop(app) }
                 setOnErrorListener { _, _, _ ->
                     // e.g. no internet for a voice that was never downloaded: fall back to the default notification sound
@@ -153,7 +178,10 @@ object AdhanPlayback {
         return true
     }
 
-    private fun stopPlayer() { try { mp?.stop() } catch (_: Exception) {}; mp?.release(); mp = null }
+    private fun stopPlayer() {
+        try { enhancer?.release() } catch (_: Exception) {}; enhancer = null
+        try { mp?.stop() } catch (_: Exception) {}; mp?.release(); mp = null
+    }
 
     /** Stop from UI without a context at hand */
     fun stop(onCloseContext: Boolean) { appCtx?.let { stop(it) } }
@@ -161,6 +189,7 @@ object AdhanPlayback {
     fun stop(ctx: Context) {
         active.value = false
         stopPlayer()
+        restoreVolume(ctx)
         androidx.core.app.NotificationManagerCompat.from(ctx).cancel(NOTIF)
         ctx.stopService(Intent(ctx, AdhanService::class.java))
     }

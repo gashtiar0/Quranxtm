@@ -267,6 +267,9 @@ fun AdhanCard() {
         }
         Label("قەبارەی دەنگ: ${Ku.num(Prefs.adhanVolume)}٪")
         Slider(value = Prefs.adhanVolume.toFloat(), onValueChange = { Prefs.adhanVolume = it.toInt() }, valueRange = 10f..100f)
+        SwitchRow(Icons.Rounded.VolumeUp, "بەهێزکردنی دەنگ (بۆ بانگە نزمەکان)", Prefs.adhanBoost) { Prefs.adhanBoost = it }
+        Text("بانگ بە دەنگی ئالارمی مۆبایلەکە لێدەدرێت؛ لە کاتی بانگدا بەرز دەکرێتەوە و دواتر دەگەڕێتەوە.", fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { app.professor.khatm.audio.Adhan.preview(ctx, Prefs.adhanVoice) }, Modifier.weight(1f)) {
                 Icon(Icons.Rounded.PlayArrow, null); Text("گوێگرتن")

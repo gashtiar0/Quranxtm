@@ -124,7 +124,8 @@ object Prefs {
     var fajrVoice by p("fajrVoice", "Athan Al-fajer - Malek chebae.mp3")
     var adhanMask by p("adhanMask", "11111")     // fajr, dhuhr, asr, maghrib, isha
     var customAdhan by p("customAdhan", "")       // content:// uri
-    var adhanVolume by p("adhanVolume", 85)
+    var adhanVolume by p("adhanVolume2", 100)
+    var adhanBoost by p("adhanBoost", true)       // loudness enhancer for quiet recordings
 
     // ---- Audio ----
     var audioSpeed by p("audioSpeed", 1.0f)
