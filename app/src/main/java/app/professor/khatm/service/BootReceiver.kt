@@ -8,6 +8,7 @@ import app.professor.khatm.data.Prefs
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Prefs.init(ctx)
+        app.professor.khatm.data.KurdTables.init(ctx)
         Notifs.createChannels(ctx)
         if (Prefs.lockEnabled) KhatmService.start(ctx)
         Scheduler.scheduleAll(ctx)

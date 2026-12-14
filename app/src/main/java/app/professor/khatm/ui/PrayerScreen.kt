@@ -103,7 +103,7 @@ fun PrayerScreen(nav: Nav) {
                     }
                 }
             }
-            Text("ڕێگای هەژمارکردن: ${PrayerTimes.METHODS.getOrElse(Prefs.method) { PrayerTimes.METHODS[0] }.name}" +
+            Text("سەرچاوە: ${PrayerTimes.officialSource() ?: PrayerTimes.METHODS.getOrElse(Prefs.method) { PrayerTimes.METHODS[0] }.name}" +
                     "\nدەتوانیت لە ڕێکخستنەکاندا کاتەکان بە خولەک ڕێک بخەیت بۆ ئەوەی لەگەڵ مزگەوتی ناوچەکەت یەک بگرێتەوە.",
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             run {

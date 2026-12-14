@@ -9,6 +9,7 @@ import app.professor.khatm.data.PrayerTimes
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Prefs.init(ctx)
+        app.professor.khatm.data.KurdTables.init(ctx)
         Notifs.createChannels(ctx)
         val today = Prefs.today()
         when (intent.getStringExtra("type")) {

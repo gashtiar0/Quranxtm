@@ -93,6 +93,7 @@ object Prefs {
     var method by p("method", 0)
     var asrHanafi by p("asrHanafi", false)
     var adjust by p("adjust", "0,0,0,0,0,0")
+    var useOfficial by p("useOfficial", true)    // Kurdistan official tables
 
     // ---- Reminders ----
     var notifPrayer by p("notifPrayer", true)

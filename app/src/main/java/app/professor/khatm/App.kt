@@ -10,6 +10,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Prefs.init(this)
+        app.professor.khatm.data.KurdTables.init(this)
         Notifs.createChannels(this)
         if (Prefs.lockEnabled) KhatmService.start(this)
         Scheduler.scheduleAll(this)

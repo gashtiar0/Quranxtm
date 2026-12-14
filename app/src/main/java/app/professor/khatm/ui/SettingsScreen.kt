@@ -147,7 +147,10 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
             SectionTitle("کاتەکانی بانگ")
             KCard {
                 ActionRow(Icons.Rounded.LocationOn, "شار / شوێن", Prefs.city) { cityDialog = true }
-                ActionRow(Icons.Rounded.Calculate, "ڕێگای هەژمارکردن", PrayerTimes.METHODS.getOrElse(Prefs.method) { PrayerTimes.METHODS[0] }.name) { methodDialog = true }
+                SwitchRow(Icons.Rounded.Verified, "خشتەی فەرمیی کوردستان (وەک مزگەوتەکان)", Prefs.useOfficial) { Prefs.useOfficial = it; Scheduler.scheduleAll(ctx) }
+                Text(PrayerTimes.officialSource() ?: "شوێنەکەت دوورە لە کوردستان — کاتەکان هەژمار دەکرێن", fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ActionRow(Icons.Rounded.Calculate, "ڕێگای هەژمارکردن (بۆ دەرەوەی کوردستان)", PrayerTimes.METHODS.getOrElse(Prefs.method) { PrayerTimes.METHODS[0] }.name) { methodDialog = true }
                 SwitchRow(Icons.Rounded.WbSunny, "عەسری حەنەفی (سێبەر دوو هێندە)", Prefs.asrHanafi) { Prefs.asrHanafi = it; Scheduler.scheduleAll(ctx) }
                 Label("ڕێکخستنی کاتەکان بە خولەک")
                 val adj = Prefs.adjustArr()
