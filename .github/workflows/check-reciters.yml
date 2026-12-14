@@ -1,0 +1,15 @@
+name: Check reciters
+on:
+  push:
+    paths: [ ".github/reciters.txt" ]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          while read r; do
+            [ -z "$r" ] && continue
+            c=$(curl -s -o /dev/null -w "%{http_code}" -I "https://everyayah.com/data/$r/067001.mp3")
+            echo "RES $c $r"
+          done < .github/reciters.txt
