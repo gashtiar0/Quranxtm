@@ -8,15 +8,6 @@ jobs:
     steps:
       - run: |
           set +e
-          for r in peshawa-kurdi raad-kurdi; do echo "CDN $r $(curl -s -o /dev/null -w '%{http_code} %{size_download}' https://cdn.mp3quran.net/audio/$r/r1/067.mp3)"; done
-          curl -sL "https://mp3quran.net/api/v3/ayat_timing/reads" -o reads.json; echo "READS $(head -c 300 reads.json)"
-          python3 -c "
-          import json
-          d=json.load(open('reads.json'))
-          d=d if isinstance(d,list) else d.get('reads',d)
-          for x in d:
-              s=json.dumps(x,ensure_ascii=False)
-              if 'كرد' in s or 'peshawa' in s or 'kurdi' in s or '268' in s or '221' in s: print('TIM', s[:300])
-          print('TOTAL', len(d))
-          "
-          for id in 268 221; do curl -sL "https://mp3quran.net/api/v3/reciters?language=ar&reciter=$id" | head -c 600; echo; done
+          echo "T1 $(curl -sL 'https://mp3quran.net/api/v3/ayat_timing?surah=1&read=268' | head -c 700)"
+          echo "T2 $(curl -sL 'https://www.mp3quran.net/api/v3/ayat_timing?surah=67&read=221' | head -c 400)"
+          curl -sL -o /dev/null -w "HDR %{http_code} %{content_type}\n" "https://mp3quran.net/api/v3/ayat_timing?surah=1&read=268"
