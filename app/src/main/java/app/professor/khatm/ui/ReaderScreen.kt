@@ -29,7 +29,7 @@ import app.professor.khatm.data.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah: (Int) -> Unit) {
+fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah: (Int) -> Unit, onRecite: (Int, Int) -> Unit = { _, _ -> }) {
     val ctx = LocalContext.current
     val ex = LocalExtra.current
     val ar = remember { Quran.ar(ctx) }
@@ -40,7 +40,6 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
     var sheetFor by remember { mutableIntStateOf(-1) }
     var tafsirFor by remember { mutableIntStateOf(-1) }
     var hideMode by remember { mutableStateOf(false) }
-    val revealed = remember { mutableStateMapOf<Int, Boolean>() }
     var menu by remember { mutableStateOf(false) }
     val playing by AyahPlayer.playing
     val current by AyahPlayer.current
@@ -71,7 +70,11 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
             IconButton(onClick = { Prefs.showTranslation = !Prefs.showTranslation }) {
                 Icon(Icons.Rounded.Translate, "وەرگێڕان", tint = if (Prefs.showTranslation) K.Gold else Color.White)
             }
-            IconButton(onClick = { hideMode = !hideMode; revealed.clear() }) {
+            IconButton(onClick = {
+                val firstVis = (listState.firstVisibleItemIndex - 1).coerceIn(0, count - 1)
+                onRecite(first + firstVis, first + count - 1)
+            }) { Icon(Icons.Rounded.Mic, "تاقیکردنەوەی حیفز", tint = Color.White) }
+            IconButton(onClick = { hideMode = !hideMode }) {
                 Icon(if (hideMode) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, "دۆخی حیفز", tint = if (hideMode) K.Gold else Color.White)
             }
             Box {
@@ -81,6 +84,11 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
                         onClick = { Prefs.arabicSize = (Prefs.arabicSize + 2).coerceAtMost(48) })
                     DropdownMenuItem(text = { Text("بچووککردنی فۆنت") }, leadingIcon = { Icon(Icons.Rounded.Remove, null) },
                         onClick = { Prefs.arabicSize = (Prefs.arabicSize - 2).coerceAtLeast(18) })
+                    HorizontalDivider()
+                    listOf(1 to "شاردنەوە: لێڵکردن", 2 to "شاردنەوە: وشەی یەکەم دیار بێت", 3 to "شاردنەوە: هەموو وشەکان").forEach { (m, t) ->
+                        DropdownMenuItem(text = { Text(t) }, leadingIcon = { RadioButton(selected = Prefs.readerHide == m, onClick = null) },
+                            onClick = { Prefs.readerHide = m; hideMode = true; menu = false })
+                    }
                     HorizontalDivider()
                     listOf(0 to "تایمەری خەو: کوژاوە", 10 to "تایمەری خەو: ١٠ خولەک", 20 to "تایمەری خەو: ٢٠ خولەک", 30 to "تایمەری خەو: ٣٠ خولەک", 60 to "تایمەری خەو: ١ کاتژمێر").forEach { (m, t) ->
                         DropdownMenuItem(text = { Text(t) }, leadingIcon = { Icon(Icons.Rounded.Timer, null) }, onClick = { AyahPlayer.sleepTimer(m); menu = false })
@@ -97,9 +105,9 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
                     key(bmVersion) {
                         AyahRow(
                             i = i, arabic = ar[i], translation = tr[i], highlight = current == i,
-                            hidden = hideMode && revealed[i] != true,
+                            hidden = hideMode,
                             isKhatmPos = Prefs.position == i, bookmarked = Prefs.bookmarkSet().contains(i),
-                            onClick = { if (hideMode && revealed[i] != true) revealed[i] = true else sheetFor = i },
+                            onClick = { sheetFor = i },
                         )
                     }
                 }
@@ -147,6 +155,8 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
                 SheetItem(Icons.Rounded.PlayArrow, "گوێگرتن لەم ئایەتەوە") { AyahPlayer.play(ctx, i, first + count - 1); sheetFor = -1 }
                 SheetItem(Icons.Rounded.Repeat, "دووبارەکردنەوە ٥ جار (بۆ لەبەرکردن)") { AyahPlayer.play(ctx, i, i, 5); sheetFor = -1 }
                 SheetItem(Icons.Rounded.MenuBook, "تەفسیر") { tafsirFor = i; sheetFor = -1 }
+                SheetItem(Icons.Rounded.Mic, "تاقیکردنەوەی حیفز بە دەنگ لێرەوە") { sheetFor = -1; onRecite(i, first + count - 1) }
+                SheetItem(Icons.Rounded.Image, "ناردنی وەک وێنەیەکی جوان") { ShareImage.share(ctx, i); sheetFor = -1 }
                 val bm = Prefs.bookmarkSet().contains(i)
                 SheetItem(if (bm) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (bm) "لابردن لە دڵخوازەکان" else "زیادکردن بۆ دڵخوازەکان") {
                     Prefs.toggleBookmark(i); bmVersion++; sheetFor = -1
@@ -231,12 +241,7 @@ fun AyahRow(i: Int, arabic: String, translation: String, highlight: Boolean, hid
                 if (bookmarked) Icon(Icons.Rounded.Bookmark, null, tint = ex.gold, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.height(8.dp))
-            Text(
-                arabic, fontFamily = QuranFont, fontSize = Prefs.arabicSize.sp, lineHeight = (Prefs.arabicSize * 1.9f).sp,
-                textAlign = TextAlign.Start, color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.fillMaxWidth().then(if (hidden) Modifier.blur(14.dp) else Modifier)
-            )
-            if (hidden) Text("کرتە بکە بۆ پیشاندان", fontSize = 11.sp, color = ex.gold)
+            HiddenAyah(arabic, if (hidden) Prefs.readerHide else 0, MaterialTheme.colorScheme.onBackground, Prefs.arabicSize.sp)
             if (Prefs.showTranslation && !hidden) {
                 Spacer(Modifier.height(6.dp))
                 Text(translation, fontSize = Prefs.transSize.sp, lineHeight = (Prefs.transSize * 1.7f).sp,

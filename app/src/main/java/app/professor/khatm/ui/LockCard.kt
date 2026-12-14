@@ -78,6 +78,8 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
     val current by AyahPlayer.current
     var bm by remember { mutableStateOf(Prefs.bookmarkSet().contains(pos)) }
     var shown by remember { mutableStateOf(false) }
+    var reciterDialog by remember { mutableStateOf(false) }
+    var showTr by remember(pos) { mutableStateOf(Prefs.popupHide == 0) }
     LaunchedEffect(Unit) { shown = true }
 
     fun markAndNext(close: Boolean) {
@@ -134,6 +136,17 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         val isPlaying = playing && current in pos..to
                         CircleBtn(if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "گوێگرتن", filled = true) { AyahPlayer.toggle(ctx, pos, to) }
+                        Spacer(Modifier.width(6.dp))
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.10f))
+                                .clickable { reciterDialog = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Rounded.RecordVoiceOver, null, tint = K.Gold, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text((AyahPlayer.RECITERS[Prefs.reciter] ?: "").substringBefore(" ("), color = Color.White, fontSize = 11.sp, maxLines = 1)
+                            Icon(Icons.Rounded.ExpandMore, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        }
                         Spacer(Modifier.weight(1f))
                         CircleBtn(Icons.Rounded.Close, "دواتر") { onClose() }
                     }
@@ -149,9 +162,9 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
                         Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                             if (Quran.ayahOf(p) == 1 && Quran.surahOf(p) != 1 && Quran.surahOf(p) != 9)
                                 Text("بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ", fontFamily = QuranFont, color = Color.White.copy(alpha = 0.85f), fontSize = 20.sp)
-                            Text(ayatText(ar, p, t), fontFamily = QuranFont, color = Color.White, textAlign = TextAlign.Center,
-                                fontSize = (Prefs.arabicSize + 2).sp, lineHeight = ((Prefs.arabicSize + 2) * 1.85f).sp)
-                            if (Prefs.showTranslation) {
+                            HiddenAyah(ayatText(ar, p, t), Prefs.popupHide, Color.White, (Prefs.arabicSize + 2).sp, center = true, key = p)
+                            if (Prefs.showTranslation && !showTr) TextButton(onClick = { showTr = true }) { Text("پیشاندانی وەرگێڕان", color = K.Gold, fontSize = 12.sp) }
+                            if (Prefs.showTranslation && showTr) {
                                 Spacer(Modifier.height(8.dp))
                                 GoldDivider(Modifier.padding(horizontal = 40.dp), K.Gold)
                                 Spacer(Modifier.height(8.dp))
@@ -183,10 +196,13 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                         SmallAction(Icons.AutoMirrored.Rounded.MenuBook, "تەفسیر") { tafsir = pos }
                         SmallAction(if (bm) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, "دڵخواز") { Prefs.toggleBookmark(pos); bm = !bm }
-                        SmallAction(Icons.Rounded.Repeat, "دووبارە") { AyahPlayer.play(ctx, pos, to, 3) }
-                        SmallAction(Icons.Rounded.Share, "ناردن") {
-                            Khatm.share(ctx, ayatText(ar, pos, to) + "\n\n" + (pos..to).joinToString("\n") { tr[it] } + "\n(" + Quran.ref(pos) + ")")
+                        SmallAction(if (Prefs.popupHide == 0) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, "شاردنەوە") {
+                            Prefs.popupHide = when (Prefs.popupHide) { 0 -> 2; 2 -> 3; 3 -> 1; else -> 0 }
+                            showTr = Prefs.popupHide == 0
                         }
+                        SmallAction(Icons.Rounded.Mic, "حیفز") { open("recite") }
+                        SmallAction(Icons.Rounded.Repeat, "دووبارە") { AyahPlayer.play(ctx, pos, to, 3) }
+                        SmallAction(Icons.Rounded.Image, "وێنە") { ShareImage.share(ctx, pos, to) }
                     }
 
                     // main buttons
@@ -225,6 +241,10 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
 
     if (tafsir >= 0) TafsirSheet(tafsir) { tafsir = -1 }
     if (completed) KhatmCompleteDialog { completed = false; Prefs.justCompleted = false }
+    if (reciterDialog) ListDialog("قورئانخوێن", AyahPlayer.RECITERS.entries.map { it.key to it.value }, Prefs.reciter, {
+        Prefs.reciter = it
+        AyahPlayer.play(ctx, pos, to)
+    }) { reciterDialog = false }
 }
 
 @Composable

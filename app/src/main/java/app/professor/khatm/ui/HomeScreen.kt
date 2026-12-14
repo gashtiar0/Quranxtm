@@ -142,6 +142,11 @@ fun HomeScreen(nav: Nav, perms: Perms) {
                 QuickItem("زیکری خەوتن", Icons.Rounded.Bedtime, Color(0xFF4B4F8F)) { nav.push(Screen.AdhkarList("sleep")) },
                 QuickItem("دوای نوێژ", Icons.Rounded.Spa, Color(0xFF2F8F6A)) { nav.push(Screen.AdhkarList("prayer")) },
                 QuickItem("سورەتی یاسین", Icons.Rounded.AutoAwesome, Color(0xFFB8892E)) { nav.push(Screen.Reader(36)) },
+                QuickItem("حیفز بە دەنگ", Icons.Rounded.Mic, Color(0xFFD0453F)) {
+                    val p = Prefs.position; nav.push(Screen.Recite(p, (p + 9).coerceAtMost(Quran.TOTAL - 1)))
+                },
+                QuickItem("ناوە جوانەکان", Icons.Rounded.Stars, Color(0xFFC79A2E)) { nav.push(Screen.Names) },
+                QuickItem("کاتی بانگ", Icons.Rounded.Campaign, Color(0xFF1F7A8C)) { nav.tab.intValue = 3 },
             )
             items.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -65,6 +65,8 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                     ChipRow(listOf("هەڵکردنی شاشە" to 0, "دوای کردنەوەی قفڵ" to 1), Prefs.lockTrigger) { Prefs.lockTrigger = it }
                     Label("شێوەی نیشاندان")
                     ChipRow(listOf("کارتی سەر شاشە" to 0, "پڕ بە شاشە" to 1), Prefs.popupStyle) { Prefs.popupStyle = it }
+                    Label("شاردنەوەی ئایەت (بۆ لەبەرکردن)")
+                    ChipRow(listOf("دیار بێت" to 0, "لێڵ" to 1, "وشەی یەکەم" to 2, "هەموو وشەکان" to 3), Prefs.popupHide) { Prefs.popupHide = it }
                     Label("چەند ئایەت لە هەر جارێکدا؟")
                     ChipRow(listOf("١" to 1, "٢" to 2, "٣" to 3, "٥" to 5, "١٠" to 10), Prefs.ayahsPerShow) { Prefs.ayahsPerShow = it }
                     Label("ماوەی نێوان دوو نیشاندان")

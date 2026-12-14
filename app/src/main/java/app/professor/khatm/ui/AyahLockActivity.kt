@@ -76,6 +76,7 @@ private sealed class LockPage {
     data object Main : LockPage()
     data class Adhkar(val key: String) : LockPage()
     data class Surah(val s: Int) : LockPage()
+    data object Recite : LockPage()
 }
 
 @Composable
@@ -86,12 +87,17 @@ private fun LockRoot(onClose: () -> Unit) {
         LockPage.Main -> if (Prefs.popupStyle == 0) FloatingLock(onClose) { target ->
             page = when (target) {
                 is Int -> LockPage.Surah(target)
+                "recite" -> LockPage.Recite
                 is String -> LockPage.Adhkar(target.removePrefix("adhkar:"))
                 else -> LockPage.Main
             }
         } else LockScreen(onClose) { page = it }
         is LockPage.Adhkar -> AdhkarListScreen(p.key) { page = LockPage.Main }
         is LockPage.Surah -> ReaderScreen(p.s, 1, onBack = { page = LockPage.Main }, onOpenSurah = { page = LockPage.Surah(it) })
+        LockPage.Recite -> {
+            val from = Prefs.position
+            ReciteScreen(from, (from + Prefs.ayahsPerShow - 1).coerceAtMost(Quran.TOTAL - 1)) { page = LockPage.Main }
+        }
     }
 }
 

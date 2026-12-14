@@ -9,6 +9,7 @@ object PrayerTimes {
     class Method(val name: String, val fajr: Double, val isha: Double, val ishaMinutes: Int = 0)
 
     val METHODS = listOf(
+        Method("هەرێمی کوردستان (بەیانی ١٤°)", 14.0, 17.0),
         Method("ڕابیتەی جیهانی ئیسلامی (MWL)", 18.0, 17.0),
         Method("ئوم القرى (مەککە)", 18.5, 0.0, 90),
         Method("دەزگای میسری", 19.5, 17.5),

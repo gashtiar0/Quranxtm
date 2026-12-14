@@ -37,6 +37,8 @@ sealed class Screen {
     data class AdhkarList(val key: String) : Screen()
     data object Tasbih : Screen()
     data object Qibla : Screen()
+    data class Recite(val from: Int, val to: Int) : Screen()
+    data object Names : Screen()
 }
 
 class Nav {
@@ -175,7 +177,10 @@ fun AppRoot(nav: Nav) {
                         }
                     }
                 }
-                is Screen.Reader -> ReaderScreen(screen.surah, screen.ayah, onBack = { nav.pop() }, onOpenSurah = { nav.pop(); nav.push(Screen.Reader(it)) })
+                is Screen.Reader -> ReaderScreen(screen.surah, screen.ayah, onBack = { nav.pop() }, onOpenSurah = { nav.pop(); nav.push(Screen.Reader(it)) },
+                    onRecite = { a, b -> nav.push(Screen.Recite(a, b)) })
+                is Screen.Recite -> ReciteScreen(screen.from, screen.to, onBack = { nav.pop() })
+                Screen.Names -> NamesScreen(onBack = { nav.pop() })
                 is Screen.AdhkarList -> AdhkarListScreen(screen.key, onBack = { nav.pop() })
                 Screen.Tasbih -> TasbihScreen(onBack = { nav.pop() })
                 Screen.Qibla -> QiblaScreen(onBack = { nav.pop() })

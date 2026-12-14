@@ -32,12 +32,13 @@ fun QuranScreen(nav: Nav) {
     var results by remember { mutableStateOf<List<Int>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     val ar = remember { Quran.ar(ctx) }
+    val voice = rememberVoiceInput { query = it }
 
     LaunchedEffect(query) {
         results = emptyList()
         if (query.trim().length >= 3 && Ku.parse(query.trim()) == null) {
             searching = true; delay(350)
-            results = withContext(Dispatchers.Default) { Quran.search(ctx, query) }
+            results = withContext(Dispatchers.Default) { (Quran.phraseSearch(ctx, query) + Quran.search(ctx, query)).distinct().take(200) }
             searching = false
         }
     }
@@ -50,7 +51,10 @@ fun QuranScreen(nav: Nav) {
                 value = query, onValueChange = { query = it }, singleLine = true,
                 placeholder = { Text("گەڕان بە ناوی سورەت یان وشەیەک...", color = Color.White.copy(alpha = 0.6f)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null, tint = K.Gold) },
-                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, null, tint = Color.White) } },
+                trailingIcon = {
+                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, null, tint = Color.White) }
+                    else IconButton(onClick = voice) { Icon(Icons.Rounded.Mic, "گەڕان بە دەنگ", tint = K.Gold) }
+                },
                 shape = RoundedCornerShape(18.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Color.White, unfocusedTextColor = Color.White,
@@ -81,6 +85,18 @@ fun QuranScreen(nav: Nav) {
                         items(results) { i -> AyahSnippet(i, ar[i]) { nav.openReaderAt(i) } }
                     }
                     if (surahs.isEmpty() && results.isEmpty() && !searching) item { CenterText("هیچ ئەنجامێک نەدۆزرایەوە") }
+                    if (query.isEmpty()) item {
+                        KCard(onClick = voice) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RoundIcon(Icons.Rounded.Mic, MaterialTheme.colorScheme.primary, Color.White, 44.dp)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("دۆزینەوەی ئایەت بە دەنگ", fontWeight = FontWeight.Bold)
+                                    Text("بەشێک لە ئایەتەکە بخوێنە، ئەپەکە دەیدۆزێتەوە", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
                 }
                 1 -> items((1..30).toList()) { j ->
                     val start = QuranMeta.JUZ_START[j - 1]

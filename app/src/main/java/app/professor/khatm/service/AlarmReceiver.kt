@@ -14,7 +14,9 @@ class AlarmReceiver : BroadcastReceiver() {
         when (intent.getStringExtra("type")) {
             Scheduler.T_PRAYER -> {
                 val idx = intent.getIntExtra("extra", 0)
-                Notifs.show(ctx, 300 + idx, Notifs.CH_PRAYER, "کاتی نوێژی ${PrayerTimes.NAMES[idx]} 🕌",
+                val k = PrayerTimes.PRAYER_IDX.indexOf(idx)
+                if (Prefs.adhanEnabled && k >= 0 && Prefs.adhanOn(k)) { app.professor.khatm.audio.Adhan.play(ctx, idx) }
+                else Notifs.show(ctx, 300 + idx, Notifs.CH_PRAYER, "کاتی نوێژی ${PrayerTimes.NAMES[idx]} 🕌",
                     "ئێستا کاتی بانگی ${PrayerTimes.NAMES[idx]}ە لە ${Prefs.city}. حَيَّ عَلَى الصَّلَاةِ", "prayer")
             }
             Scheduler.T_MULK -> if (Prefs.mulkDone != today)

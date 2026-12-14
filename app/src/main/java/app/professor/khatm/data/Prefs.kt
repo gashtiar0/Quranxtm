@@ -112,6 +112,22 @@ object Prefs {
     var kahfDone by p("kahfDone", -1L)
 
     var tasbihTotal by p("tasbihTotal", 0)
+
+    // ---- Hiding / memorisation ----
+    var popupHide by p("popupHide", 0)            // 0 show, 1 blur, 2 first-word hint, 3 hide every word
+    var readerHide by p("readerHide", 2)
+
+    // ---- Adhan ----
+    var adhanEnabled by p("adhanEnabled", false)
+    var adhanVoice by p("adhanVoice", "Athan Makkah.mp3")
+    var fajrVoice by p("fajrVoice", "Athan Al-fajer - Malek chebae.mp3")
+    var adhanMask by p("adhanMask", "11111")     // fajr, dhuhr, asr, maghrib, isha
+    var customAdhan by p("customAdhan", "")       // content:// uri
+    var adhanVolume by p("adhanVolume", 85)
+
+    // ---- Prayer tracker ----
+    var prayerLog by p("prayerLog", "")           // "epochDay:bits;"
+    var qada by p("qada", "0,0,0,0,0")
     var onboarded by p("onboarded", false)
 
     fun today(): Long = LocalDate.now().toEpochDay()
@@ -180,6 +196,21 @@ object Prefs {
         val s = bookmarkSet().toMutableSet(); if (!s.add(i)) s.remove(i)
         bookmarks = s.sorted().joinToString(",")
     }
+
+    fun prayedBits(day: Long = today()): Int =
+        prayerLog.split(';').firstOrNull { it.startsWith("$day:") }?.substringAfter(':')?.toIntOrNull() ?: 0
+
+    fun togglePrayed(k: Int, day: Long = today()) {
+        val m = prayerLog.split(';').filter { it.contains(':') }.associate { it.substringBefore(':').toLong() to (it.substringAfter(':').toIntOrNull() ?: 0) }.toMutableMap()
+        m[day] = (m[day] ?: 0) xor (1 shl k)
+        val cutoff = today() - 60
+        prayerLog = m.filterKeys { it >= cutoff }.entries.joinToString(";") { "${it.key}:${it.value}" }
+    }
+
+    fun qadaArr(): IntArray { val a = qada.split(',').map { it.toIntOrNull() ?: 0 }; return IntArray(5) { a.getOrElse(it) { 0 } } }
+    fun setQada(i: Int, v: Int) { val a = qadaArr(); a[i] = v.coerceAtLeast(0); qada = a.joinToString(",") }
+    fun adhanOn(k: Int) = adhanMask.getOrElse(k) { '1' } == '1'
+    fun setAdhanOn(k: Int, on: Boolean) { val c = adhanMask.padEnd(5, '1').toCharArray(); c[k] = if (on) '1' else '0'; adhanMask = String(c) }
 
     fun adjustArr(): IntArray {
         val a = adjust.split(',').map { it.trim().toIntOrNull() ?: 0 }

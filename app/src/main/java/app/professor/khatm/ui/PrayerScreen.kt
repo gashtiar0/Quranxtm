@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import app.professor.khatm.data.*
 import app.professor.khatm.service.Scheduler
 import java.time.Duration
+import kotlinx.coroutines.launch
 
 @Composable
 fun PrayerScreen(nav: Nav) {
@@ -50,6 +51,7 @@ fun PrayerScreen(nav: Nav) {
     val times = PrayerTimes.todayMinutes(now.toLocalDate())
     val (np, at) = PrayerTimes.next(now)
     var cityDialog by remember { mutableStateOf(false) }
+    var tableDialog by remember { mutableStateOf(false) }
     val icons = listOf(Icons.Rounded.NightsStay, Icons.Rounded.WbTwilight, Icons.Rounded.WbSunny, Icons.Rounded.LightMode, Icons.Rounded.WbTwilight, Icons.Rounded.Bedtime)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -90,11 +92,70 @@ fun PrayerScreen(nav: Nav) {
                     Text(PrayerTimes.NAMES[i], Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 16.sp,
                         color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface)
                     Text(Ku.time(m), fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (isNext) K.Gold else MaterialTheme.colorScheme.onSurface)
+                    val k = PrayerTimes.PRAYER_IDX.indexOf(i)
+                    if (k >= 0) {
+                        val done = (Prefs.prayedBits() shr k) and 1 == 1
+                        val passed = now.hour * 60 + now.minute >= m
+                        Spacer(Modifier.width(10.dp))
+                        Icon(if (done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, "کردم",
+                            tint = if (done) OkGreen else (if (isNext) Color.White else MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = if (passed) 1f else 0.35f),
+                            modifier = Modifier.size(28.dp).clip(CircleShape).clickable { Prefs.togglePrayed(k) })
+                    }
                 }
             }
             Text("ڕێگای هەژمارکردن: ${PrayerTimes.METHODS.getOrElse(Prefs.method) { PrayerTimes.METHODS[0] }.name}" +
                     "\nدەتوانیت لە ڕێکخستنەکاندا کاتەکان بە خولەک ڕێک بخەیت بۆ ئەوەی لەگەڵ مزگەوتی ناوچەکەت یەک بگرێتەوە.",
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { tableDialog = true }, Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
+                    Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("خشتەی مانگ")
+                }
+                OutlinedButton(onClick = { cityDialog = true }, Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
+                    Icon(Icons.Rounded.LocationOn, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("گۆڕینی شار")
+                }
+            }
+
+            // ---- weekly tracker ----
+            SectionTitle("بەدواداچوونی نوێژەکانم")
+            KCard {
+                val today = Prefs.today()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    (6 downTo 0).forEach { back ->
+                        val d = today - back
+                        val bits = Prefs.prayedBits(d)
+                        val cnt = Integer.bitCount(bits and 31)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            ProgressRing(cnt / 5f, Modifier.size(38.dp), 4.dp, ex.soft, if (cnt == 5) OkGreen else ex.gold) {
+                                Text(Ku.num(cnt), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Text(Dates.weekday(java.time.LocalDate.ofEpochDay(d)).take(4), fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                Text("کرتە لەسەر ✓ ی تەنیشت هەر نوێژێک بکە کاتێک کردت", fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            }
+
+            // ---- qada ----
+            SectionTitle("نوێژە قەزاکان")
+            KCard {
+                val q = Prefs.qadaArr()
+                PrayerTimes.PRAYER_IDX.forEachIndexed { k, idx ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(PrayerTimes.NAMES[idx], Modifier.weight(1f))
+                        IconButton(onClick = { Prefs.setQada(k, q[k] - 1) }) { Icon(Icons.Rounded.Remove, null) }
+                        Text(Ku.num(q[k]), Modifier.width(44.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        IconButton(onClick = { Prefs.setQada(k, q[k] + 1) }) { Icon(Icons.Rounded.Add, null) }
+                    }
+                }
+                Text("کۆی قەزا: ${Ku.num(q.sum())} نوێژ — هەر کاتێک قەزایەکت کردەوە یەکێکی کەم بکەرەوە", fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            // ---- adhan ----
+            SectionTitle("بانگ")
+            AdhanCard()
+
             SectionTitle("ئاراستەی قیبلە")
             KCard(onClick = { nav.push(Screen.Qibla) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,6 +173,95 @@ fun PrayerScreen(nav: Nav) {
         }
     }
     if (cityDialog) CityDialog { cityDialog = false }
+    if (tableDialog) TimetableDialog { tableDialog = false }
+}
+
+@Composable
+fun TimetableDialog(onDismiss: () -> Unit) {
+    val start = java.time.LocalDate.now()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onDismiss) { Text("داخستن") } },
+        title = { Text("کاتەکانی بانگ — ${Prefs.city}") },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 480.dp)) {
+                item {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text("ڕۆژ", Modifier.weight(1.3f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        PrayerTimes.PRAYER_IDX.forEach { Text(PrayerTimes.NAMES[it], Modifier.weight(1f), fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+                    }
+                }
+                items((0 until 30).toList()) { k ->
+                    val d = start.plusDays(k.toLong())
+                    val t = PrayerTimes.todayMinutes(d)
+                    Row(Modifier.fillMaxWidth().background(if (k % 2 == 0) LocalExtra.current.soft else Color.Transparent).padding(vertical = 6.dp)) {
+                        Text("${Ku.num(d.dayOfMonth)}/${Ku.num(d.monthValue)}", Modifier.weight(1.3f), fontSize = 11.sp)
+                        PrayerTimes.PRAYER_IDX.forEach { i ->
+                            Text(Ku.str("%d:%02d".format(java.util.Locale.US, (t[i] / 60).let { h -> if (h % 12 == 0) 12 else h % 12 }, t[i] % 60)),
+                                Modifier.weight(1f), fontSize = 11.sp, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    )
+}
+
+@Composable
+fun AdhanCard() {
+    val ctx = LocalContext.current
+    var voiceDialog by remember { mutableStateOf(false) }
+    var fajrDialog by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
+            Prefs.customAdhan = uri.toString()
+            Prefs.adhanVoice = app.professor.khatm.audio.Adhan.CUSTOM
+        }
+    }
+    fun select(name: String, fajr: Boolean) {
+        if (fajr) Prefs.fajrVoice = name else Prefs.adhanVoice = name
+        if (name == app.professor.khatm.audio.Adhan.CUSTOM) {
+            if (Prefs.customAdhan.isEmpty()) pick.launch(arrayOf("audio/*"))
+            return
+        }
+        status = "دابەزاندنی دەنگی بانگ..."
+        scope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.professor.khatm.audio.Adhan.download(ctx, name) }
+            status = if (ok) "✓ دەنگەکە ئامادەیە (بێ ئینتەرنێتیش کار دەکات)" else "دابەزاندن سەرنەکەوت — ئینتەرنێت بپشکنە"
+        }
+    }
+    KCard {
+        SwitchRow(Icons.Rounded.Campaign, "لێدانی بانگ لە کاتی نوێژدا", Prefs.adhanEnabled) {
+            Prefs.adhanEnabled = it
+            if (it) { select(Prefs.adhanVoice, false); select(Prefs.fajrVoice, true) }
+            Scheduler.scheduleAll(ctx)
+        }
+        ActionRow(Icons.Rounded.RecordVoiceOver, "بانگبێژ", app.professor.khatm.audio.Adhan.VOICES[Prefs.adhanVoice] ?: "") { voiceDialog = true }
+        ActionRow(Icons.Rounded.WbTwilight, "بانگی بەیانی", app.professor.khatm.audio.Adhan.VOICES[Prefs.fajrVoice] ?: "") { fajrDialog = true }
+        Label("بانگ بۆ کام نوێژانە؟")
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            PrayerTimes.PRAYER_IDX.forEachIndexed { k, idx ->
+                FilterChip(selected = Prefs.adhanOn(k), onClick = { Prefs.setAdhanOn(k, !Prefs.adhanOn(k)) }, label = { Text(PrayerTimes.NAMES[idx]) })
+            }
+        }
+        Label("قەبارەی دەنگ: ${Ku.num(Prefs.adhanVolume)}٪")
+        Slider(value = Prefs.adhanVolume.toFloat(), onValueChange = { Prefs.adhanVolume = it.toInt() }, valueRange = 10f..100f)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { app.professor.khatm.audio.Adhan.preview(ctx, Prefs.adhanVoice) }, Modifier.weight(1f)) {
+                Icon(Icons.Rounded.PlayArrow, null); Text("گوێگرتن")
+            }
+            OutlinedButton(onClick = { app.professor.khatm.audio.Adhan.stop(ctx) }, Modifier.weight(1f)) {
+                Icon(Icons.Rounded.Stop, null); Text("وەستاندن")
+            }
+        }
+        TextButton(onClick = { pick.launch(arrayOf("audio/*")) }, Modifier.fillMaxWidth()) { Text("📁 هەڵبژاردنی دەنگی بانگ لە مۆبایلەکەت") }
+        status?.let { Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary) }
+    }
+    if (voiceDialog) ListDialog("بانگبێژ", app.professor.khatm.audio.Adhan.VOICES.entries.map { it.key to it.value }, Prefs.adhanVoice, { select(it, false) }) { voiceDialog = false }
+    if (fajrDialog) ListDialog("بانگی بەیانی", app.professor.khatm.audio.Adhan.VOICES.entries.map { it.key to it.value }, Prefs.fajrVoice, { select(it, true) }) { fajrDialog = false }
 }
 
 @SuppressLint("MissingPermission")
@@ -202,9 +352,21 @@ fun QiblaScreen(onBack: () -> Unit) {
         if (sensor != null) sm.registerListener(l, sensor, SensorManager.SENSOR_DELAY_UI) else hasSensor = false
         onDispose { sm.unregisterListener(l) }
     }
+    val decl = remember {
+        android.hardware.GeomagneticField(Prefs.lat, Prefs.lng, 800f, System.currentTimeMillis()).declination
+    }
+    val trueHeading = (heading + decl + 360) % 360
     val qibla = PrayerTimes.qibla().toFloat()
-    val dialRot by animateFloatAsState(-heading, label = "d")
-    var rel = (qibla - heading + 360) % 360
+    // unwrap so the dial never spins the long way round
+    var unwrapped by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(trueHeading) {
+        val target = -trueHeading
+        var diff = (target - unwrapped) % 360f
+        if (diff > 180f) diff -= 360f; if (diff < -180f) diff += 360f
+        unwrapped += diff
+    }
+    val dialRot by animateFloatAsState(unwrapped, label = "d")
+    var rel = (qibla - trueHeading + 360) % 360
     if (rel > 180) rel -= 360
     val aligned = kotlin.math.abs(rel) < 4f
     LaunchedEffect(aligned) { if (aligned) vibrate(ctx, 60) }
