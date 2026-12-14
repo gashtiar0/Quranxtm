@@ -2,12 +2,32 @@ name: Probe
 on:
   push:
     paths: [ ".github/probe.txt" ]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
       - run: |
           set +e
-          for u in "https://www.hisnmuslim.com/api/ar/husn_ar.json" "https://www.hisnmuslim.com/api/ar/27.json" "https://www.hisnmuslim.com/api/ar/1.json"; do
-            echo "URL $u"; curl -sL "$u" | head -c 900; echo
-          done
+          curl -sL "https://www.hisnmuslim.com/api/ar/husn_ar.json" -o idx.json
+          python3 - <<'PY'
+          import json, urllib.request
+          raw=open('idx.json',encoding='utf-8-sig').read()
+          idx=json.loads(raw); chs=list(idx.values())[0]
+          out=[]
+          for c in chs:
+              try:
+                  t=urllib.request.urlopen(c['TEXT'].replace('http://','https://'),timeout=30).read().decode('utf-8-sig')
+                  d=json.loads(t, strict=False); items=list(d.values())[0]
+                  out.append({'id':c['ID'],'title':c['TITLE'],'audio':c['AUDIO_URL'],'items':[{'id':i['ID'],'text':i['ARABIC_TEXT'],'repeat':i.get('REPEAT',1),'audio':i.get('AUDIO','')} for i in items]})
+              except Exception as e:
+                  print('ERR', c['ID'], e)
+          json.dump(out, open('hisn.json','w'), ensure_ascii=False)
+          print('CHAPTERS', len(out), 'ITEMS', sum(len(c['items']) for c in out))
+          PY
+          for u in "https://www.hisnmuslim.com/audio/ar/1.mp3" "http://www.hisnmuslim.com/audio/ar/1.mp3"; do curl -sL -o /dev/null -w "AUD $u %{http_code} %{size_download} %{url_effective}\n" "$u"; done
+          gh release delete data-hisn -y -R ${{ github.repository }} 2>/dev/null
+          gh release create data-hisn hisn.json -R ${{ github.repository }} --prerelease --title "data" --notes "data"
+        env:
+          GH_TOKEN: ${{ github.token }}
