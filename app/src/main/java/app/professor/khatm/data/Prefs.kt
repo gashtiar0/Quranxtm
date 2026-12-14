@@ -144,6 +144,7 @@ object Prefs {
     var hifzItems by p("hifzItems", "")           // "start-end:stage:dueDay;"
     var quizBest by p("quizBest", 0)
     var mushafSize by p("mushafSize", 24)
+    var tajweed by p("tajweed", false)
     var mushafPage by p("mushafPage", 1)
 
     // ---- Prayer tracker ----

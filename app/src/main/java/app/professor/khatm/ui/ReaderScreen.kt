@@ -85,6 +85,8 @@ fun ReaderScreen(surah: Int, startAyah: Int = 1, onBack: () -> Unit, onOpenSurah
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, null, tint = Color.White) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(if (Prefs.tajweed) "تەجوید: چالاکە ✓" else "ڕەنگکردنی تەجوید") }, leadingIcon = { Icon(Icons.Rounded.Palette, null) },
+                        onClick = { Prefs.tajweed = !Prefs.tajweed; menu = false })
                     DropdownMenuItem(text = { Text("گەورەکردنی فۆنت") }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
                         onClick = { Prefs.arabicSize = (Prefs.arabicSize + 2).coerceAtMost(48) })
                     DropdownMenuItem(text = { Text("بچووککردنی فۆنت") }, leadingIcon = { Icon(Icons.Rounded.Remove, null) },
@@ -251,7 +253,12 @@ fun AyahRow(i: Int, arabic: String, translation: String, highlight: Boolean, hid
                 if (bookmarked) Icon(Icons.Rounded.Bookmark, null, tint = ex.gold, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.height(8.dp))
-            HiddenAyah(arabic, if (hidden) Prefs.readerHide else 0, MaterialTheme.colorScheme.onBackground, Prefs.arabicSize.sp)
+            if (!hidden && Prefs.tajweed) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val tj = remember(i, ex.dark) { Tajweed.annotated(ctx, i, ex.dark) }
+                Text(tj, fontFamily = QuranFont, fontSize = Prefs.arabicSize.sp, lineHeight = (Prefs.arabicSize * 1.9f).sp,
+                    color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.fillMaxWidth())
+            } else HiddenAyah(arabic, if (hidden) Prefs.readerHide else 0, MaterialTheme.colorScheme.onBackground, Prefs.arabicSize.sp)
             if (Prefs.showTranslation && !hidden) {
                 Spacer(Modifier.height(6.dp))
                 Text(translation, fontSize = Prefs.transSize.sp, lineHeight = (Prefs.transSize * 1.7f).sp,

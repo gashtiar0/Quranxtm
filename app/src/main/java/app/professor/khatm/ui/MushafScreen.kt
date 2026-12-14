@@ -60,7 +60,7 @@ fun MushafScreen(startPage: Int, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState(initialPage = (startPage - 1).coerceIn(0, 603)) { 604 }
     var hidden by remember { mutableStateOf(false) }
-    var listening by remember { mutableStateOf(false) }
+    var legend by remember { mutableStateOf(false) }
     val page = pager.currentPage + 1
     LaunchedEffect(page) { Prefs.mushafPage = page; Prefs.lastReadSurah = Quran.surahOf(pageRange(page).first) }
 
@@ -130,6 +130,8 @@ fun MushafScreen(startPage: Int, onBack: () -> Unit) {
                 Text("سورەتی ${Quran.name(Quran.surahOf(first))}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Text("لاپەڕە ${Ku.num(page)} · جوزئی ${Ku.num(Quran.juzOf(first))} · حیزبی ${Ku.num(Quran.hizbOf(first))}", color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
             }
+            IconButton(onClick = { Prefs.tajweed = !Prefs.tajweed }) { Icon(Icons.Rounded.Palette, "تەجوید", tint = if (Prefs.tajweed) K.Gold else Color.White) }
+            if (Prefs.tajweed) IconButton(onClick = { legend = true }) { Icon(Icons.Rounded.Info, null, tint = Color.White) }
             IconButton(onClick = { Prefs.mushafSize = (Prefs.mushafSize - 2).coerceAtLeast(16) }) { Icon(Icons.Rounded.TextDecrease, null, tint = Color.White) }
             IconButton(onClick = { Prefs.mushafSize = (Prefs.mushafSize + 2).coerceAtMost(40) }) { Icon(Icons.Rounded.TextIncrease, null, tint = Color.White) }
         }
@@ -169,6 +171,7 @@ fun MushafScreen(startPage: Int, onBack: () -> Unit) {
         }
         voice.msg.value?.let { Text(it, color = BadRed, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface), textAlign = TextAlign.Center) }
     }
+    if (legend) TajweedLegend { legend = false }
 }
 
 @Composable
@@ -209,13 +212,16 @@ private fun MushafPage(page: Int, hidden: Boolean, status: MutableMap<String, In
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 ayat.forEach { i ->
                     val words = ar[i].split(' ').filter { it.isNotBlank() }
+                    val tw = if (Prefs.tajweed) remember(i, ex.dark) { Tajweed.words(ctx, i, ex.dark) } else null
                     words.forEachIndexed { k, w ->
                         val key = "$i:$k"
                         val st = status[key] ?: 0
                         val show = !hidden || st != 0
                         val color = when (st) { 1 -> if (hidden) OkGreen else ink; 2 -> BadRed; else -> ink }
+                        val styled = tw?.getOrNull(k)
                         Text(
-                            w, fontFamily = QuranFont, fontSize = size.sp, lineHeight = (size * 1.9f).sp,
+                            if (styled != null && show && st != 2 && !(hidden && st == 1)) styled else androidx.compose.ui.text.AnnotatedString(w),
+                            fontFamily = QuranFont, fontSize = size.sp, lineHeight = (size * 1.9f).sp,
                             color = if (show) color else Color.Transparent,
                             modifier = Modifier
                                 .background(if (i == highlight) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else Color.Transparent)

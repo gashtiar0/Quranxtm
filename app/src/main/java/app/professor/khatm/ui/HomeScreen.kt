@@ -17,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,7 +46,10 @@ fun HomeScreen(nav: Nav, perms: Perms) {
     val now by rememberNow()
     val ex = LocalExtra.current
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    var voiceQuery by remember { mutableStateOf<String?>(null) }
+    val voice = rememberVoiceInput { voiceQuery = it }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // ---------- Header ----------
         HeaderBox {
@@ -217,7 +222,54 @@ fun HomeScreen(nav: Nav, perms: Perms) {
                 modifier = Modifier.fillMaxWidth().clickable {
                     PermActions.tryStart(ctx, Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/professorkurdish")))
                 }, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(96.dp))
+        }
+    }
+    // floating voice-search mic
+    Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "m").animateFloat(1f, 1.07f,
+            androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1300), androidx.compose.animation.core.RepeatMode.Reverse), label = "s")
+        Box(
+            Modifier.size(64.dp).scale(pulse).shadow(12.dp, CircleShape).clip(CircleShape)
+                .background(Brush.linearGradient(listOf(K.Gold, K.GoldDeep)))
+                .border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape)
+                .clickable { voice() },
+            contentAlignment = Alignment.Center
+        ) { Icon(Icons.Rounded.Mic, "گەڕان بە دەنگ", tint = K.EmeraldNight, modifier = Modifier.size(32.dp)) }
+        Text("گەڕان بە دەنگ", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+    }
+    }
+    voiceQuery?.let { q -> VoiceResultsSheet(q, onDismiss = { voiceQuery = null }, onOpen = { voiceQuery = null; nav.openReaderAt(it) }, onAgain = { voice() }) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VoiceResultsSheet(query: String, onDismiss: () -> Unit, onOpen: (Int) -> Unit, onAgain: () -> Unit) {
+    val ctx = LocalContext.current
+    val ar = remember { Quran.ar(ctx) }
+    var results by remember(query) { mutableStateOf<List<Int>?>(null) }
+    LaunchedEffect(query) {
+        results = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { (Quran.phraseSearch(ctx, query) + Quran.search(ctx, query)).distinct().take(40) }
+    }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Mic, null, tint = LocalExtra.current.gold)
+                Spacer(Modifier.width(8.dp))
+                Text("🎙 «$query»", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 2)
+                TextButton(onClick = onAgain) { Text("دووبارە") }
+            }
+            Spacer(Modifier.height(8.dp))
+            when {
+                results == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                results!!.isEmpty() -> CenterText("هیچ ئایەتێک نەدۆزرایەوە، دووبارە هەوڵ بدەرەوە")
+                else -> {
+                    Text("${Ku.num(results!!.size)} ئەنجام", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(results!!.size) { k -> val i = results!![k]; AyahSnippet(i, ar[i], query) { onOpen(i) } }
+                    }
+                }
+            }
         }
     }
 }
