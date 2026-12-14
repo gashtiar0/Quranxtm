@@ -55,6 +55,16 @@
             android:showWhenLocked="true"
             android:theme="@style/LockTheme" />
 
+        <activity
+            android:name=".ui.AdhanActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="app.professor.khatm.adhan"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/AppTheme" />
+
         <service
             android:name=".service.KhatmService"
             android:exported="false"

@@ -96,7 +96,12 @@ object Adhan {
 /** Plays the adhan with a notification that has a stop button. Usable from any running service. */
 object AdhanPlayback {
     private var mp: MediaPlayer? = null
+    private var appCtx: Context? = null
     const val NOTIF = 79
+    val active = androidx.compose.runtime.mutableStateOf(false)
+
+    private fun screenIntent(ctx: Context, prayer: Int) = Intent(ctx, app.professor.khatm.ui.AdhanActivity::class.java)
+        .putExtra("prayer", prayer).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     fun notification(ctx: Context, prayer: Int, voice: String): android.app.Notification {
         val title = if (prayer >= 0) "کاتی نوێژی ${PrayerTimes.NAMES[prayer]} 🕌" else "گوێگرتن لە بانگ"
@@ -105,7 +110,8 @@ object AdhanPlayback {
             .setSmallIcon(R.drawable.ic_notif).setColor(0xFF0F5C46.toInt())
             .setContentTitle(title)
             .setContentText("${Adhan.VOICES[voice] ?: ""} · ${Prefs.city}")
-            .setContentIntent(Notifs.openApp(ctx, "prayer", 78))
+            .setContentIntent(PendingIntent.getActivity(ctx, 81, screenIntent(ctx, prayer), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .setFullScreenIntent(PendingIntent.getActivity(ctx, 82, screenIntent(ctx, prayer), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT), true)
             .addAction(0, "وەستاندنی بانگ", stopPi)
             .setDeleteIntent(stopPi)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -124,6 +130,10 @@ object AdhanPlayback {
         }
         val src = Adhan.source(ctx, voice) ?: return false
         val app = ctx.applicationContext
+        appCtx = app
+        active.value = true
+        // show the full-screen adhan page (real prayers only, not previews)
+        if (prayer >= 0) try { app.startActivity(screenIntent(app, prayer)) } catch (_: Exception) {}
         mp = MediaPlayer().apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             setWakeMode(app, android.os.PowerManager.PARTIAL_WAKE_LOCK)
@@ -145,7 +155,11 @@ object AdhanPlayback {
 
     private fun stopPlayer() { try { mp?.stop() } catch (_: Exception) {}; mp?.release(); mp = null }
 
+    /** Stop from UI without a context at hand */
+    fun stop(onCloseContext: Boolean) { appCtx?.let { stop(it) } }
+
     fun stop(ctx: Context) {
+        active.value = false
         stopPlayer()
         androidx.core.app.NotificationManagerCompat.from(ctx).cancel(NOTIF)
         ctx.stopService(Intent(ctx, AdhanService::class.java))
