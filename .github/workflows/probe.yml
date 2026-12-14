@@ -1,0 +1,13 @@
+name: Probe
+on:
+  push:
+    paths: [ ".github/probe.txt" ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          for u in "https://www.hisnmuslim.com/api/ar/husn_ar.json" "https://www.hisnmuslim.com/api/ar/27.json" "https://www.hisnmuslim.com/api/ar/1.json"; do
+            echo "URL $u"; curl -sL "$u" | head -c 900; echo
+          done
