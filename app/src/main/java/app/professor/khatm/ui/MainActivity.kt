@@ -42,6 +42,7 @@ sealed class Screen {
     data object Hifz : Screen()
     data object Zakat : Screen()
     data object Stats : Screen()
+    data object Posts : Screen()
     data object Quiz : Screen()
     data class Mushaf(val page: Int) : Screen()
 }
@@ -63,6 +64,7 @@ class Nav {
             open == "prayer" -> { stack.clear(); tab.intValue = 3 }
             open == "read" -> openReaderAt(Prefs.position)
             open == "hifz" -> push(Screen.Hifz)
+            open == "posts" -> push(Screen.Posts)
             open.startsWith("adhkar:") -> push(Screen.AdhkarList(open.removePrefix("adhkar:")))
         }
     }
@@ -127,7 +129,7 @@ fun rememberPerms(): State<Perms> {
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_RESUME) {
                 st.value = Perms.read(ctx)
-                if (Prefs.lockEnabled) KhatmService.start(ctx)
+                if (Prefs.serviceNeeded) KhatmService.start(ctx)
                 Scheduler.scheduleAll(ctx)
             }
         }
@@ -194,6 +196,7 @@ fun AppRoot(nav: Nav) {
                 Screen.Hifz -> HifzScreen(nav, onBack = { nav.pop() })
                 Screen.Zakat -> ZakatScreen(onBack = { nav.pop() })
                 Screen.Stats -> StatsScreen(onBack = { nav.pop() })
+                Screen.Posts -> PostsScreen(onBack = { nav.pop() })
                 Screen.Quiz -> QuizScreen(onBack = { nav.pop() })
                 is Screen.Mushaf -> MushafScreen(screen.page, onBack = { nav.pop() })
                 is Screen.AdhkarList -> AdhkarListScreen(screen.key, onBack = { nav.pop() })

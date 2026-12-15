@@ -56,6 +56,16 @@
             android:theme="@style/LockTheme" />
 
         <activity
+            android:name=".ui.PostActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.professor.khatm.post"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/LockTheme" />
+
+        <activity
             android:name=".ui.AdhanActivity"
             android:exported="false"
             android:excludeFromRecents="true"

@@ -10,7 +10,7 @@ class BootReceiver : BroadcastReceiver() {
         Prefs.init(ctx)
         app.professor.khatm.data.KurdTables.init(ctx)
         Notifs.createChannels(ctx)
-        if (Prefs.lockEnabled) KhatmService.start(ctx)
+        if (Prefs.serviceNeeded) KhatmService.start(ctx)
         Scheduler.scheduleAll(ctx)
     }
 }

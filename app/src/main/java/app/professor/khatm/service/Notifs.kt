@@ -19,6 +19,7 @@ object Notifs {
     const val CH_PRAYER = "prayer"
     const val CH_REMIND = "remind"
     const val CH_LOCK = "lock"
+    const val CH_POST = "posts"
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -26,6 +27,7 @@ object Notifs {
             description = "پێویستە بۆ نیشاندانی ئایەت کاتێک مۆبایل دەکەیتەوە"; setShowBadge(false)
         })
         nm.createNotificationChannel(NotificationChannel(CH_PRAYER, "کاتەکانی بانگ", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CH_POST, "پۆستەکان", NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel(CH_REMIND, "بیرخستنەوەکان", NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(CH_LOCK, "ئایەتی سەر شاشە", NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(null, null); enableVibration(false)

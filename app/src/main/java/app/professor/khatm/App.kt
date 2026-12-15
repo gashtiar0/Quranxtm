@@ -12,7 +12,7 @@ class App : Application() {
         Prefs.init(this)
         app.professor.khatm.data.KurdTables.init(this)
         Notifs.createChannels(this)
-        if (Prefs.lockEnabled) KhatmService.start(this)
+        if (Prefs.serviceNeeded) KhatmService.start(this)
         Scheduler.scheduleAll(this)
         if (Prefs.adhanEnabled) Thread {
             app.professor.khatm.audio.Adhan.download(this, Prefs.adhanVoice)

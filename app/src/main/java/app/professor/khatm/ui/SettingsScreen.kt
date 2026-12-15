@@ -71,7 +71,7 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
             KCard {
                 SwitchRow(Icons.Rounded.PhoneAndroid, "نیشاندانی ئایەت لە کاتی کردنەوەی مۆبایل", Prefs.lockEnabled) {
                     Prefs.lockEnabled = it
-                    if (it) KhatmService.start(ctx) else KhatmService.stop(ctx)
+                    if (it || Prefs.postsEnabled) KhatmService.start(ctx) else KhatmService.stop(ctx)
                 }
                 if (Prefs.lockEnabled) {
                     Label("کاتێک شاشە دەکەیتەوە چی پیشان بدات؟")

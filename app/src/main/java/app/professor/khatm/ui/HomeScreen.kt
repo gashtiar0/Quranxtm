@@ -113,6 +113,20 @@ fun HomeScreen(nav: Nav, perms: Perms) {
             Spacer(Modifier.height(14.dp))
             KhatmCard(nav)
             Spacer(Modifier.height(14.dp))
+            KCard(onClick = { nav.push(Screen.Posts) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("📨", fontSize = 24.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("پۆستەکان", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(app.professor.khatm.data.Posts.all().firstOrNull()?.let { it.title.ifBlank { it.body }.take(60) } ?: "پۆستە نوێیەکان لێرە دەردەکەون",
+                            fontSize = 12.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (Prefs.postsUnread > 0) Text(app.professor.khatm.data.Ku.num(Prefs.postsUnread), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                        modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.error).padding(horizontal = 8.dp, vertical = 2.dp))
+                }
+            }
+            Spacer(Modifier.height(14.dp))
             SectionTitle("کاتێک شاشە دەکەیتەوە")
             LockModeButtons()
 

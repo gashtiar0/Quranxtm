@@ -73,21 +73,24 @@ class KhatmService : Service() {
         // these are protected system broadcasts (only the OS can send them); EXPORTED so SystemUI's USER_PRESENT is delivered
         ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_EXPORTED)
         running = true
+        PostListener.start(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_ADHAN) {
             app.professor.khatm.audio.AdhanPlayback.start(this, intent.getIntExtra("prayer", 0), null)
-            if (!Prefs.lockEnabled) return START_NOT_STICKY
+            if (!Prefs.serviceNeeded) return START_NOT_STICKY
         }
         if (intent?.action == ACTION_ADHAN_STOP) { app.professor.khatm.audio.AdhanPlayback.stop(this); return START_STICKY }
-        if (!Prefs.lockEnabled) { stopSelf(); return START_NOT_STICKY }
+        if (!Prefs.serviceNeeded) { stopSelf(); return START_NOT_STICKY }
+        if (Prefs.postsEnabled) PostListener.start(this) else PostListener.stop()
         refresh(this)
         return START_STICKY
     }
 
     override fun onDestroy() {
         running = false
+        PostListener.stop()
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
         super.onDestroy()
     }
