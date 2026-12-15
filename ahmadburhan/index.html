@@ -191,6 +191,8 @@ input[type=range]{accent-color:var(--gold)}
         <p style="line-height:1.8;margin:20px 0;white-space:pre-wrap" id="cfgAbout"></p>
         <a class="btn" style="text-decoration:none;background:#E62117;color:#fff" id="aboutYt" href="#" target="_blank" rel="noopener">▶ کەناڵی یوتیوب</a>
         <div style="height:10px"></div>
+        <a class="btn gold" style="text-decoration:none" id="aboutApp" href="#" target="_blank" rel="noopener">⬇ دابەزاندنی ئەپ (ئەندرۆید)</a>
+        <div style="height:10px"></div>
         <a class="btn blue" style="text-decoration:none" id="aboutTg" href="#" target="_blank" rel="noopener">✈️ کەناڵی تێلیگرام</a>
         <div style="height:10px"></div>
         <button class="btn" style="background:transparent;border:1px solid rgba(226,190,106,.5);color:var(--gold);height:50px;font-size:15px" id="shareSite">ناردنی ماڵپەڕەکە بۆ هاوڕێکانت</button>
@@ -763,6 +765,7 @@ function applyConfig(c) {
   $("#cfgAbout").textContent = c.aboutText;
   $("#aboutYt").href = "https://www.youtube.com/@" + c.yt;
   $("#aboutTg").href = "https://t.me/" + c.tg;
+  $("#aboutApp").href = c.appLink;
   TG = c.tg; YT = c.yt;
   const cur = (document.querySelector(".page.on") || {}).id?.slice(2) || "posts";
   $("#navIn").innerHTML = c.tabs.filter(t => t.on).map(t =>
@@ -1108,7 +1111,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 renderPosts(); badge(); loadPosts();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797371417";
+const SITE_VERSION = "1797371489";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
