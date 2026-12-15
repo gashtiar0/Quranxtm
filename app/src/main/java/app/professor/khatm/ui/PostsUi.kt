@@ -96,13 +96,13 @@ private fun PostFull(id: String?, onClose: () -> Unit) {
             Spacer(Modifier.height(14.dp))
             val ctx = LocalContext.current
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { Khatm.share(ctx, (if (p.title.isNotBlank()) p.title + "\n\n" else "") + p.body) },
-                    modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))) {
-                    Icon(Icons.Rounded.Share, null, tint = Color.White); Spacer(Modifier.width(6.dp)); Text("ناردن", color = Color.White)
+                IconButton(onClick = { Khatm.share(ctx, (if (p.title.isNotBlank()) p.title + "\n\n" else "") + p.body) },
+                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.1f))) {
+                    Icon(Icons.Rounded.Share, "ناردن", tint = Color.White)
                 }
-                Button(onClick = onClose, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(16.dp),
+                Button(onClick = onClose, modifier = Modifier.weight(1f).height(56.dp), shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = K.Gold, contentColor = K.EmeraldNight)) {
-                    Text("داخستن", fontWeight = FontWeight.Bold)
+                    Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(6.dp)); Text("تێگەیشتم", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
         }
