@@ -517,8 +517,8 @@ function renderBooks() {
   if (!bookCat) {
     const n = c => books.filter(b => b.cat === c).length;
     el.innerHTML = `<h2 style="color:var(--gold);margin:4px 4px 14px">📚 کتێبەکان</h2><div class="shelf">
-      <button class="big" style="background:linear-gradient(120deg,#8A6A26,#B8913F)" data-cat="written"><span class="ic">📖</span><span>کتێبە نووسراوەکان<small>کتێبەکانی ${esc(CFG.shortName)} بە PDF · ${n("written")} کتێب</small></span></button>
-      <button class="big" style="background:linear-gradient(120deg,#1C3F8A,#2A5FC0)" data-cat="explained"><span class="ic">📚</span><span>کتێبە ڕاڤەکراوەکان<small>ئەو کتێبانەی ڕاڤەی کردوون بە PDF · ${n("explained")} کتێب</small></span></button>
+      <button class="big" style="background:linear-gradient(120deg,#8A6A26,#B8913F)" data-cat="written"><span class="ic">📖</span><span>کتێبە نووسراوەکان<small>${CFG.bookWritten ? "کرتە بکە بۆ کردنەوە ↗" : `کتێبەکانی ${esc(CFG.shortName)} بە PDF · ${n("written")} کتێب`}</small></span></button>
+      <button class="big" style="background:linear-gradient(120deg,#1C3F8A,#2A5FC0)" data-cat="explained"><span class="ic">📚</span><span>کتێبە ڕاڤەکراوەکان<small>${CFG.bookExplained ? "کرتە بکە بۆ کردنەوە ↗" : `ئەو کتێبانەی ڕاڤەی کردوون بە PDF · ${n("explained")} کتێب`}</small></span></button>
     </div>`;
     return;
   }
@@ -699,6 +699,7 @@ const CFG_DEFAULT = {
   welcomeText: "هەر کاتێک کاک احمد پۆستێک بڵاو بکاتەوە، یەکسەر لەسەر شاشەت دەردەکەوێت و لێرەش دەمێنێتەوە.",
   aboutText: "ئەم ماڵپەڕە بۆ ئەوەیە هەر پۆست و وانەیەکی نوێی کاک احمد یەکسەر بگاتە دەستت.",
   tg: "ahmadburhan648", yt: "ahmadburhan1380",
+  bookWritten: "", bookExplained: "",          // optional: Telegram username or link for each books button
   appLink: "https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk",
   tabs: PAGES.map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
   drawer: ["posts", "yt", "tg", "books", "openYt", "openTg", "download", "settings", "owner", "about"].map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
@@ -719,6 +720,11 @@ function mergeCfg(c) {
 }
 let CFG = mergeCfg(store.get("cfg", null));
 
+function tgOrLink(v) {
+  v = (v || "").trim(); if (!v) return "";
+  if (/^@?[A-Za-z][A-Za-z0-9_]{3,}$/.test(v)) return "https://t.me/" + v.replace(/^@/, "");
+  return fixLink(v);
+}
 function itemIcon(it, nav) { return it.url ? (it.emoji ? `<span style="font-size:20px;width:22px;text-align:center">${esc(it.emoji)}</span>` : LINK_ICON) : (nav ? NAVICONS[it.id] : ICONS[it.id]); }
 function itemAttrs(it) {
   if (it.url) return `data-link="${esc(it.url)}"`;
@@ -792,7 +798,7 @@ function renderEdit() {
       ${txt("name", "ناو")}${txt("shortName", "ناوی کورت (لە ڕستەکاندا)")}${txt("subtitle", "دێڕی ژێر ناو")}
       ${txt("welcomeTitle", "سەردێڕی بەخێرهاتن")}${txt("welcomeText", "دەقی بەخێرهاتن", 1)}${txt("aboutText", "دەقی دەربارە", 1)}</div>
     <div class="section"><h4>🔗 لینک و کەناڵەکان</h4>
-      ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}
+      ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}${txt("bookWritten", "📖 کتێبە نووسراوەکان — @username یان لینک")}${txt("bookExplained", "📚 کتێبە ڕاڤەکراوەکان — @username یان لینک")}
       <div class="muted" style="font-size:11px">پۆستەکانی تێلیگرام و ڤیدیۆکانی یوتیوب لە ماوەی ١٥ خولەکدا لە کەناڵە نوێیەکەوە دێن.</div></div>
     <div class="section"><h4>⬇️ دوگمەکانی خوارەوە</h4><div class="muted" style="font-size:12px;margin-bottom:8px">ناو بگۆڕە، بە ▲▼ ڕیزیان بکە، یان بیانشارەوە.</div>${list("tabs")}</div>
     <div class="section"><h4>☰ دوگمەکانی مینیو</h4>${list("drawer")}
@@ -864,6 +870,15 @@ async function saveConfig() {
   } catch (e) { toast("نەنێردرا: " + e.message); }
   btn.disabled = false; btn.textContent = "✓ پاشەکەوت بۆ هەمووان";
 }
+async function saveConfigQuiet() {
+  try {
+    const c = mergeCfg(draft); c.ts = Date.now();
+    const blob = new Blob([JSON.stringify(c)], {type: "application/json"});
+    const o = await sign({k: "config", ts: String(c.ts), t: "", b: "", l: "", snd: "", h: await sha256(await blob.arrayBuffer())});
+    await publish(o, blob, "config.json");
+    draft = null; setConfig(c, true); toast("✓ پاشەکەوت کرا بۆ هەمووان");
+  } catch (e) { draft = null; toast("نەنێردرا: " + e.message); }
+}
 const Posts_latin = v => v.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
 
 // ---------- owner: my posts (edit / delete) ----------
@@ -918,7 +933,12 @@ function renderMine() {
 // ---------- owner: books ----------
 let bookFile = null, newCat = "written";
 function renderOwnerBooks() {
-  let html = ownerHeader() + `<div class="section"><h4>📚 زیادکردنی کتێب</h4>
+  let html = ownerHeader() + `<div class="section"><h4>🔗 لینکی دوو دوگمەکە</h4>
+    <div class="muted" style="font-size:12px;margin-bottom:8px">یوزەرنەیمی تێلیگرام (وەک <b>@mychannel</b>) یان هەر لینکێک دابنێ. ئەگەر بەتاڵ بێت، دوگمەکە ئەو کتێبانە پیشان دەدات کە لە خوارەوە زیادیان دەکەیت.</div>
+    <label class="lbl">📖 کتێبە نووسراوەکان</label><input class="field" id="blW" inputmode="url" placeholder="@username یان لینک" value="${esc(CFG.bookWritten || "")}">
+    <label class="lbl">📚 کتێبە ڕاڤەکراوەکان</label><input class="field" id="blE" inputmode="url" placeholder="@username یان لینک" value="${esc(CFG.bookExplained || "")}">
+    <button class="btn gold" style="height:48px;font-size:15px" id="blSave">✓ پاشەکەوتی لینکەکان بۆ هەمووان</button></div>
+    <div class="section"><h4>📚 زیادکردنی کتێب</h4>
     <div class="seg" style="margin-bottom:10px"><button class="${newCat === "written" ? "on" : ""}" id="bcW">📖 نووسراو</button><button class="${newCat === "explained" ? "on" : ""}" id="bcE">📚 ڕاڤەکراو</button></div>
     <input class="field" id="bTitle" placeholder="ناوی کتێبەکە">
     <button class="outline" style="width:100%;height:50px;margin-bottom:8px" id="bPick">${bookFile ? "📄 " + esc(bookFile.name) + " (" + Math.round(bookFile.size / 1024 / 1024 * 10) / 10 + " MB)" : "📄 هەڵبژاردنی فایلی PDF (تا ١٥ مێگابایت)"}</button>
@@ -931,6 +951,11 @@ function renderOwnerBooks() {
       <button class="linkbtn" style="color:var(--red)" data-bdel="${esc(b.id)}">🗑 سڕینەوە</button></div>`;
   $("#p-owner").innerHTML = html;
   bindOwnerHeader();
+  $("#blSave").onclick = async () => {
+    draft = clone(CFG); draft.bookWritten = $("#blW").value.trim(); draft.bookExplained = $("#blE").value.trim();
+    const btn = $("#blSave"); btn.disabled = true; btn.textContent = "دەنێردرێت…";
+    await saveConfigQuiet(); btn.disabled = false; btn.textContent = "✓ پاشەکەوتی لینکەکان بۆ هەمووان";
+  };
   $("#bcW").onclick = () => { newCat = "written"; renderOwnerBooks(); };
   $("#bcE").onclick = () => { newCat = "explained"; renderOwnerBooks(); };
   $("#bPick").onclick = () => pickFile("application/pdf", f => {
@@ -1009,7 +1034,11 @@ document.addEventListener("click", e => {
   }
   else if (t.dataset.open) openFull(t.dataset.open, false);
   else if (t.dataset.tg) window.open(`https://t.me/${TG}/${t.dataset.tg}`, "_blank");
-  else if (t.dataset.cat != null && !t.closest("#p-owner")) { bookCat = t.dataset.cat || null; renderBooks(); scrollTo(0, 0); }
+  else if (t.dataset.cat != null && !t.closest("#p-owner")) {
+    const link = t.dataset.cat === "written" ? tgOrLink(CFG.bookWritten) : t.dataset.cat === "explained" ? tgOrLink(CFG.bookExplained) : "";
+    if (link) { window.open(link, "_blank"); return; }
+    bookCat = t.dataset.cat || null; renderBooks(); scrollTo(0, 0);
+  }
   else if (t.dataset.book) { const b = books.find(x => x.id === t.dataset.book); if (b) window.open(bookUrl(b), "_blank"); }
   else if (t.dataset.yt) window.open(`https://www.youtube.com/watch?v=${t.dataset.yt}`, "_blank");
   else if (t.dataset.snd != null) {
@@ -1024,7 +1053,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 renderPosts(); badge(); loadPosts();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797370909";
+const SITE_VERSION = "1797371354";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
