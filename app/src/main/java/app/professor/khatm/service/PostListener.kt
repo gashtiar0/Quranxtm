@@ -65,27 +65,18 @@ object PostListener {
         }
     }
 
-    /** Full-screen page right away (allowed thanks to "display over other apps") + a heads-up notification. */
+    /** Puts the post on the whole screen right away (no notification); wakes the screen if it is off. */
     fun show(ctx: Context, p: Post) {
+        try {
+            val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+            @Suppress("DEPRECATION")
+            pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "khatm:post")
+                .acquire(5000)
+        } catch (_: Exception) {}
         val open = Intent(ctx, PostActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .putExtra("id", p.id)
-        val pi = PendingIntent.getActivity(ctx, p.id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        if (Notifs.canPost(ctx)) {
-            val n = NotificationCompat.Builder(ctx, Notifs.CH_POST)
-                .setSmallIcon(R.drawable.ic_notif)
-                .setColor(0xFF0F5C46.toInt())
-                .setContentTitle(p.title.ifBlank { "📨 پۆستی نوێ" })
-                .setContentText(p.body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(p.body))
-                .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-                .setAutoCancel(true)
-                .setContentIntent(pi)
-                .setFullScreenIntent(pi, true)
-                .build()
-            try { NotificationManagerCompat.from(ctx).notify(p.id.hashCode(), n) } catch (_: SecurityException) {}
-        }
-        if (Settings.canDrawOverlays(ctx)) try { ctx.startActivity(open) } catch (_: Exception) {}
+        // "display over other apps" (already needed for the ayah on screen-on) lets us open the page from the background
+        try { ctx.startActivity(open) } catch (_: Exception) {}
     }
 }
