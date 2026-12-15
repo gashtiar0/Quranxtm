@@ -159,6 +159,8 @@ input[type=range]{accent-color:var(--gold)}
 .orow .arrows button:disabled{opacity:.25}
 .orow .oi{width:24px;color:var(--gold);display:grid;place-items:center}.orow .oi svg{width:22px;height:22px}
 .orow .ofields{flex:1;min-width:0}.orow .field{margin:0;padding:9px 10px;font-size:14px}.orow .ofields .field+.field{margin-top:6px}
+.swl{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.swl small{font-size:10px;color:var(--muted)}
+.orow.off .swl small{color:var(--red)}
 .xdel{border:0;background:transparent;color:var(--red);font-size:18px;width:28px}
 .crow{display:flex;align-items:center;gap:8px;background:var(--cardhi);border-radius:14px;padding:8px 10px;margin-bottom:8px;flex-wrap:wrap}
 .crow b{flex:1;font-size:14px;min-width:110px}.crow .prev{width:54px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.2)}
@@ -846,7 +848,7 @@ function applyConfig(c) {
   document.title = c.name;
   document.querySelectorAll(".cfg-name").forEach(e => e.textContent = c.name);
   $("#cfgSub").textContent = c.subtitle;
-  $("#splashSub").textContent = c.subtitle;
+  if ($("#splashSub")) $("#splashSub").textContent = c.subtitle;      // the welcome screen is gone after a moment
   $("#cfgAbout").textContent = c.aboutText;
   $("#aboutYt").href = "https://www.youtube.com/@" + c.yt;
   $("#aboutTg").href = "https://t.me/" + c.tg;
@@ -890,7 +892,7 @@ function renderEdit() {
           ${it.url ? `<input class="field" data-url="${i}" inputmode="url" value="${esc(it.url)}" placeholder="لینک">` : ""}
         </div>
         ${key === "drawer" && it.id === "owner" ? `<span class="muted" style="font-size:11px;width:52px;text-align:center">هەمیشە</span>`
-          : `<span class="sw"><input type="checkbox" data-on="${key}:${i}" ${it.on ? "checked" : ""}><span></span></span>`}
+          : `<label class="swl"><span class="sw"><input type="checkbox" data-on="${key}:${i}" ${it.on ? "checked" : ""}><span></span></span><small>${it.on ? "دیارە" : "شاراوەیە"}</small></label>`}
         ${it.url ? `<button class="xdel" data-rm="${i}">✕</button>` : ""}
       </div>`).join("");
   $("#p-owner").innerHTML = ownerHeader() + `
@@ -1229,7 +1231,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797373555";
+const SITE_VERSION = "1797373657";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
