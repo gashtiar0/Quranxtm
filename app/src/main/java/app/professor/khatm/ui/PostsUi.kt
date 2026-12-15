@@ -46,6 +46,14 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.*
 
+private fun isVideo(l: String) = Regex("youtu|tiktok|vimeo|facebook\\.com/.*video|fb\\.watch|instagram\\.com/(reel|tv)|\\.mp4", RegexOption.IGNORE_CASE).containsMatchIn(l)
+
+/** Opens the post's link in the app that handles it (YouTube, browser, …). */
+fun openLink(ctx: android.content.Context, link: String) {
+    try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(fixLink(link))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    catch (_: Exception) { Toast.makeText(ctx, "ئەم لینکە ناکرێتەوە", Toast.LENGTH_LONG).show() }
+}
+
 private fun postTime(t: Long) = Ku.str(SimpleDateFormat("yyyy/MM/dd · HH:mm", Locale.US).format(Date(t)))
 
 /** Full-screen page that opens by itself the moment a post arrives (also over the lock screen). */
@@ -95,8 +103,16 @@ private fun PostFull(id: String?, onClose: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             val ctx = LocalContext.current
+            if (p.link.isNotBlank()) {
+                Button(onClick = { openLink(ctx, p.link) }, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5), contentColor = Color.White)) {
+                    Icon(if (isVideo(p.link)) Icons.Rounded.PlayCircle else Icons.Rounded.OpenInNew, null); Spacer(Modifier.width(8.dp))
+                    Text(if (isVideo(p.link)) "سەیرکردنی ڤیدیۆکە" else "کردنەوەی لینکەکە", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                }
+                Spacer(Modifier.height(10.dp))
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                IconButton(onClick = { Khatm.share(ctx, (if (p.title.isNotBlank()) p.title + "\n\n" else "") + p.body) },
+                IconButton(onClick = { Khatm.share(ctx, (if (p.title.isNotBlank()) p.title + "\n\n" else "") + p.body + (if (p.link.isNotBlank()) "\n" + p.link else "")) },
                     modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.1f))) {
                     Icon(Icons.Rounded.Share, "ناردن", tint = Color.White)
                 }
@@ -154,6 +170,10 @@ fun PostsScreen(onBack: () -> Unit) {
                 }) {
                     if (p.title.isNotBlank()) Text(p.title, color = ex.gold, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(p.body, fontSize = 15.sp, lineHeight = 26.sp, maxLines = 6)
+                    if (p.link.isNotBlank()) TextButton(onClick = { openLink(ctx, p.link) }) {
+                        Icon(if (isVideo(p.link)) Icons.Rounded.PlayCircle else Icons.Rounded.Link, null); Spacer(Modifier.width(6.dp))
+                        Text(if (isVideo(p.link)) "سەیرکردنی ڤیدیۆکە" else "کردنەوەی لینکەکە")
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(postTime(p.time), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.weight(1f))
                         IconButton(onClick = { Posts.delete(p.id); posts = Posts.all() }) { Icon(Icons.Rounded.DeleteOutline, "سڕینەوە") }
@@ -195,6 +215,7 @@ private fun AdminComposer() {
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
+    var link by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     KCard {
         Text("📨 پۆستی نوێ بۆ هەموو بەکارهێنەران", color = ex.gold, fontWeight = FontWeight.Bold)
@@ -202,15 +223,19 @@ private fun AdminComposer() {
         OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("سەردێڕ (ئارەزوومەندانە)") })
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), label = { Text("پۆستەکە") })
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(link, { link = it.trim() }, Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text("لینک (ئارەزوومەندانە) — یوتیوب، ماڵپەڕ…") }, leadingIcon = { Icon(Icons.Rounded.Link, null) },
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri))
         Spacer(Modifier.height(8.dp))
         Button(
-            enabled = !sending && body.isNotBlank(),
+            enabled = !sending && (body.isNotBlank() || link.isNotBlank()),
             onClick = {
                 sending = true
                 scope.launch {
-                    val err = withContext(Dispatchers.IO) { try { Posts.send(title.trim(), body.trim()); null } catch (e: Exception) { e.message ?: "هەڵە" } }
+                    val err = withContext(Dispatchers.IO) { try { Posts.send(title.trim(), body.trim(), fixLink(link)); null } catch (e: Exception) { e.message ?: "هەڵە" } }
                     sending = false
-                    if (err == null) { title = ""; body = ""; Toast.makeText(ctx, "✓ نێردرا بۆ هەمووان", Toast.LENGTH_SHORT).show() }
+                    if (err == null) { title = ""; body = ""; link = ""; Toast.makeText(ctx, "✓ نێردرا بۆ هەمووان", Toast.LENGTH_SHORT).show() }
                     else Toast.makeText(ctx, "نەنێردرا: $err — ئینتەرنێت بپشکنە", Toast.LENGTH_LONG).show()
                 }
             },
