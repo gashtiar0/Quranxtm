@@ -13,15 +13,16 @@
   --night:#070E24; --navy:#0B1430; --card:#14204A; --cardhi:#1C2B5E;
   --gold:#E2BE6A; --golddeep:#B8913F; --text:#F3EFE4; --muted:#9AA6C8;
   --blue:#2AABEE; --red:#E5484D; --top:#1A2A63;
+  --bgfill:var(--navy); --cardfill:var(--card); --goldfill:var(--gold); --topfill:linear-gradient(180deg,var(--top),var(--navy));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--navy);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}
+html,body{margin:0;height:100%;background:var(--bgfill);background-attachment:fixed;color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}
 button{font-family:inherit;cursor:pointer}
 input,textarea{font-family:inherit}
-.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--navy);position:relative}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:transparent;position:relative}
 /* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 10px;padding-top:calc(10px + env(safe-area-inset-top));
-  background:linear-gradient(180deg,var(--top),var(--navy))}
+  background:var(--topfill)}
 .icon-btn{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--gold);display:grid;place-items:center;position:relative}
 .icon-btn:active{background:rgba(255,255,255,.08)}
 .icon-btn svg{width:26px;height:26px}
@@ -34,7 +35,7 @@ input,textarea{font-family:inherit}
 /* pages */
 main{flex:1;padding:14px 14px 90px}
 .page{display:none}.page.on{display:block}
-.card{background:var(--card);border-radius:22px;overflow:hidden;margin-bottom:12px;border:1px solid transparent}
+.card{background:var(--cardfill);border-radius:22px;overflow:hidden;margin-bottom:12px;border:1px solid transparent}
 .card.unread{border-color:rgba(226,190,106,.6)}
 .card .head{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
 .card .head b{font-size:14px}.card .head small{display:block;color:var(--muted);font-size:11px}
@@ -69,7 +70,7 @@ nav.bottom button{flex:1;border:0;background:transparent;color:var(--muted);padd
 nav.bottom button .pill{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
 nav.bottom button svg{width:24px;height:24px}
 nav.bottom button.on{color:var(--gold)}
-nav.bottom button.on .pill{background:var(--gold);color:var(--night)}
+nav.bottom button.on .pill{background:var(--goldfill);color:var(--night)}
 /* drawer (opens from the right) */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:40}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -83,19 +84,19 @@ nav.bottom button.on .pill{background:var(--gold);color:var(--night)}
 .drawer .hero small{font-size:13px;opacity:.85}
 .ditem{display:flex;align-items:center;gap:14px;margin:2px 10px;padding:13px 16px;border-radius:30px;color:var(--text);background:transparent;border:0;width:calc(100% - 20px);font-size:15px;text-align:right}
 .ditem svg{width:22px;height:22px;color:var(--gold);flex:none}
-.ditem.on{background:var(--gold);color:var(--night);font-weight:700}.ditem.on svg{color:var(--night)}
+.ditem.on{background:var(--goldfill);color:var(--night);font-weight:700}.ditem.on svg{color:var(--night)}
 .sep{height:1px;background:rgba(226,190,106,.15);margin:8px 16px}
 /* owner */
-.section{background:var(--card);border-radius:22px;padding:14px;margin-bottom:14px}
+.section{background:var(--cardfill);border-radius:22px;padding:14px;margin-bottom:14px}
 .section h4{color:var(--gold);margin:0 0 10px;font-size:15px}
 .field{width:100%;background:transparent;border:1px solid #4a5a8c;border-radius:12px;color:var(--text);padding:12px 14px;font-size:15px;margin-bottom:8px;outline:none}
 .field:focus{border-color:var(--gold)}
 textarea.field{min-height:130px;resize:vertical}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .chip{border:1px solid #4a5a8c;background:transparent;color:var(--text);border-radius:10px;padding:7px 12px;white-space:nowrap;font-size:13px}
-.chip.on{background:var(--gold);color:var(--night);border-color:var(--gold);font-weight:700}
+.chip.on{background:var(--goldfill);color:var(--night);border-color:var(--gold);font-weight:700}
 .btn{width:100%;border:0;border-radius:18px;height:56px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.gold{background:var(--gold);color:var(--night)}
+.btn.gold{background:var(--goldfill);color:var(--night)}
 .btn.blue{background:var(--blue);color:#fff}
 .btn:disabled{opacity:.5}
 .preview{position:relative;margin-bottom:8px}
@@ -105,7 +106,7 @@ textarea.field{min-height:130px;resize:vertical}
 /* dialogs */
 .dlg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px}
 .dlg.on{display:flex}
-.dlg .box{background:var(--card);border-radius:28px;padding:22px;width:100%;max-width:380px}
+.dlg .box{background:var(--cardfill);border-radius:28px;padding:22px;width:100%;max-width:380px}
 .dlg h3{margin:0 0 10px}
 .dlg .acts{display:flex;justify-content:flex-start;gap:8px;margin-top:6px}
 .tbtn{border:0;background:transparent;color:var(--gold);font-weight:700;font-size:15px;padding:8px 10px}
@@ -116,7 +117,7 @@ textarea.field{min-height:130px;resize:vertical}
 .full.on{display:flex}
 .full .who{display:flex;align-items:center;gap:12px;max-width:560px;width:100%;margin:0 auto}
 .full .who b{color:var(--gold);font-size:19px;display:block}
-.full .body{flex:1;overflow-y:auto;margin:14px auto 12px;width:100%;max-width:560px;background:var(--card);border:1px solid rgba(226,190,106,.35);border-radius:26px}
+.full .body{flex:1;overflow-y:auto;margin:14px auto 12px;width:100%;max-width:560px;background:var(--cardfill);border:1px solid rgba(226,190,106,.35);border-radius:26px}
 .full .body img{width:100%;max-height:420px;object-fit:contain;display:block;background:var(--cardhi)}
 .full .body h2{color:var(--gold);margin:18px 18px 0;font-size:22px}
 .full .body p{margin:8px 18px 18px;font-size:18px;line-height:1.8;white-space:pre-wrap}
@@ -128,7 +129,7 @@ textarea.field{min-height:130px;resize:vertical}
 .shelf .big small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:2px}
 .shelf .big .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.12);flex:none}
 .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.book{background:var(--card);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.book{background:var(--cardfill);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 .book .cv{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px;text-align:center;
   background:linear-gradient(160deg,#1C2B5E,#0B1430 70%);border-bottom:2px solid var(--gold);position:relative}
 .book .cv:before{content:"";position:absolute;inset:8px;border:1px solid rgba(226,190,106,.45);border-radius:10px}
@@ -137,8 +138,8 @@ textarea.field{min-height:130px;resize:vertical}
 .book .act{padding:10px;text-align:center;color:var(--gold);font-size:13px;font-weight:700}
 .seg{display:flex;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;gap:4px}
 .seg button{flex:1 1 40%;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:700}
-.seg button.on{background:var(--gold);color:var(--night)}
-.setrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:16px;margin-bottom:10px}
+.seg button.on{background:var(--goldfill);color:var(--night)}
+.setrow{display:flex;align-items:center;gap:12px;background:var(--cardfill);border-radius:20px;padding:16px;margin-bottom:10px}
 .setrow .t{flex:1}.setrow .t b{display:block;font-size:15px}.setrow .t small{color:var(--muted);font-size:12px;line-height:1.6}
 .sw{position:relative;width:52px;height:30px;flex:none}.sw input{opacity:0;width:0;height:0}
 .sw span{position:absolute;inset:0;border-radius:30px;background:#3a4677;transition:.2s;cursor:pointer}
@@ -159,6 +160,10 @@ input[type=range]{accent-color:var(--gold)}
 .orow .oi{width:24px;color:var(--gold);display:grid;place-items:center}.orow .oi svg{width:22px;height:22px}
 .orow .ofields{flex:1;min-width:0}.orow .field{margin:0;padding:9px 10px;font-size:14px}.orow .ofields .field+.field{margin-top:6px}
 .xdel{border:0;background:transparent;color:var(--red);font-size:18px;width:28px}
+.crow{display:flex;align-items:center;gap:8px;background:var(--cardhi);border-radius:14px;padding:8px 10px;margin-bottom:8px;flex-wrap:wrap}
+.crow b{flex:1;font-size:14px;min-width:110px}.crow .prev{width:54px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.2)}
+.crow input[type=number]{width:58px;background:transparent;border:1px solid #4a5a8c;border-radius:8px;color:var(--text);padding:6px;font-family:inherit}
+.gpre{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.gpre button{flex:none;width:66px;height:46px;border-radius:12px;border:2px solid transparent;color:#fff;font-size:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;text-shadow:0 1px 2px #000}
 .savebar{position:sticky;bottom:10px;background:var(--navy);padding:10px 0 4px;z-index:5}
 .about h1{color:var(--gold);margin:16px 0 0}
 </style>
@@ -699,7 +704,8 @@ const CFG_DEFAULT = {
   welcomeText: "هەر کاتێک کاک احمد پۆستێک بڵاو بکاتەوە، یەکسەر لەسەر شاشەت دەردەکەوێت و لێرەش دەمێنێتەوە.",
   aboutText: "ئەم ماڵپەڕە بۆ ئەوەیە هەر پۆست و وانەیەکی نوێی کاک احمد یەکسەر بگاتە دەستت.",
   tg: "ahmadburhan648", yt: "ahmadburhan1380",
-  bookWritten: "", bookExplained: "",          // optional: Telegram username or link for each books button
+  bookWritten: "", bookExplained: "",
+  colors: null,    // {bg:[c1,c2,grad,angle], card:[…], top:[…], accent:[…], text:c, muted:c}          // optional: Telegram username or link for each books button
   appLink: "https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk",
   tabs: PAGES.map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
   drawer: ["posts", "yt", "tg", "books", "openYt", "openTg", "download", "settings", "owner", "about"].map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
@@ -737,6 +743,18 @@ function applyConfig(c) {
   const th = THEMES[c.theme] || THEMES.navy, r = document.documentElement.style;
   for (const [k, v] of Object.entries(th)) if (k !== "name") r.setProperty("--" + k, v);
   if (c.accent) r.setProperty("--gold", c.accent);
+  // custom colours, each can be a gradient
+  const fill = (v, dflt, ang) => !v ? dflt : v[2] ? `linear-gradient(${v[3] ?? ang}deg,${v[0]},${v[1]})` : v[0];
+  const C = c.colors || {};
+  if (C.accent) r.setProperty("--gold", C.accent[0]);
+  if (C.text) r.setProperty("--text", C.text);
+  if (C.muted) r.setProperty("--muted", C.muted);
+  if (C.card) r.setProperty("--card", C.card[0]);
+  if (C.bg) { r.setProperty("--navy", C.bg[0]); r.setProperty("--night", C.bg[2] ? C.bg[1] : C.bg[0]); }
+  r.setProperty("--bgfill", fill(C.bg, "var(--navy)", 180));
+  r.setProperty("--cardfill", fill(C.card, "var(--card)", 135));
+  r.setProperty("--goldfill", fill(C.accent, "var(--gold)", 90));
+  r.setProperty("--topfill", C.top ? fill(C.top, "", 180) : "linear-gradient(180deg,var(--top),var(--navy))");
   document.documentElement.style.zoom = c.scale || 1;
   document.querySelector('meta[name="theme-color"]').content = th.navy;
   document.title = c.name;
@@ -791,6 +809,12 @@ function renderEdit() {
     <div class="section"><h4>🎨 ڕەنگ و شێوە</h4><div class="swatches">${sw}</div>
       <div class="row" style="align-items:center;margin-top:12px"><label class="lbl" style="margin:0;flex:1">ڕەنگی سەرەکی (ئارەزوومەندانە)</label>
         <input type="color" id="eAccent" value="${D.accent || (THEMES[D.theme] || THEMES.navy).gold}"><button class="chip" id="eAccentX">بنەڕەت</button></div></div>
+    <div class="section"><h4>🌈 ڕەنگی تایبەت (گڕادێنت)</h4>
+      <div class="muted" style="font-size:12px;margin-bottom:8px">بۆ هەر بەشێک ڕەنگێک هەڵبژێرە. «گڕادێنت» چالاک بکە بۆ تێکەڵکردنی دوو ڕەنگ، و گۆشەکەی بگۆڕە.</div>
+      <div class="gpre">${GRAD_PRESETS.map((g, i) => `<button data-gp="${i}" style="background:linear-gradient(135deg,${g.c[0]},${g.c[1]})">${g.n}</button>`).join("")}</div>
+      ${colorRow("bg", "پاشبنەما")}${colorRow("top", "شریتی سەرەوە")}${colorRow("card", "کارتەکان")}${colorRow("accent", "دوگمە و ڕەنگی سەرەکی")}
+      ${colorRow("text", "نووسین", true)}${colorRow("muted", "نووسینی لاوەکی", true)}
+      <button class="chip" style="width:100%;margin-top:4px" id="cReset">لابردنی ڕەنگە تایبەتەکان</button></div>
     <div class="section"><h4>🔠 قەبارەی نووسین و دوگمەکان</h4>
       <div class="row" style="align-items:center"><span>ا</span><input type="range" id="eScale" min="0.85" max="1.3" step="0.05" value="${D.scale}" style="flex:1"><span style="font-size:22px">ا</span>
       <b id="eScaleV" style="width:48px;text-align:center">${Math.round(D.scale * 100)}٪</b></div></div>
@@ -815,6 +839,15 @@ function renderEdit() {
   bindOwnerHeader();
   const preview = () => applyConfig(mergeCfg(draft));
   document.querySelectorAll("[data-theme]").forEach(b => b.onclick = () => { draft.theme = b.dataset.theme; draft.accent = ""; preview(); renderEdit(); });
+  const C = () => (draft.colors = draft.colors || {});
+  document.querySelectorAll("[data-c1]").forEach(f => f.oninput = () => { const k = f.dataset.c1, v = C()[k] || cDefault(k);
+    if (typeof v === "string") C()[k] = f.value; else { v[0] = f.value; C()[k] = v; } preview(); });
+  document.querySelectorAll("[data-c2]").forEach(f => f.oninput = () => { const k = f.dataset.c2, v = C()[k] || cDefault(k); v[1] = f.value; C()[k] = v; preview(); });
+  document.querySelectorAll("[data-cg]").forEach(f => f.onchange = () => { const k = f.dataset.cg, v = C()[k] || cDefault(k); v[2] = f.checked; C()[k] = v; preview(); renderEdit(); });
+  document.querySelectorAll("[data-ca]").forEach(f => f.oninput = () => { const k = f.dataset.ca, v = C()[k] || cDefault(k); v[3] = Number(f.value) || 0; C()[k] = v; preview(); });
+  document.querySelectorAll("[data-gp]").forEach(b => b.onclick = () => { const g = GRAD_PRESETS[b.dataset.gp];
+    draft.colors = Object.assign(draft.colors || {}, clone(g.set)); preview(); renderEdit(); });
+  $("#cReset").onclick = () => { draft.colors = null; preview(); renderEdit(); };
   $("#eAccent").oninput = e => { draft.accent = e.target.value; preview(); };
   $("#eAccentX").onclick = () => { draft.accent = ""; preview(); renderEdit(); };
   $("#eScale").oninput = e => { draft.scale = Number(e.target.value); $("#eScaleV").textContent = Math.round(draft.scale * 100) + "٪"; };
@@ -842,6 +875,28 @@ function renderEdit() {
   $("#eReset").onclick = () => { if (!confirm("هەموو ڕێکخستنەکان بگەڕێنرێتەوە بۆ شێوەی بنەڕەت؟")) return;
     draft = clone(CFG_DEFAULT); draft.pin = CFG.pin; preview(); renderEdit(); };
   $("#eSave").onclick = saveConfig;
+}
+const GRAD_PRESETS = [
+  {n: "شەفەق", c: ["#3A1C71", "#FFAF7B"], set: {bg: ["#1B0F33", "#3A1C3F", true, 180], top: ["#3A1C71", "#D76D77", true, 90], card: ["#2A1A48", "#3B2150", true, 135], accent: ["#FFAF7B", "#D76D77", true, 90]}},
+  {n: "زەریا", c: ["#0F2027", "#2C9EB0"], set: {bg: ["#081A24", "#0F2E3A", true, 180], top: ["#0F2027", "#2C5364", true, 90], card: ["#12313D", "#173E4C", true, 135], accent: ["#4FD1C5", "#2C9EB0", true, 90]}},
+  {n: "ئاڵتوون", c: ["#1A1408", "#E2BE6A"], set: {bg: ["#0E0B05", "#1F1709", true, 180], top: ["#3B2A0C", "#1A1408", true, 180], card: ["#221A0C", "#2D2210", true, 135], accent: ["#F5D98B", "#B8913F", true, 90]}},
+  {n: "دارستان", c: ["#0B3D2E", "#8BC34A"], set: {bg: ["#061F17", "#0B3D2E", true, 180], top: ["#0B3D2E", "#14593F", true, 90], card: ["#0E3528", "#124232", true, 135], accent: ["#C5E17A", "#8BC34A", true, 90]}},
+  {n: "گوڵی شەو", c: ["#41295A", "#E86A92"], set: {bg: ["#1C0F26", "#2F1A3F", true, 180], top: ["#41295A", "#2F0743", true, 90], card: ["#2C1B3D", "#3A2050", true, 135], accent: ["#F7A1C4", "#E86A92", true, 90]}},
+  {n: "ئاسمان", c: ["#E0EAFC", "#4A90E2"], set: {bg: ["#F3F7FD", "#DCE7F7", true, 180], top: ["#FFFFFF", "#E0EAFC", true, 180], card: ["#FFFFFF", "#F4F8FE", true, 135], accent: ["#4A90E2", "#2F6CC0", true, 90], text: "#16223A", muted: "#5B6B85"}},
+];
+function cDefault(k) {
+  const th = THEMES[(draft || CFG).theme] || THEMES.navy;
+  return {bg: [th.navy, th.night, false, 180], top: [th.top, th.navy, true, 180], card: [th.card, th.cardhi, false, 135],
+          accent: [th.gold, th.golddeep, false, 90], text: th.text, muted: th.muted}[k];
+}
+function colorRow(k, label, single) {
+  const v = (draft.colors && draft.colors[k]) || cDefault(k);
+  if (single) return `<div class="crow"><b>${label}</b><input type="color" data-c1="${k}" value="${v}"></div>`;
+  const prev = v[2] ? `linear-gradient(${v[3]}deg,${v[0]},${v[1]})` : v[0];
+  return `<div class="crow"><b>${label}</b><span class="prev" style="background:${prev}"></span>
+    <input type="color" data-c1="${k}" value="${v[0]}">
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" data-cg="${k}" ${v[2] ? "checked" : ""}>گڕادێنت</label>
+    ${v[2] ? `<input type="color" data-c2="${k}" value="${v[1]}"><input type="number" data-ca="${k}" value="${v[3]}" min="0" max="360" title="گۆشە">°` : ""}</div>`;
 }
 async function lockKeyWith(pin) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -1053,7 +1108,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 renderPosts(); badge(); loadPosts();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797371354";
+const SITE_VERSION = "1797371417";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
