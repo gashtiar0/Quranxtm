@@ -123,6 +123,18 @@ textarea.field{min-height:130px;resize:vertical}
 .full .acts{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#e9e6f0;color:#222;padding:10px 18px;border-radius:24px;z-index:90;font-size:14px;display:none;max-width:90vw;text-align:center}
 .about{text-align:center;padding-top:10px}
+.shelf{display:grid;gap:12px}
+.shelf .big{display:flex;align-items:center;gap:14px;padding:22px 18px;border-radius:24px;border:0;color:var(--text);text-align:right;font-size:17px;font-weight:700}
+.shelf .big small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:2px}
+.shelf .big .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.12);flex:none}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.book{background:var(--card);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.book .cv{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px;text-align:center;
+  background:linear-gradient(160deg,#1C2B5E,#0B1430 70%);border-bottom:2px solid var(--gold);position:relative}
+.book .cv:before{content:"";position:absolute;inset:8px;border:1px solid rgba(226,190,106,.45);border-radius:10px}
+.book .cv b{color:var(--gold);font-size:16px;line-height:1.6}
+.book .cv small{color:var(--muted);font-size:11px;margin-top:8px}
+.book .act{padding:10px;text-align:center;color:var(--gold);font-size:13px;font-weight:700}
 .seg{display:flex;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;gap:4px}
 .seg button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:700}
 .seg button.on{background:var(--gold);color:var(--night)}
@@ -149,6 +161,7 @@ textarea.field{min-height:130px;resize:vertical}
     <section class="page" id="p-yt"></section>
     <section class="page" id="p-tg"></section>
     <section class="page" id="p-owner"></section>
+    <section class="page" id="p-books"></section>
     <section class="page" id="p-settings"></section>
     <section class="page" id="p-about">
       <div class="about">
@@ -168,6 +181,7 @@ textarea.field{min-height:130px;resize:vertical}
     <button id="tab-posts" class="on" data-go="posts"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 11v2h4v-2zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg></span>پۆستەکان</button>
     <button id="tab-yt" data-go="yt"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></span>یوتیوب</button>
     <button id="tab-tg" data-go="tg"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg></span>تێلیگرام</button>
+    <button id="tab-books" data-go="books"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5z"/></svg></span>کتێبەکان</button>
   </div></nav>
 </div>
 
@@ -178,6 +192,7 @@ textarea.field{min-height:130px;resize:vertical}
   <button class="ditem on" data-go="posts"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>پۆستەکان</button>
   <button class="ditem" data-go="yt"><svg viewBox="0 0 24 24" fill="#FF3D3D"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>ڤیدیۆکانی یوتیوب</button>
   <button class="ditem" data-go="tg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>پۆستەکانی تێلیگرام</button>
+  <button class="ditem" data-go="books"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5z"/></svg>کتێبەکان</button>
   <button class="ditem" id="openYt"><svg viewBox="0 0 24 24" fill="#FF3D3D"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>کەناڵی یوتیوب</button>
   <button class="ditem" id="openTg"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>کەناڵی تێلیگرام</button>
   <div class="sep"></div>
@@ -306,6 +321,13 @@ async function handle(ev, live) {
     }
     return;
   }
+  if (o.k === "book") {
+    const id = String(o.ts);
+    if (!books.some(b => b.id === id) && !store.get("deleted", []).includes("b" + id))
+      books = [{id, title: o.t || "", cat: o.b || "written", link: o.l || "", file: "", tempUrl: att, temp: true}, ...books];
+    store.set("books", books); return;
+  }
+  if (o.k === "bookdel") { books = books.filter(b => b.id !== o.h); store.set("books", books); return; }
   if (o.k === "del") {                      // the owner deleted a post
     const gone = store.get("deleted", []); if (!gone.includes(o.h)) { gone.push(o.h); store.set("deleted", gone.slice(-300)); }
     posts = posts.filter(p => p.id !== o.h); store.set("posts", posts); renderPosts(); badge(); return;
@@ -469,6 +491,39 @@ function renderSettings() {
   if ($("#sPerm")) $("#sPerm").onclick = () => BRIDGE.askPopUp();
 }
 
+// ---------- books ----------
+const CATS = {written: "📖 کتێبە نووسراوەکان", explained: "📚 کتێبە ڕاڤەکراوەکان"};
+let books = store.get("books", []), bookCat = null;
+async function loadBooks() {
+  try {
+    const d = await (await fetch(PHOTO_URL + "books.json?t=" + Date.now())).json();
+    const gone = new Set(d.deleted || []);
+    const extra = books.filter(b => b.temp && !gone.has(b.id) && !(d.books || []).some(x => x.id === b.id));   // just added, not saved yet
+    books = [...extra, ...(d.books || [])];
+    store.set("books", books);
+  } catch {}
+  if ($("#p-books").classList.contains("on")) renderBooks();
+}
+function bookUrl(b) { return b.file ? PHOTO_URL + b.file : b.tempUrl || b.link; }
+function renderBooks() {
+  const el = $("#p-books");
+  if (!bookCat) {
+    const n = c => books.filter(b => b.cat === c).length;
+    el.innerHTML = `<h2 style="color:var(--gold);margin:4px 4px 14px">📚 کتێبەکان</h2><div class="shelf">
+      <button class="big" style="background:linear-gradient(120deg,#8A6A26,#B8913F)" data-cat="written"><span class="ic">📖</span><span>کتێبە نووسراوەکان<small>کتێبەکانی کاک احمد بە PDF · ${n("written")} کتێب</small></span></button>
+      <button class="big" style="background:linear-gradient(120deg,#1C3F8A,#2A5FC0)" data-cat="explained"><span class="ic">📚</span><span>کتێبە ڕاڤەکراوەکان<small>ئەو کتێبانەی ڕاڤەی کردوون بە PDF · ${n("explained")} کتێب</small></span></button>
+    </div>`;
+    return;
+  }
+  const list = books.filter(b => b.cat === bookCat);
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <button class="icon-btn" data-cat="" aria-label="گەڕانەوە" style="background:var(--card)">→</button>
+      <h2 style="color:var(--gold);margin:0;font-size:19px">${CATS[bookCat]}</h2></div>` +
+    (list.length ? `<div class="books">${list.map(b => `<div class="book" data-book="${esc(b.id)}"><div class="cv"><b>${esc(b.title)}</b><small>احمد برهان</small></div>
+      <div class="act">📄 خوێندنەوە / دابەزاندن</div></div>`).join("")}</div>`
+      : `<div class="center muted">هێشتا هیچ کتێبێک لێرە نییە.</div>`);
+}
+
 // ---------- owner page ----------
 let draftImg = null, sound = store.get("sound", "alarm");
 const SOUNDS = [["alarm","⏰ ئەلارم"],["ring","📞 زەنگ"],["notif","🔔 ئاگاداری"],["custom","🎵 دەنگی خۆم"],["","🔇 بێ دەنگ"]];
@@ -477,16 +532,18 @@ function ownerHeader() {
   return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="avatar" style="width:64px;height:64px"><img src="ahmad.jpg" alt=""></div>
       <div style="flex:1"><b style="color:var(--gold);font-size:22px">پرۆفایلی خاوەن</b><div class="muted" style="font-size:12px">پۆست بنێرە، دەستکاری بکە یان بیسڕەوە</div></div></div>
     <button class="outline" style="width:100%;height:48px;margin-bottom:12px" id="chPhoto">🖼 گۆڕینی وێنەی پرۆفایل</button>
-    <div class="seg"><button class="${ownerTab === "new" ? "on" : ""}" id="segNew">📝 پۆستی نوێ</button><button class="${ownerTab === "mine" ? "on" : ""}" id="segMine">🗂 پۆستەکانم (${posts.length})</button></div>`;
+    <div class="seg"><button class="${ownerTab === "new" ? "on" : ""}" id="segNew">📝 پۆستی نوێ</button><button class="${ownerTab === "mine" ? "on" : ""}" id="segMine">🗂 پۆستەکانم</button><button class="${ownerTab === "books" ? "on" : ""}" id="segBooks">📚 کتێبەکان</button></div>`;
 }
 function bindOwnerHeader() {
   $("#chPhoto").onclick = changePhoto;
   applyPhoto();
   $("#segNew").onclick = () => { ownerTab = "new"; renderOwner(); };
   $("#segMine").onclick = () => { ownerTab = "mine"; renderOwner(); };
+  $("#segBooks").onclick = () => { ownerTab = "books"; renderOwner(); loadBooks().then(() => ownerTab === "books" && renderOwner()); };
 }
 function renderOwner() {
   if (ownerTab === "mine") { renderMine(); return; }
+  if (ownerTab === "books") { renderOwnerBooks(); return; }
   $("#p-owner").innerHTML = ownerHeader() + `
     <div class="section"><h4>📝 پۆستی نوێ</h4>
       <input class="field" id="oTitle" placeholder="سەردێڕ (ئارەزوومەندانە)">
@@ -657,6 +714,51 @@ function renderMine() {
   });
 }
 
+// ---------- owner: books ----------
+let bookFile = null, newCat = "written";
+function renderOwnerBooks() {
+  let html = ownerHeader() + `<div class="section"><h4>📚 زیادکردنی کتێب</h4>
+    <div class="seg" style="margin-bottom:10px"><button class="${newCat === "written" ? "on" : ""}" id="bcW">📖 نووسراو</button><button class="${newCat === "explained" ? "on" : ""}" id="bcE">📚 ڕاڤەکراو</button></div>
+    <input class="field" id="bTitle" placeholder="ناوی کتێبەکە">
+    <button class="outline" style="width:100%;height:50px;margin-bottom:8px" id="bPick">${bookFile ? "📄 " + esc(bookFile.name) + " (" + Math.round(bookFile.size / 1024 / 1024 * 10) / 10 + " MB)" : "📄 هەڵبژاردنی فایلی PDF (تا ١٥ مێگابایت)"}</button>
+    <input class="field" id="bLink" inputmode="url" placeholder="یان لینکی PDF (بۆ کتێبی گەورەتر لە ١٥ مێگابایت)">
+    <button class="btn gold" id="bSend">➕ زیادکردن بۆ هەمووان</button></div>
+    <h4 style="color:var(--gold);margin:6px 4px 10px">کتێبە زیادکراوەکان</h4>`;
+  if (!books.length) html += `<div class="center muted">هێشتا هیچ کتێبێک نییە.</div>`;
+  for (const b of books) html += `<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 14px">
+      <div style="flex:1"><b>${esc(b.title)}</b><div class="muted" style="font-size:12px">${b.cat === "explained" ? "ڕاڤەکراو" : "نووسراو"}${b.temp ? " · لە ماوەی ١٥ خولەکدا جێگیر دەبێت" : ""}</div></div>
+      <button class="linkbtn" style="color:var(--red)" data-bdel="${esc(b.id)}">🗑 سڕینەوە</button></div>`;
+  $("#p-owner").innerHTML = html;
+  bindOwnerHeader();
+  $("#bcW").onclick = () => { newCat = "written"; renderOwnerBooks(); };
+  $("#bcE").onclick = () => { newCat = "explained"; renderOwnerBooks(); };
+  $("#bPick").onclick = () => pickFile("application/pdf", f => {
+    if (f.size > 15 * 1024 * 1024) { toast("فایلەکە لە ١٥ مێگابایت گەورەترە — لینکی دابنێ"); return; }
+    const t = $("#bTitle").value; bookFile = f; renderOwnerBooks(); $("#bTitle").value = t || f.name.replace(/\.pdf$/i, "");
+  });
+  $("#bSend").onclick = async () => {
+    const title = $("#bTitle").value.trim(), link = fixLink($("#bLink").value);
+    if (!title) { toast("ناوی کتێبەکە بنووسە"); return; }
+    if (!bookFile && !link) { toast("فایلی PDF هەڵبژێرە یان لینک دابنێ"); return; }
+    const btn = $("#bSend"); btn.disabled = true; btn.textContent = "دەنێردرێت…";
+    try {
+      const h = bookFile ? await sha256(await bookFile.arrayBuffer()) : "";
+      const o = await sign({k: "book", ts: String(Date.now()), t: title, b: newCat, l: bookFile ? "" : link, snd: "", h});
+      await publish(o, bookFile, "book.pdf");
+      books = [{id: o.ts, title, cat: newCat, link: bookFile ? "" : link, file: "", tempUrl: "", temp: true}, ...books]; store.set("books", books);
+      bookFile = null; renderOwnerBooks(); toast("✓ کتێبەکە زیاد کرا");
+    } catch (e) { btn.disabled = false; btn.textContent = "➕ زیادکردن بۆ هەمووان"; toast("نەنێردرا: " + e.message); }
+  };
+  document.querySelectorAll("[data-bdel]").forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    if (!confirm("ئەم کتێبە لای هەمووان بسڕدرێتەوە؟")) return;
+    try {
+      await publish(await sign({k: "bookdel", ts: String(Date.now()), t: "", b: "", l: "", snd: "", h: b.dataset.bdel}), null, "");
+      books = books.filter(x => x.id !== b.dataset.bdel); store.set("books", books); renderOwnerBooks(); toast("🗑 سڕایەوە");
+    } catch (er) { toast("نەسڕایەوە: " + er.message); }
+  });
+}
+
 // ---------- navigation ----------
 function go(page) {
   closeDrawer();
@@ -664,10 +766,11 @@ function go(page) {
   document.querySelectorAll(".page").forEach(e => e.classList.toggle("on", e.id === "p-" + page));
   document.querySelectorAll(".ditem[data-go]").forEach(e => e.classList.toggle("on", e.dataset.go === page));
   document.querySelectorAll("nav.bottom button").forEach(e => e.classList.toggle("on", e.dataset.go === page));
-  $("nav.bottom").style.display = page === "posts" || page === "tg" || page === "yt" ? "" : "none";
+  $("nav.bottom").style.display = ["posts", "tg", "yt", "books"].includes(page) ? "" : "none";
   if (page === "tg") loadTg();
   if (page === "yt") loadYt();
   if (page === "settings") renderSettings();
+  if (page === "books") { renderBooks(); loadBooks(); }
   if (page === "owner") renderOwner();
   if (page !== "owner") ownerOpen = false;
   scrollTo(0, 0);
@@ -696,7 +799,7 @@ $("#keyOk").onclick = async () => {
 };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".dlg").classList.remove("on"));
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-yt],[data-snd]");
+  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-yt],[data-snd],[data-cat],[data-book]");
   if (!t) return;
   if (t.dataset.go) go(t.dataset.go);
   else if (t.dataset.link) { e.stopPropagation(); window.open(fixLink(t.dataset.link), "_blank"); }
@@ -707,6 +810,8 @@ document.addEventListener("click", e => {
   }
   else if (t.dataset.open) openFull(t.dataset.open, false);
   else if (t.dataset.tg) window.open(`https://t.me/${TG}/${t.dataset.tg}`, "_blank");
+  else if (t.dataset.cat != null && !t.closest("#p-owner")) { bookCat = t.dataset.cat || null; renderBooks(); scrollTo(0, 0); }
+  else if (t.dataset.book) { const b = books.find(x => x.id === t.dataset.book); if (b) window.open(bookUrl(b), "_blank"); }
   else if (t.dataset.yt) window.open(`https://www.youtube.com/watch?v=${t.dataset.yt}`, "_blank");
   else if (t.dataset.snd != null) {
     if (t.dataset.snd === "custom" && !store.get("ownSound", "")) { toast("سەرەتا «🎵 دەنگی خۆم» دابگرە و فایلەکە هەڵبژێرە"); return; }
@@ -719,7 +824,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 
 renderPosts(); badge(); loadPosts();
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797367329";
+const SITE_VERSION = "1797369121";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
