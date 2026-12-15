@@ -300,6 +300,12 @@ async function handle(ev, live) {
   const o = await verify(ev.message); if (!o) return;
   const att = ev.attachment && ev.attachment.url || "";
   if (o.k === "sound") { if (att) store.set("ownSound", att); return; }
+  if (o.k === "photo") {                   // the owner changed the profile photo
+    if (att && o.h && Number(o.ts) > store.get("photoTs", 0)) {
+      try { const buf = await (await fetch(att)).arrayBuffer(); if (await sha256(buf) === o.h) usePhoto(buf, Number(o.ts), true); } catch {}
+    }
+    return;
+  }
   if (o.k === "del") {                      // the owner deleted a post
     const gone = store.get("deleted", []); if (!gone.includes(o.h)) { gone.push(o.h); store.set("deleted", gone.slice(-300)); }
     posts = posts.filter(p => p.id !== o.h); store.set("posts", posts); renderPosts(); badge(); return;
@@ -469,10 +475,13 @@ const SOUNDS = [["alarm","⏰ ئەلارم"],["ring","📞 زەنگ"],["notif","
 let ownerTab = "new";
 function ownerHeader() {
   return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="avatar" style="width:64px;height:64px"><img src="ahmad.jpg" alt=""></div>
-      <div><b style="color:var(--gold);font-size:22px">پرۆفایلی خاوەن</b><div class="muted" style="font-size:12px">پۆست بنێرە، دەستکاری بکە یان بیسڕەوە</div></div></div>
+      <div style="flex:1"><b style="color:var(--gold);font-size:22px">پرۆفایلی خاوەن</b><div class="muted" style="font-size:12px">پۆست بنێرە، دەستکاری بکە یان بیسڕەوە</div></div></div>
+    <button class="outline" style="width:100%;height:48px;margin-bottom:12px" id="chPhoto">🖼 گۆڕینی وێنەی پرۆفایل</button>
     <div class="seg"><button class="${ownerTab === "new" ? "on" : ""}" id="segNew">📝 پۆستی نوێ</button><button class="${ownerTab === "mine" ? "on" : ""}" id="segMine">🗂 پۆستەکانم (${posts.length})</button></div>`;
 }
 function bindOwnerHeader() {
+  $("#chPhoto").onclick = changePhoto;
+  applyPhoto();
   $("#segNew").onclick = () => { ownerTab = "new"; renderOwner(); };
   $("#segMine").onclick = () => { ownerTab = "mine"; renderOwner(); };
 }
@@ -548,6 +557,55 @@ async function sendOwnSound(f) {
     await publish(o, f, f.name);
     sound = "custom"; store.set("sound", sound); renderSounds(); toast("✓ دەنگەکەت نێردرا بۆ هەمووان");
   } catch (e) { toast("نەنێردرا: " + e.message); }
+}
+
+// ---------- profile photo (the owner can change it) ----------
+const PHOTO_URL = "https://raw.githubusercontent.com/gashtiar0/Scannertext/tgfeed/";
+let PHOTO = "ahmad.jpg";
+function applyPhoto(root) {
+  (root || document).querySelectorAll('img[src="ahmad.jpg"], img[data-photo]').forEach(i => { i.dataset.photo = 1; if (i.src !== PHOTO) i.src = PHOTO; });
+}
+new MutationObserver(ms => { if (PHOTO !== "ahmad.jpg") ms.forEach(m => m.addedNodes.forEach(n => n.querySelectorAll && applyPhoto(n))); })
+  .observe(document.body, {childList: true, subtree: true});
+function usePhoto(buf, ts, keep) {
+  PHOTO = URL.createObjectURL(new Blob([buf], {type: "image/jpeg"}));
+  store.set("photoTs", ts);
+  if (keep) { try { let b = ""; new Uint8Array(buf).forEach(x => b += String.fromCharCode(x)); store.set("photoData", btoa(b)); } catch {} }
+  applyPhoto();
+}
+(async () => {
+  const saved = store.get("photoData", "");
+  if (saved) usePhoto(b64d(saved).buffer, store.get("photoTs", 0), false);
+  try {
+    const meta = await (await fetch(PHOTO_URL + "photo.json?t=" + Date.now())).json();
+    if (Number(meta.ts) > store.get("photoTs", 0)) {
+      const buf = await (await fetch(PHOTO_URL + "photo.jpg?t=" + meta.ts)).arrayBuffer();
+      usePhoto(buf, Number(meta.ts), true);
+    }
+  } catch {}
+})();
+function squareJpeg(file) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { const m = Math.min(img.width, img.height), k = Math.min(1, 800 / m);
+      const c = document.createElement("canvas"); c.width = c.height = Math.round(m * k);
+      c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, c.width, c.height);
+      c.toBlob(b => res(b), "image/jpeg", .88); };
+    img.onerror = () => res(null); img.src = URL.createObjectURL(file);
+  });
+}
+async function changePhoto() {
+  pickFile("image/*", async f => {
+    const blob = await squareJpeg(f); if (!blob) { toast("وێنەکە نەکرایەوە"); return; }
+    toast("دەنێردرێت…");
+    try {
+      const buf = await blob.arrayBuffer();
+      const o = await sign({k: "photo", ts: String(Date.now()), t: "", b: "", l: "", snd: "", h: await sha256(buf)});
+      await publish(o, blob, "photo.jpg");
+      usePhoto(buf, Number(o.ts), true);
+      toast("✓ وێنەکە گۆڕا — لە ماوەی چەند خولەکێکدا لای هەمووان دەگۆڕێت");
+    } catch (e) { toast("نەنێردرا: " + e.message); }
+  });
 }
 
 // ---------- owner: my posts (edit / delete) ----------
@@ -661,7 +719,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 
 renderPosts(); badge(); loadPosts();
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797366568";
+const SITE_VERSION = "1797367329";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
