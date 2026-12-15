@@ -57,6 +57,7 @@ fun HifzLockCard(onClose: () -> Unit, fullScreen: Boolean) {
     var picking by remember { mutableStateOf(surah == 0) }
     var hide by remember { mutableIntStateOf(Prefs.hifzLockHide) }
     var showTr by remember { mutableStateOf(false) }
+    var tafKey by remember { mutableStateOf(Prefs.hifzTafsir) }
     val playing by AyahPlayer.playing
     val current by AyahPlayer.current
     val scope = rememberCoroutineScope()
@@ -100,9 +101,15 @@ fun HifzLockCard(onClose: () -> Unit, fullScreen: Boolean) {
             Spacer(Modifier.height(8.dp))
 
             if (picking || surah == 0) {
-                SurahGrid(selected = surah, modifier = Modifier.weight(1f, fill = false)) { s ->
-                    AyahPlayer.stop()
-                    surah = s; Prefs.hifzSurah = s; Prefs.hifzSurahPos = 0; picking = false
+                SurahTafsirPicker(surah, tafKey, Modifier.weight(1f, fill = false),
+                    onSurah = { s -> AyahPlayer.stop(); surah = s; Prefs.hifzSurah = s; Prefs.hifzSurahPos = 0 },
+                    onTafsir = { k -> tafKey = k; Prefs.hifzTafsir = k })
+                if (surah > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { picking = false }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = K.Gold, contentColor = K.EmeraldNight)) {
+                        Text("پیشاندانی سورەتی ${Quran.name(surah)}", fontWeight = FontWeight.Bold)
+                    }
                 }
             } else {
                 val first = Quran.surahStart[surah - 1]
@@ -136,6 +143,7 @@ fun HifzLockCard(onClose: () -> Unit, fullScreen: Boolean) {
                             if (showTr) Text(tr[i], color = Color(0xFFE9E2CC), fontSize = Prefs.transSize.sp,
                                 lineHeight = (Prefs.transSize * 1.7f).sp, textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                            if (tafKey.isNotEmpty()) AyahTafsirText(tafKey, i)
                         }
                         if (k < count - 1) HorizontalDivider(color = K.Gold.copy(alpha = 0.12f))
                     }
@@ -149,6 +157,7 @@ fun HifzLockCard(onClose: () -> Unit, fullScreen: Boolean) {
                         AyahPlayer.toggle(ctx, from, first + count - 1)
                     }
                     HifzBtn(Icons.Rounded.Translate, if (showTr) "شاردنەوەی واتا" else "واتا") { showTr = !showTr }
+                    HifzBtn(Icons.AutoMirrored.Rounded.MenuBook, if (tafKey.isEmpty()) "تەفسیر" else "گۆڕینی تەفسیر") { picking = true }
                     HifzBtn(Icons.Rounded.VerticalAlignTop, "سەرەتای سورەت") {
                         AyahPlayer.stop(); Prefs.hifzSurahPos = 0
                         scope.launch { list.scrollToItem(0) }
@@ -162,24 +171,76 @@ fun HifzLockCard(onClose: () -> Unit, fullScreen: Boolean) {
     }
 }
 
-/** Grid of the 114 surahs to pick from (no keyboard needed, so it works on the lock screen too). */
+/**
+ * Two lists side by side: the surahs (Al-Fatiha … An-Nas, one per row) and the tafsirs.
+ * No keyboard needed, so it also works on the lock screen.
+ */
 @Composable
-fun SurahGrid(selected: Int, modifier: Modifier = Modifier, dark: Boolean = true, onPick: (Int) -> Unit) {
+fun SurahTafsirPicker(surah: Int, tafsir: String, modifier: Modifier = Modifier, dark: Boolean = true,
+                      onSurah: (Int) -> Unit, onTafsir: (String) -> Unit) {
     val fg = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
-    val bg = if (dark) Color.White.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant
-    LazyVerticalGrid(GridCells.Adaptive(96.dp), modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(114) { k ->
-            val s = k + 1
-            val sel = s == selected
-            Column(
-                Modifier.clip(RoundedCornerShape(14.dp)).background(if (sel) K.Gold else bg)
-                    .clickable { onPick(s) }.padding(vertical = 8.dp, horizontal = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(Ku.num(s), fontSize = 10.sp, color = if (sel) K.EmeraldNight else fg.copy(alpha = 0.6f))
-                Text(Quran.name(s), fontFamily = QuranFont, fontSize = 17.sp, color = if (sel) K.EmeraldNight else fg, maxLines = 1)
+    val bg = if (dark) Color.White.copy(alpha = 0.07f) else MaterialTheme.colorScheme.surfaceVariant
+    val head = if (dark) K.Gold else LocalExtra.current.gold
+    val sList = rememberLazyListState(initialFirstVisibleItemIndex = (surah - 3).coerceAtLeast(0))
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // ---- surahs ----
+        Column(Modifier.weight(1f)) {
+            Text("سورەت", color = head, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
+            LazyColumn(state = sList, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(114) { k ->
+                    val s = k + 1
+                    val sel = s == surah
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sel) K.Gold else bg)
+                            .clickable { onSurah(s) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(Ku.num(s), fontSize = 11.sp, color = if (sel) K.EmeraldNight else fg.copy(alpha = 0.55f), modifier = Modifier.width(26.dp))
+                        Text(Quran.name(s), fontFamily = QuranFont, fontSize = 16.sp, lineHeight = 26.sp,
+                            color = if (sel) K.EmeraldNight else fg, maxLines = 1)
+                    }
+                }
             }
+        }
+        // ---- tafsirs ----
+        Column(Modifier.weight(1f)) {
+            Text("تەفسیر", color = head, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val opts = listOf("" to "بێ تەفسیر") + Tafsir.SOURCES.sortedBy { it.group }.map { it.key to it.name }
+                items(opts.size) { k ->
+                    val (key, name) = opts[k]
+                    val sel = key == tafsir
+                    Text(name, fontSize = 13.sp, lineHeight = 18.sp, color = if (sel) K.EmeraldNight else fg,
+                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sel) K.Gold else bg)
+                            .clickable { onTafsir(key) }.padding(horizontal = 10.dp, vertical = 8.dp))
+                }
+            }
+        }
+    }
+}
+
+/** The chosen tafsir of one ayah, loaded (and cached) on demand. */
+@Composable
+fun AyahTafsirText(key: String, i: Int) {
+    val ctx = LocalContext.current
+    val src = Tafsir.find(key)
+    var text by remember(key, i) { mutableStateOf<String?>(null) }
+    var failed by remember(key, i) { mutableStateOf(false) }
+    var retry by remember(key, i) { mutableIntStateOf(0) }
+    LaunchedEffect(key, i, retry) {
+        text = null; failed = false
+        try { text = Tafsir.get(ctx, key, i) } catch (_: Exception) { failed = true }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.18f)).padding(10.dp)) {
+        Text(src.name, color = K.Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        when {
+            failed -> Text("🌐 ئینتەرنێت پێویستە بۆ یەکەمجار · کرتە بکە بۆ هەوڵدانەوە", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
+                modifier = Modifier.clickable { retry++ }.padding(top = 4.dp))
+            text == null -> Text("…", color = Color.White.copy(alpha = 0.6f))
+            text!!.isBlank() -> Text("لەگەڵ ئایەتی پێش یان دوای خۆیدا تەفسیر کراوە.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            else -> Text(text!!, color = Color(0xFFF1E9D2), fontSize = if (src.rtlArabic) 16.sp else 14.sp,
+                lineHeight = if (src.rtlArabic) 30.sp else 25.sp, fontFamily = if (src.rtlArabic) QuranFont else Vazir)
         }
     }
 }
@@ -201,10 +262,11 @@ fun LockModeButtons() {
     var pick by remember { mutableStateOf(false) }
     var mode by remember { mutableIntStateOf(Prefs.lockMode) }
     var surah by remember { mutableIntStateOf(Prefs.hifzSurah) }
+    var taf by remember { mutableStateOf(Prefs.hifzTafsir) }
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         listOf(
             Triple(0, "ختم", "ئەو شوێنەی لێی وەستاویت"),
-            Triple(1, "حفز", if (surah > 0) "سورەتی ${Quran.name(surah)}" else "سورەتێک هەڵبژێرە")
+            Triple(1, "حفز", if (surah > 0) Quran.name(surah) + (if (taf.isNotEmpty()) " + تەفسیر" else "") else "سورەت هەڵبژێرە")
         ).forEach { (m, title, sub) ->
             val sel = mode == m
             Column(
@@ -230,12 +292,12 @@ fun LockModeButtons() {
     }
     if (pick) AlertDialog(
         onDismissRequest = { pick = false },
-        confirmButton = { TextButton(onClick = { pick = false }) { Text("داخستن") } },
-        title = { Text("کام سورەت پیشان بدرێت کاتێک شاشە دەکەیتەوە؟", fontSize = 16.sp) },
+        confirmButton = { TextButton(onClick = { pick = false }) { Text("تەواو ✓", fontWeight = FontWeight.Bold) } },
+        title = { Text("کام سورەت و کام تەفسیر پیشان بدرێت کاتێک شاشە دەکەیتەوە؟", fontSize = 15.sp) },
         text = {
-            SurahGrid(selected = surah, modifier = Modifier.heightIn(max = 420.dp), dark = false) { s ->
-                surah = s; Prefs.hifzSurah = s; Prefs.hifzSurahPos = 0; pick = false
-            }
+            SurahTafsirPicker(surah, taf, Modifier.height(460.dp), dark = false,
+                onSurah = { s -> surah = s; Prefs.hifzSurah = s; Prefs.hifzSurahPos = 0 },
+                onTafsir = { k -> taf = k; Prefs.hifzTafsir = k })
         }
     )
 }

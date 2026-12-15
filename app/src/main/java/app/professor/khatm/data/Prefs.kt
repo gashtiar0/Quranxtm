@@ -75,7 +75,8 @@ object Prefs {
     var lockMode by p("lockMode", 0)              // 0 = khatm (show where you stopped), 1 = hifz (memorisation)
     var hifzLockHide by p("hifzLockHide", 0)      // hide mode on the hifz lock card
     var hifzSurah by p("hifzSurah", 0)            // surah chosen for the hifz lock card (0 = not chosen)
-    var hifzSurahPos by p("hifzSurahPos", 0)      // last ayah (0-based in surah) seen on the hifz lock card
+    var hifzSurahPos by p("hifzSurahPos", 0)
+    var hifzTafsir by p("hifzTafsir", "")           // tafsir shown under each ayah on the hifz card ("" = none)      // last ayah (0-based in surah) seen on the hifz lock card
     var tafsirKey by p("tafsirKey", "ku_burhan")
     var lockTrigger by p("lockTrigger2", 1)       // 0 = on lock screen, 1 = after unlock, 2 = both
     var ayahsPerShow by p("ayahsPerShow", 1)
