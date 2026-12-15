@@ -123,6 +123,12 @@ textarea.field{min-height:130px;resize:vertical}
 .full .acts{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#e9e6f0;color:#222;padding:10px 18px;border-radius:24px;z-index:90;font-size:14px;display:none;max-width:90vw;text-align:center}
 .about{text-align:center;padding-top:10px}
+.setrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:16px;margin-bottom:10px}
+.setrow .t{flex:1}.setrow .t b{display:block;font-size:15px}.setrow .t small{color:var(--muted);font-size:12px;line-height:1.6}
+.sw{position:relative;width:52px;height:30px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:30px;background:#3a4677;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;top:3px;right:3px;border-radius:50%;background:#cfd6ea;transition:.2s}
+.sw input:checked+span{background:var(--gold)}.sw input:checked+span:before{transform:translateX(-22px);background:var(--night)}
 .about h1{color:var(--gold);margin:16px 0 0}
 </style>
 </head>
@@ -140,6 +146,7 @@ textarea.field{min-height:130px;resize:vertical}
     <section class="page" id="p-yt"></section>
     <section class="page" id="p-tg"></section>
     <section class="page" id="p-owner"></section>
+    <section class="page" id="p-settings"></section>
     <section class="page" id="p-about">
       <div class="about">
         <div class="avatar" style="width:150px;height:150px;margin:0 auto;padding:4px"><img src="ahmad.jpg" alt=""></div>
@@ -173,6 +180,7 @@ textarea.field{min-height:130px;resize:vertical}
   <button class="ditem" id="openYt"><svg viewBox="0 0 24 24" fill="#FF3D3D"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>کەناڵی یوتیوب</button>
   <button class="ditem" id="openTg"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>کەناڵی تێلیگرام</button>
   <div class="sep"></div>
+  <button class="ditem" data-go="settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.14 7.14 0 0 0 .05-.94 7.14 7.14 0 0 0-.05-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.4 7.4 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>ڕێکخستن</button>
   <button class="ditem" data-go="owner"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z"/></svg>پرۆفایلی خاوەن</button>
   <button class="ditem" data-go="about"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>دەربارە</button>
 </aside>
@@ -299,7 +307,7 @@ async function handle(ev, live) {
   posts = [p, ...posts].sort((a, b) => b.time - a.time).slice(0, 100);
   store.set("posts", posts);
   renderPosts(); badge();
-  if (live && !IN_APP) openFull(p.id, true);
+  if (live && !IN_APP && setting.live()) openFull(p.id, true);
 }
 
 async function loadPosts() {
@@ -338,7 +346,7 @@ function renderPosts() {
 let audio, actx;
 function stopSound() { try { audio && audio.pause(); } catch {} audio = null; try { actx && actx.close(); } catch {} actx = null; }
 function playSound(kind) {
-  stopSound(); if (!kind) return;
+  stopSound(); if (!kind || setting.muted()) return;
   const own = store.get("ownSound", "");
   if (kind === "custom" && own) { audio = new Audio(own); audio.play().catch(() => {}); setTimeout(stopSound, 40000); return; }
   try {
@@ -415,6 +423,29 @@ function renderYt() {
         ${v.views ? `<span>👁 ${esc(v.views)}</span>` : ""}<span>${esc((v.time || "").slice(0, 10).replace(/-/g, "/"))}</span>
         <span style="margin-inline-start:auto;color:#FF5A4F;font-weight:700;font-size:13px">سەیرکردن ›</span></div>
     </div>`).join("");
+}
+
+// ---------- settings ----------
+const BRIDGE = window.AndroidApp || null;
+const setting = {
+  live: () => BRIDGE ? BRIDGE.isLive() : store.get("popup", true),
+  setLive: v => BRIDGE ? BRIDGE.setLive(v) : store.set("popup", v),
+  muted: () => BRIDGE ? BRIDGE.isMuted() : store.get("mute", false),
+  setMuted: v => BRIDGE ? BRIDGE.setMuted(v) : store.set("mute", v),
+};
+function renderSettings() {
+  const row = (id, title, sub, on) => `<label class="setrow"><div class="t"><b>${title}</b><small>${sub}</small></div>
+    <span class="sw"><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span></span></span></label>`;
+  let html = `<h2 style="color:var(--gold);margin:4px 4px 14px">⚙️ ڕێکخستن</h2>`;
+  if (IN_APP && !BRIDGE) html += `<div class="banner">بۆ ئەوەی ئەم ڕێکخستنانە لەسەر مۆبایلەکەت کار بکەن، دوایین وەشانی ئەپەکە دابمەزرێنە.<br>
+    <button class="tbtn" data-link="https://github.com/gashtiar0/Scannertext/releases/latest/download/AhmadBurhan.apk">⬇ دابەزاندنی دوایین وەشان</button></div>`;
+  html += row("sLive", "📨 پۆستی نوێ یەکسەر بێتە سەر شاشە", "کاتێک کاک ئەحمەد پۆستێک دەنێرێت، پڕ بە شاشە دەکرێتەوە. ئەگەر بیکوژێنیتەوە، پۆستەکان تەنها لێرە لە لیستەکەدا دەمێنن.", setting.live());
+  html += row("sSound", "🔊 دەنگی پۆست", "کاتێک پۆستی نوێ دێت، دەنگ لێ بدات.", !setting.muted());
+  if (BRIDGE && !BRIDGE.canPopUp()) html += `<div class="banner">بۆ ئەوەی پۆست خۆی بێتە سەر شاشە، ڕێگە بدە بە «پیشاندان لەسەر ئەپەکانی تر».<br><button class="tbtn" id="sPerm">ڕێگەدان</button></div>`;
+  $("#p-settings").innerHTML = html;
+  $("#sLive").onchange = e => { setting.setLive(e.target.checked); toast(e.target.checked ? "✓ پۆست یەکسەر دێتە سەر شاشە" : "پۆست ئیتر نایەتە سەر شاشە"); };
+  $("#sSound").onchange = e => { setting.setMuted(!e.target.checked); toast(e.target.checked ? "🔊 دەنگ کرایەوە" : "🔇 دەنگ کوژایەوە"); };
+  if ($("#sPerm")) $("#sPerm").onclick = () => BRIDGE.askPopUp();
 }
 
 // ---------- owner page ----------
@@ -504,6 +535,7 @@ function go(page) {
   $("nav.bottom").style.display = page === "posts" || page === "tg" || page === "yt" ? "" : "none";
   if (page === "tg") loadTg();
   if (page === "yt") loadYt();
+  if (page === "settings") renderSettings();
   if (page === "owner") renderOwner();
   if (page !== "owner") ownerOpen = false;
   scrollTo(0, 0);
@@ -555,7 +587,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 
 renderPosts(); badge(); loadPosts();
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797364757";
+const SITE_VERSION = "1797365206";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
