@@ -208,6 +208,16 @@ textarea.field{min-height:130px;resize:vertical}
 const TOPIC = "ahmadburhan-63caf5e3f4fcc64823049cfa";
 const NTFY = "https://ntfy.sh";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5rk+T5ccTEHCNoBlWLS7BZmK2EDTuAhoxP62yxvOqVlAOEhSyk114UtPg0tQZqnB+pYjEeRO/Dy4UH74jvMLNA==";
+// the owner's signing key, locked with the password (it opens only with the right password)
+const LOCKED_KEY = "l0e4Q7VVnvZdncpb48aJcA==.eTEotKMxhUe/e+9L.W19IwqFWnDI7JUGxABHHf/3rfco43IniuC2/cGu0NWN+NhvujqWQOMrSiQEBzHQur7cRo/nZ5K5G9JpN26nfDmHl9decB9ayYpOu1+/VXOPhHhmgIaaMLq9UvFq3ipxpTBWdDCiFt2hG65fu6wGeQmFBcswbTDiWYDcKbdaEi0SIfZTEGlcdjl8GVBN87BA+plcXmAee92XEuhlUIaR0OZLBjLrgUOs8hWjmKo0BbhBv469K1kC5N6HL/i92xg/acTctgyzYSBI=";
+async function unlockKey(pin) {
+  try {
+    const [salt, iv, ct] = LOCKED_KEY.split(".").map(b64d);
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv}, k, ct));
+  } catch { return ""; }
+}
 const PIN_HASH = "ff3eb20a3f80b3d23c59c1e336d1f7272348840f8da3875b87039fd5ad52179f";
 const TG = "ahmadburhan648";
 const TG_FEED = ["https://raw.githubusercontent.com/gashtiar0/Scannertext/tgfeed/tg.json",
@@ -428,12 +438,11 @@ function renderOwner() {
     <button class="btn gold" id="oSend">➤ ناردن بۆ هەمووان</button>
     <div style="height:18px"></div>
     <button class="tbtn m" style="width:100%" id="oExit">🔒 دەرچوون لە پرۆفایل</button>
-    <button class="tbtn" style="width:100%;color:var(--red);font-size:12px;font-weight:400" id="oForget">سڕینەوەی کۆدی خاوەن لەم وێبگەڕە</button>`;
+`;
   renderImg(); renderSounds();
   $("#oPlay").onclick = () => playSound(sound); $("#oStop").onclick = stopSound;
   $("#oOwn").onclick = () => pickFile("audio/*", sendOwnSound);
-  $("#oExit").onclick = () => go("posts");
-  $("#oForget").onclick = () => { store.set("ownerKey", ""); go("posts"); };
+  $("#oExit").onclick = () => { store.set("ownerKey", ""); go("posts"); };
   $("#oSend").onclick = sendPost;
 }
 function renderSounds() {
@@ -510,8 +519,9 @@ $("#pinOk").onclick = async () => {
   const pin = $("#pin").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
   $("#dPin").classList.remove("on");
   if (await sha256("post-pin:" + pin) !== PIN_HASH) { toast("❌ کۆدەکە هەڵەیە"); return; }
-  if (store.get("ownerKey", "")) { ownerOpen = true; go("owner"); }
-  else { $("#okey").value = ""; $("#dKey").classList.add("on"); }
+  // the password alone is enough: it unlocks the owner's key
+  if (!store.get("ownerKey", "")) { const k = await unlockKey(pin); if (k) store.set("ownerKey", k); }
+  if (store.get("ownerKey", "")) { ownerOpen = true; go("owner"); } else toast("هەڵەیەک ڕوویدا — دووبارە هەوڵ بدەوە");
 };
 $("#pin").onkeydown = e => { if (e.key === "Enter") $("#pinOk").click(); };
 $("#pasteKey").onclick = async () => { try { $("#okey").value = cleanKey(await navigator.clipboard.readText()); } catch { toast("کۆدەکە لێرە Paste بکە"); } };
@@ -545,7 +555,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 
 renderPosts(); badge(); loadPosts();
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797352286";
+const SITE_VERSION = "1797364757";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
