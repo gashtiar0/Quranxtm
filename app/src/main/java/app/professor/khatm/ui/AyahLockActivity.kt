@@ -121,9 +121,11 @@ private fun LockScreen(onClose: () -> Unit, open: (LockPage) -> Unit) {
     val current by AyahPlayer.current
     var bm by remember { mutableStateOf(Prefs.bookmarkSet().contains(pos)) }
 
+    var showTaf by remember { mutableStateOf(Prefs.lockTafsir) }
+    fun go(dir: Int) { AyahPlayer.stop(); pos = lockStep(pos, dir); bm = Prefs.bookmarkSet().contains(pos) }
+
     fun markAndNext(close: Boolean) {
-        val count = to - pos + 1
-        val done = Khatm.read(ctx, count)
+        val done = lockMarkRead(ctx, to)
         AyahPlayer.stop()
         if (done) { completed = true; pos = Prefs.position; return }
         if (close) onClose() else { pos = Prefs.position; bm = Prefs.bookmarkSet().contains(pos) }
@@ -177,20 +179,7 @@ private fun LockScreen(onClose: () -> Unit, open: (LockPage) -> Unit) {
                                 rotationZ = offset.value / 60f
                                 alpha = 1f - (abs(offset.value) / screenW).coerceIn(0f, 0.8f)
                             }
-                            .pointerInput(p) {
-                                detectHorizontalDragGestures(
-                                    onDragEnd = {
-                                        scope.launch {
-                                            if (abs(offset.value) > screenW * 0.28f) {
-                                                offset.animateTo(if (offset.value > 0) screenW * 1.3f else -screenW * 1.3f, tween(220))
-                                                markAndNext(close = true)
-                                                offset.snapTo(0f)
-                                            } else offset.animateTo(0f, tween(220))
-                                        }
-                                    },
-                                    onHorizontalDrag = { ch, d -> ch.consume(); scope.launch { offset.snapTo(offset.value + d) } }
-                                )
-                            }
+                            .ayahSwipe(p, onNext = { go(1) }, onPrev = { go(-1) })
                             .clip(RoundedCornerShape(28.dp))
                             .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.09f), Color.White.copy(alpha = 0.04f))))
                             .border(1.dp, K.Gold.copy(alpha = 0.45f), RoundedCornerShape(28.dp))
@@ -213,6 +202,7 @@ private fun LockScreen(onClose: () -> Unit, open: (LockPage) -> Unit) {
                                 Text((p..t).joinToString("\n") { (if (t > p) "(${Ku.num(Quran.ayahOf(it))}) " else "") + tr[it] },
                                     color = Color(0xFFE9E2CC), fontSize = Prefs.transSize.sp, lineHeight = (Prefs.transSize * 1.7f).sp, textAlign = TextAlign.Center)
                             }
+                            if (showTaf) InlineTafsir(p, t)
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(if (t > p) "${Quran.name(Quran.surahOf(p))} ${Ku.num(Quran.ayahOf(p))}–${Ku.num(Quran.ayahOf(t))}" else Quran.ref(p),
@@ -221,11 +211,13 @@ private fun LockScreen(onClose: () -> Unit, open: (LockPage) -> Unit) {
                 }
             }
 
+            AyahNavRow(pos, onNext = { go(1) }, onPrev = { go(-1) }, tafsirOn = showTaf) { showTaf = !showTaf; Prefs.lockTafsir = showTaf }
+            Spacer(Modifier.height(8.dp))
             // ----- Actions -----
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 val isPlaying = playing && current in pos..to
                 LockAction(if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.VolumeUp, if (isPlaying) "وەستان" else "گوێگرتن") { AyahPlayer.toggle(ctx, pos, to) }
-                LockAction(Icons.AutoMirrored.Rounded.MenuBook, "تەفسیر") { tafsir = pos }
+                LockAction(Icons.AutoMirrored.Rounded.MenuBook, "هەموو تەفسیرەکان") { tafsir = pos }
                 LockAction(if (bm) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, "دڵخواز") { Prefs.toggleBookmark(pos); bm = !bm }
                 LockAction(Icons.Rounded.Share, "ناردن") { Khatm.share(ctx, ayatText(ar, pos, to) + "\n\n" + (pos..to).joinToString("\n") { tr[it] } + "\n(" + Quran.ref(pos) + ")") }
             }
@@ -240,7 +232,7 @@ private fun LockScreen(onClose: () -> Unit, open: (LockPage) -> Unit) {
                     Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(6.dp)); Text("خوێندمەوە", fontWeight = FontWeight.Bold)
                 }
             }
-            Text("👆 ئەگەر خوێندتەوە بە لادا ڕایبکێشە، ئایەتی دواتر جاری داهاتوو دێت",
+            Text("👆 بۆ ڕاست و چەپ ڕایبکێشە بۆ ئایەتی دواتر و پێشوو",
                 color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
 
             // ----- Progress -----

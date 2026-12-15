@@ -109,8 +109,11 @@ private fun OverlayCard(onClose: () -> Unit, onOpenFull: () -> Unit) {
     var showTr by remember(pos) { mutableStateOf(Prefs.popupHide == 0) }
     LaunchedEffect(Unit) { shown = true }
 
+    var showTaf by remember { mutableStateOf(Prefs.lockTafsir) }
+    fun go(dir: Int) { AyahPlayer.stop(); pos = lockStep(pos, dir) }
+
     fun read(close: Boolean) {
-        val done = Khatm.read(ctx, to - pos + 1)
+        val done = lockMarkRead(ctx, to)
         AyahPlayer.stop()
         if (close || done) onClose() else pos = Prefs.position
     }
@@ -130,6 +133,7 @@ private fun OverlayCard(onClose: () -> Unit, onOpenFull: () -> Unit) {
                         .islamicPattern(K.Gold.copy(alpha = 0.07f), 46.dp)
                         .border(1.5.dp, K.Gold.copy(alpha = 0.8f), RoundedCornerShape(30.dp))
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                        .ayahSwipe(pos, onNext = { go(1) }, onPrev = { go(-1) })
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -157,7 +161,10 @@ private fun OverlayCard(onClose: () -> Unit, onOpenFull: () -> Unit) {
                             Text((pos..to).joinToString("\n") { tr[it] }, color = Color(0xFFF1E9D2), textAlign = TextAlign.Center,
                                 fontSize = Prefs.transSize.sp, lineHeight = (Prefs.transSize * 1.7f).sp)
                         }
+                        if (showTaf) InlineTafsir(pos, to)
                     }
+                    Spacer(Modifier.height(6.dp))
+                    AyahNavRow(pos, onNext = { go(1) }, onPrev = { go(-1) }, tafsirOn = showTaf) { showTaf = !showTaf; Prefs.lockTafsir = showTaf }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedButton(onClick = onClose, Modifier.weight(1f).height(48.dp), shape = RoundedCornerShape(16.dp),

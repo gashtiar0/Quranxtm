@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -82,8 +83,11 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
     var showTr by remember(pos) { mutableStateOf(Prefs.popupHide == 0) }
     LaunchedEffect(Unit) { shown = true }
 
+    var showTaf by remember { mutableStateOf(Prefs.lockTafsir) }
+    fun go(dir: Int) { AyahPlayer.stop(); pos = lockStep(pos, dir); bm = Prefs.bookmarkSet().contains(pos) }
+
     fun markAndNext(close: Boolean) {
-        val done = Khatm.read(ctx, to - pos + 1)
+        val done = lockMarkRead(ctx, to)
         AyahPlayer.stop()
         if (done) { completed = true; pos = Prefs.position; return }
         if (close) onClose() else { pos = Prefs.position; bm = Prefs.bookmarkSet().contains(pos) }
@@ -108,20 +112,7 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
                             rotationZ = offset.value / 70f
                             alpha = 1f - (abs(offset.value) / screenW).coerceIn(0f, 0.8f)
                         }
-                        .pointerInput(pos) {
-                            detectHorizontalDragGestures(
-                                onDragEnd = {
-                                    scope.launch {
-                                        if (abs(offset.value) > screenW * 0.28f) {
-                                            offset.animateTo(if (offset.value > 0) screenW * 1.3f else -screenW * 1.3f, tween(200))
-                                            markAndNext(close = true)
-                                            offset.snapTo(0f)
-                                        } else offset.animateTo(0f, tween(200))
-                                    }
-                                },
-                                onHorizontalDrag = { ch, d -> ch.consume(); scope.launch { offset.snapTo(offset.value + d) } }
-                            )
-                        }
+                        .ayahSwipe(pos, onNext = { go(1) }, onPrev = { go(-1) })
                         .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
                         .clip(RoundedCornerShape(30.dp))
                         .background(Brush.verticalGradient(listOf(K.Emerald, K.EmeraldDeep, K.EmeraldNight)))
@@ -172,8 +163,11 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
                                     color = Color(0xFFF1E9D2), textAlign = TextAlign.Center,
                                     fontSize = Prefs.transSize.sp, lineHeight = (Prefs.transSize * 1.7f).sp)
                             }
+                            if (showTaf) InlineTafsir(p, t)
                         }
                     }
+                    Spacer(Modifier.height(6.dp))
+                    AyahNavRow(pos, onNext = { go(1) }, onPrev = { go(-1) }, tafsirOn = showTaf) { showTaf = !showTaf; Prefs.lockTafsir = showTaf }
 
                     // contextual chips: prayer time, adhkar, mulk...
                     if (Prefs.showLockExtras) {
@@ -194,7 +188,7 @@ fun FloatingLock(onClose: () -> Unit, open: (Any) -> Unit) {
                     // small actions
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        SmallAction(Icons.AutoMirrored.Rounded.MenuBook, "تەفسیر") { tafsir = pos }
+                        SmallAction(Icons.AutoMirrored.Rounded.LibraryBooks, "تەفسیرەکان") { tafsir = pos }
                         SmallAction(if (bm) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, "دڵخواز") { Prefs.toggleBookmark(pos); bm = !bm }
                         SmallAction(if (Prefs.popupHide == 0) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, "شاردنەوە") {
                             Prefs.popupHide = when (Prefs.popupHide) { 0 -> 2; 2 -> 3; 3 -> 1; else -> 0 }

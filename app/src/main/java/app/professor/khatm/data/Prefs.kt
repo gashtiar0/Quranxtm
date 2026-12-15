@@ -65,6 +65,7 @@ object Prefs {
 
     // ---- Lock screen ----
     var lockEnabled by p("lockEnabled", true)
+    var lockTafsir by p("lockTafsir", false)        // show the tafsir inline on the screen-on card
     var lockMode by p("lockMode", 0)              // 0 = khatm (show where you stopped), 1 = hifz (memorisation)
     var hifzLockHide by p("hifzLockHide", 0)      // hide mode on the hifz lock card
     var hifzSurah by p("hifzSurah", 0)            // surah chosen for the hifz lock card (0 = not chosen)
