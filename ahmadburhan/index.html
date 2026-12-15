@@ -54,6 +54,11 @@ main{flex:1;padding:14px 14px 90px}
 .tgcard .meta{display:flex;align-items:center;gap:6px;padding:10px 14px;color:var(--muted);font-size:12px}
 .tgcard .meta .go{margin-inline-start:auto;color:var(--blue);font-weight:700;font-size:13px}
 .center{text-align:center;padding:30px}
+.ytbar{display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;background:linear-gradient(90deg,#E62117,#B3170F);color:#fff;margin-bottom:12px;text-decoration:none}
+.ytbar b{display:block}.ytbar small{opacity:.85;font-size:12px}
+.vid{cursor:pointer}.vid .th{position:relative}.vid .th img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--cardhi)}
+.vid .th .play{position:absolute;inset:0;display:grid;place-items:center}.vid .th .play span{width:62px;height:44px;border-radius:12px;background:rgba(230,33,23,.92);display:grid;place-items:center}
+.vid h3{color:var(--text);font-size:15px;line-height:1.6;margin:10px 14px 0}
 .spinner{width:28px;height:28px;border:3px solid rgba(226,190,106,.25);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;margin:30px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 .outline{border:1px solid rgba(226,190,106,.5);background:transparent;color:var(--gold);border-radius:14px;padding:10px 18px;font-size:14px}
@@ -132,6 +137,7 @@ textarea.field{min-height:130px;resize:vertical}
 
   <main>
     <section class="page on" id="p-posts"></section>
+    <section class="page" id="p-yt"></section>
     <section class="page" id="p-tg"></section>
     <section class="page" id="p-owner"></section>
     <section class="page" id="p-about">
@@ -141,6 +147,8 @@ textarea.field{min-height:130px;resize:vertical}
         <div style="font-size:18px">أحمد برهان</div>
         <div class="muted">بانگخواز</div>
         <p style="line-height:1.8;margin:20px 0">ئەم ماڵپەڕە بۆ ئەوەیە هەر پۆست و وانەیەکی نوێی کاک ئەحمەد یەکسەر بگاتە دەستت.</p>
+        <a class="btn" style="text-decoration:none;background:#E62117;color:#fff" href="https://www.youtube.com/@ahmadburhan1380" target="_blank" rel="noopener">▶ کەناڵی یوتیوب</a>
+        <div style="height:10px"></div>
         <a class="btn blue" style="text-decoration:none" href="https://t.me/ahmadburhan648" target="_blank" rel="noopener">✈️ کەناڵی تێلیگرام</a>
         <div style="height:10px"></div>
         <button class="btn" style="background:transparent;border:1px solid rgba(226,190,106,.5);color:var(--gold);height:50px;font-size:15px" id="shareSite">ناردنی ماڵپەڕەکە بۆ هاوڕێکانت</button>
@@ -150,6 +158,7 @@ textarea.field{min-height:130px;resize:vertical}
 
   <nav class="bottom"><div class="in">
     <button id="tab-posts" class="on" data-go="posts"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 11v2h4v-2zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg></span>پۆستەکان</button>
+    <button id="tab-yt" data-go="yt"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></span>یوتیوب</button>
     <button id="tab-tg" data-go="tg"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg></span>تێلیگرام</button>
   </div></nav>
 </div>
@@ -159,7 +168,9 @@ textarea.field{min-height:130px;resize:vertical}
   <div class="hero"><img src="ahmad.jpg" alt=""><div><b>ئەحمەد بورهان</b><small>أحمد برهان · بانگخواز</small></div></div>
   <div style="height:8px"></div>
   <button class="ditem on" data-go="posts"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>پۆستەکان</button>
+  <button class="ditem" data-go="yt"><svg viewBox="0 0 24 24" fill="#FF3D3D"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>ڤیدیۆکانی یوتیوب</button>
   <button class="ditem" data-go="tg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>پۆستەکانی تێلیگرام</button>
+  <button class="ditem" id="openYt"><svg viewBox="0 0 24 24" fill="#FF3D3D"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>کەناڵی یوتیوب</button>
   <button class="ditem" id="openTg"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>کەناڵی تێلیگرام</button>
   <div class="sep"></div>
   <button class="ditem" data-go="owner"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z"/></svg>پرۆفایلی خاوەن</button>
@@ -369,6 +380,33 @@ function renderTg() {
     </div>`).join("");
 }
 
+// ---------- YouTube tab ----------
+const YT = "ahmadburhan1380";
+const YT_FEED = TG_FEED.map(u => u.replace("tg.json", "yt.json"));
+let ytData = null;
+async function loadYt() {
+  if (ytData) return;
+  $("#p-yt").innerHTML = ytHead() + `<div class="spinner"></div>`;
+  for (const u of YT_FEED) { try { ytData = await (await fetch(u + "?t=" + Math.floor(Date.now() / 300000))).json(); if (ytData.videos) break; } catch {} }
+  renderYt();
+}
+const ytHead = () => `<a class="ytbar" href="https://www.youtube.com/@${YT}?sub_confirmation=1" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>
+  <div style="flex:1"><b>کەناڵی یوتیوبی کاک ئەحمەد</b><small>@${YT}${ytData && ytData.subscribers ? " · " + esc(ytData.subscribers) + " بەشداربوو" : ""} · کرتە بکە بۆ بەشداربوون</small></div>↗</a>`;
+function renderYt() {
+  const el = $("#p-yt");
+  if (!ytData || !ytData.videos) { el.innerHTML = ytHead() + `<div class="center muted">🌐 ڤیدیۆکان نەهێنران. ئینتەرنێت بپشکنە.<br><br><button class="outline" id="ytRetry">هەوڵدانەوە</button></div>`;
+    $("#ytRetry").onclick = () => { ytData = null; loadYt(); }; return; }
+  el.innerHTML = ytHead() + ytData.videos.map(v => `
+    <div class="card vid" data-yt="${esc(v.id)}">
+      <div class="th"><img src="${esc(v.thumb)}" alt="" loading="lazy" onerror="this.style.opacity=0"><div class="play"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div></div>
+      <h3>${esc(v.title)}</h3>
+      <div class="meta" style="display:flex;gap:10px;padding:8px 14px 12px;color:var(--muted);font-size:12px">
+        ${v.views ? `<span>👁 ${esc(v.views)}</span>` : ""}<span>${esc((v.time || "").slice(0, 10).replace(/-/g, "/"))}</span>
+        <span style="margin-inline-start:auto;color:#FF5A4F;font-weight:700;font-size:13px">سەیرکردن ›</span></div>
+    </div>`).join("");
+}
+
 // ---------- owner page ----------
 let draftImg = null, sound = store.get("sound", "alarm");
 const SOUNDS = [["alarm","⏰ ئەلارم"],["ring","📞 زەنگ"],["notif","🔔 ئاگاداری"],["custom","🎵 دەنگی خۆم"],["","🔇 بێ دەنگ"]];
@@ -454,8 +492,9 @@ function go(page) {
   document.querySelectorAll(".page").forEach(e => e.classList.toggle("on", e.id === "p-" + page));
   document.querySelectorAll(".ditem[data-go]").forEach(e => e.classList.toggle("on", e.dataset.go === page));
   document.querySelectorAll("nav.bottom button").forEach(e => e.classList.toggle("on", e.dataset.go === page));
-  $("nav.bottom").style.display = page === "posts" || page === "tg" ? "" : "none";
+  $("nav.bottom").style.display = page === "posts" || page === "tg" || page === "yt" ? "" : "none";
   if (page === "tg") loadTg();
+  if (page === "yt") loadYt();
   if (page === "owner") renderOwner();
   if (page !== "owner") ownerOpen = false;
   scrollTo(0, 0);
@@ -465,6 +504,7 @@ const openDrawer = () => { $("#drawer").classList.add("on"); $("#scrim").classLi
 const closeDrawer = () => { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); };
 $("#menuBtn").onclick = openDrawer; $("#scrim").onclick = closeDrawer;
 $("#openTg").onclick = () => window.open("https://t.me/" + TG, "_blank");
+$("#openYt").onclick = () => window.open("https://www.youtube.com/@" + YT, "_blank");
 $("#bellBtn").onclick = () => { go("posts"); posts.forEach(p => markRead(p.id)); renderPosts(); };
 $("#pinOk").onclick = async () => {
   const pin = $("#pin").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
@@ -482,7 +522,7 @@ $("#keyOk").onclick = async () => {
 };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".dlg").classList.remove("on"));
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-snd]");
+  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-yt],[data-snd]");
   if (!t) return;
   if (t.dataset.go) go(t.dataset.go);
   else if (t.dataset.link) { e.stopPropagation(); window.open(fixLink(t.dataset.link), "_blank"); }
@@ -493,6 +533,7 @@ document.addEventListener("click", e => {
   }
   else if (t.dataset.open) openFull(t.dataset.open, false);
   else if (t.dataset.tg) window.open(`https://t.me/${TG}/${t.dataset.tg}`, "_blank");
+  else if (t.dataset.yt) window.open(`https://www.youtube.com/watch?v=${t.dataset.yt}`, "_blank");
   else if (t.dataset.snd != null) {
     if (t.dataset.snd === "custom" && !store.get("ownSound", "")) { toast("سەرەتا «🎵 دەنگی خۆم» دابگرە و فایلەکە هەڵبژێرە"); return; }
     sound = t.dataset.snd; store.set("sound", sound); renderSounds();
