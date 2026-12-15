@@ -47,6 +47,13 @@ object Posts {
         Signature.getInstance("SHA256withECDSA").apply { initVerify(publicKey); update("test".toByteArray()) }.verify(sig)
     } catch (_: Exception) { false }
 
+    // only the SHA-256 of the sender's password is stored, never the password itself
+    private const val PIN_HASH = "ff3eb20a3f80b3d23c59c1e336d1f7272348840f8da3875b87039fd5ad52179f"
+    fun checkPin(pin: String): Boolean {
+        val d = java.security.MessageDigest.getInstance("SHA-256").digest("post-pin:${pin.trim()}".toByteArray())
+        return d.joinToString("") { "%02x".format(it) } == PIN_HASH
+    }
+
     val isAdmin get() = Prefs.adminKey.isNotEmpty()
 
     /** Signs and sends a post to everyone. Call from a background thread; throws on failure. */
@@ -84,6 +91,16 @@ object Posts {
         Prefs.postsUnread = Prefs.postsUnread + 1
         return true
     }
+
+    private fun readSet() = Prefs.postsRead.split(',').filter { it.isNotEmpty() }.toSet()
+    fun isRead(id: String) = id in readSet()
+    fun unreadCount(): Int { val r = readSet(); return all().count { it.id !in r } }
+    @Synchronized fun markRead(id: String) {
+        if (isRead(id)) return
+        val keep = all().map { it.id }.toSet()
+        Prefs.postsRead = (readSet().filter { it in keep } + id).joinToString(",")
+    }
+    @Synchronized fun markAllRead() { Prefs.postsRead = all().joinToString(",") { it.id } }
 
     @Synchronized fun delete(id: String) {
         val a = JSONArray()

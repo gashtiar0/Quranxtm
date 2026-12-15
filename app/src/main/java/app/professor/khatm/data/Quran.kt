@@ -107,6 +107,8 @@ object Quran {
 object Ku {
     private const val DIGITS = "٠١٢٣٤٥٦٧٨٩"
     fun num(n: Int): String = n.toString().map { if (it.isDigit()) DIGITS[it - '0'] else it }.joinToString("")
+    /** Eastern Arabic / Persian digits → 0-9 (for codes typed on a Kurdish keyboard) */
+    fun latin(s: String): String = s.map { c -> when (c) { in '٠'..'٩' -> '0' + (c - '٠'); in '۰'..'۹' -> '0' + (c - '۰'); else -> c } }.joinToString("")
     fun str(s: String): String = s.map { if (it in '0'..'9') DIGITS[it - '0'] else it }.joinToString("")
     fun parse(s: String): Int? = s.map { c -> val k = DIGITS.indexOf(c); if (k >= 0) ('0' + k) else c }
         .joinToString("").toIntOrNull()

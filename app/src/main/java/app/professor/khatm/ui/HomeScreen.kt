@@ -60,6 +60,15 @@ fun HomeScreen(nav: Nav, perms: Perms) {
                     Text("ختمی ئاسان", color = K.Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text(greet, color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
                 }
+                // 🔔 posts bell with unread badge
+                Box(Modifier.padding(horizontal = 8.dp)) {
+                    val unread = remember(Prefs.postsList, Prefs.postsRead) { app.professor.khatm.data.Posts.unreadCount() }
+                    IconButton(onClick = { nav.push(Screen.Posts) }, modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.10f))) {
+                        Icon(if (unread > 0) Icons.Rounded.NotificationsActive else Icons.Rounded.Notifications, "پۆستەکان", tint = K.Gold)
+                    }
+                    if (unread > 0) Text(Ku.num(unread), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.TopEnd).clip(CircleShape).background(Color(0xFFE53935)).padding(horizontal = 5.dp, vertical = 1.dp))
+                }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(Dates.hijriText(now.toLocalDate()), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     Text(Dates.gregText(now.toLocalDate()), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
@@ -122,7 +131,7 @@ fun HomeScreen(nav: Nav, perms: Perms) {
                         Text(app.professor.khatm.data.Posts.all().firstOrNull()?.let { it.title.ifBlank { it.body }.take(60) } ?: "پۆستە نوێیەکان لێرە دەردەکەون",
                             fontSize = 12.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (Prefs.postsUnread > 0) Text(app.professor.khatm.data.Ku.num(Prefs.postsUnread), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                    if (app.professor.khatm.data.Posts.unreadCount() > 0) Text(app.professor.khatm.data.Ku.num(app.professor.khatm.data.Posts.unreadCount()), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                         modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.error).padding(horizontal = 8.dp, vertical = 2.dp))
                 }
             }

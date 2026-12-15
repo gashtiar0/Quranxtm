@@ -77,7 +77,7 @@ class PostActivity : ComponentActivity() {
 @Composable
 private fun PostFull(id: String?, onClose: () -> Unit) {
     val p = remember(id) { Posts.all().firstOrNull { it.id == id } ?: Posts.all().firstOrNull() }
-    LaunchedEffect(p) { Prefs.postsUnread = 0 }
+    LaunchedEffect(p) { p?.let { Posts.markRead(it.id) } }
     if (p == null) { onClose(); return }
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0C3B2E), Color(0xFF061A15), Color(0xFF030B08))))
@@ -133,14 +133,17 @@ fun PostsScreen(onBack: () -> Unit) {
     val ex = LocalExtra.current
     val scope = rememberCoroutineScope()
     var posts by remember { mutableStateOf(Posts.all()) }
-    LaunchedEffect(Prefs.postsList) { posts = Posts.all(); Prefs.postsUnread = 0 }
+    LaunchedEffect(Prefs.postsList, Prefs.postsRead) { posts = Posts.all() }
     var adminDialog by remember { mutableStateOf(false) }
 
     Scaffold(topBar = {
         TopAppBar(
             title = { Text("پۆستەکان") },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "گەڕانەوە") } },
-            actions = { IconButton(onClick = { adminDialog = true }) { Icon(Icons.Rounded.AdminPanelSettings, "بەڕێوەبەر") } }
+            actions = {
+                if (Posts.unreadCount() > 0) TextButton(onClick = { Posts.markAllRead() }) { Text("هەمووی خوێندرایەوە") }
+                IconButton(onClick = { adminDialog = true }) { Icon(Icons.Rounded.AdminPanelSettings, "بەڕێوەبەر") }
+            }
         )
     }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -168,7 +171,14 @@ fun PostsScreen(onBack: () -> Unit) {
                 KCard(Modifier.clickable {
                     ctx.startActivity(Intent(ctx, PostActivity::class.java).putExtra("id", p.id))
                 }) {
-                    if (p.title.isNotBlank()) Text(p.title, color = ex.gold, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    val read = Posts.isRead(p.id) && Prefs.postsRead.isNotEmpty()
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!read) Text("● نوێ", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.error).padding(horizontal = 8.dp, vertical = 2.dp))
+                        else Text("✓ خوێندراوە", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                        Spacer(Modifier.width(8.dp))
+                        if (p.title.isNotBlank()) Text(p.title, color = ex.gold, fontWeight = if (read) FontWeight.Medium else FontWeight.Bold, fontSize = 16.sp)
+                    }
                     Text(p.body, fontSize = 15.sp, lineHeight = 26.sp, maxLines = 6)
                     if (p.link.isNotBlank()) TextButton(onClick = { openLink(ctx, p.link) }) {
                         Icon(if (isVideo(p.link)) Icons.Rounded.PlayCircle else Icons.Rounded.Link, null); Spacer(Modifier.width(6.dp))
@@ -217,6 +227,7 @@ private fun AdminComposer() {
     var body by remember { mutableStateOf("") }
     var link by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
+    var askPin by remember { mutableStateOf(false) }
     KCard {
         Text("📨 پۆستی نوێ بۆ هەموو بەکارهێنەران", color = ex.gold, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
@@ -230,7 +241,30 @@ private fun AdminComposer() {
         Spacer(Modifier.height(8.dp))
         Button(
             enabled = !sending && (body.isNotBlank() || link.isNotBlank()),
-            onClick = {
+            onClick = { askPin = true },
+            modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)
+        ) {
+            if (sending) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            else { Icon(Icons.AutoMirrored.Rounded.Send, null); Spacer(Modifier.width(6.dp)); Text("ناردن بۆ هەمووان", fontWeight = FontWeight.Bold) }
+        }
+    }
+    if (askPin) {
+        var pin by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { askPin = false },
+            title = { Text("🔒 وشەی نهێنی") },
+            text = {
+                Column {
+                    Text("بۆ ناردنی پۆست وشەی نهێنی بنووسە.", fontSize = 13.sp)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(pin, { pin = it.filter { c -> c.isLetterOrDigit() } }, singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword))
+                }
+            },
+            confirmButton = { TextButton(onClick = {
+                askPin = false
+                if (!Posts.checkPin(Ku.latin(pin))) { Toast.makeText(ctx, "❌ وشەی نهێنی هەڵەیە — پۆستەکە نەنێردرا", Toast.LENGTH_LONG).show(); return@TextButton }
                 sending = true
                 scope.launch {
                     val err = withContext(Dispatchers.IO) { try { Posts.send(title.trim(), body.trim(), fixLink(link)); null } catch (e: Exception) { e.message ?: "هەڵە" } }
@@ -238,11 +272,8 @@ private fun AdminComposer() {
                     if (err == null) { title = ""; body = ""; link = ""; Toast.makeText(ctx, "✓ نێردرا بۆ هەمووان", Toast.LENGTH_SHORT).show() }
                     else Toast.makeText(ctx, "نەنێردرا: $err — ئینتەرنێت بپشکنە", Toast.LENGTH_LONG).show()
                 }
-            },
-            modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)
-        ) {
-            if (sending) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else { Icon(Icons.AutoMirrored.Rounded.Send, null); Spacer(Modifier.width(6.dp)); Text("ناردن بۆ هەمووان", fontWeight = FontWeight.Bold) }
-        }
+            }) { Text("ناردن") } },
+            dismissButton = { TextButton(onClick = { askPin = false }) { Text("پاشگەزبوونەوە") } }
+        )
     }
 }

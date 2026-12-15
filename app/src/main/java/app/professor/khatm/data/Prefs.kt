@@ -69,6 +69,7 @@ object Prefs {
     var postsList by p("postsList", "[]")
     var postsLastId by p("postsLastId", "")
     var postsUnread by p("postsUnread", 0)
+    var postsRead by p("postsRead", "")              // ids of posts the user has opened, comma separated
     var adminKey by p("adminKey", "")                // admin's private signing key (only on the admin's phone)
     val serviceNeeded get() = lockEnabled || postsEnabled
     var lockTafsir by p("lockTafsir", false)        // show the tafsir inline on the screen-on card
