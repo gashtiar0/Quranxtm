@@ -3,6 +3,8 @@ package app.professor.khatm.data
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -28,6 +30,8 @@ object Tafsir {
         Src("ku_bamoki", "بامۆکی", G_KURDISH, offline = true),
         Src("kurdish-mokhtasar", "پوختەی تەفسیر (موختەسەر)", G_KURDISH),
         Src("qe:kurdish_bamoki", "بامۆکی (پێداچوونەوەی ڕواد + پەراوێز)", G_KURDISH),
+        Src("kurd-tafsir-rebar", "تەفسیری ڕێبەر", G_KURDISH),
+        Src("bulk:sanahi", "تەفسیرا ساناهی — تەحسین دۆسکی (بادینی)", G_KURDISH),
         // ---- Arabic ----
         Src("tafsir_muyassar", "التفسير الميسر", G_ARABIC, offline = true, rtlArabic = true),
         Src("ar-tafsir-ibn-kathir", "تفسير ابن كثير", G_ARABIC, rtlArabic = true),
@@ -63,6 +67,16 @@ object Tafsir {
         Src("en-tafsir-al-mukhtasar", "English — Al-Mukhtasar", G_OTHER),
     )
 
+    private const val SANAHI = "cda223b82086a47bc53f4833ff5b312ac1f08665"
+    private val BULK = mapOf(
+        "bulk:sanahi" to listOf(
+            "https://cdn.jsdelivr.net/gh/azadlinavay/tefsira-sanahi-api@$SANAHI/database/data/tafsir_ku.json",
+            "https://raw.githubusercontent.com/azadlinavay/tefsira-sanahi-api/$SANAHI/database/data/tafsir_ku.json",
+        )
+    )
+
+    private val bulkLock = Mutex()
+
     fun find(key: String): Src = SOURCES.firstOrNull { it.key == key } ?: SOURCES[0]
 
     private const val VERSION = "v1.2.3"
@@ -88,6 +102,31 @@ object Tafsir {
         val f = cacheFile(ctx, key.replace(':', '_'), i)
         if (f.exists()) return@withContext f.readText()
         val s = Quran.surahOf(i); val a = Quran.ayahOf(i)
+        if (key.startsWith("bulk:")) bulkLock.withLock {
+            if (f.exists()) return@withContext f.readText()
+            // a whole tafsir in one file: download once, then split into the per-ayah cache
+            val url = BULK[key] ?: throw IOException("unknown")
+            var body: String? = null; var last: Exception? = null
+            for (u in url) {
+                try {
+                    val c = (URL(u).openConnection() as HttpURLConnection).apply { connectTimeout = 10000; readTimeout = 60000 }
+                    if (c.responseCode != 200) { c.disconnect(); last = IOException("HTTP ${c.responseCode}"); continue }
+                    body = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }; c.disconnect(); break
+                } catch (e: Exception) { last = e }
+            }
+            if (body == null) throw IOException(last?.message ?: "network")
+            val root = JSONObject(body)
+            for (su in 1..114) {
+                val arr = root.optJSONArray(su.toString()) ?: continue
+                for (k in 0 until arr.length()) {
+                    if (k >= Quran.versesIn(su)) break
+                    val cf = cacheFile(ctx, key.replace(':', '_'), Quran.index(su, k + 1))
+                    cf.parentFile?.mkdirs(); cf.writeText(clean(arr.optString(k)))
+                }
+            }
+            if (f.exists()) return@withContext f.readText()
+            throw IOException("missing")
+        }
         if (key.startsWith("qe:")) {
             // QuranEnc.com (Rowwad Translation Center): translation + footnotes
             val c = (URL("https://quranenc.com/api/v1/translation/aya/${key.removePrefix("qe:")}/$s/$a").openConnection() as HttpURLConnection)
