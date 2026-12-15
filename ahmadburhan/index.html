@@ -438,7 +438,7 @@ function renderSettings() {
     <span class="sw"><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span></span></span></label>`;
   let html = `<h2 style="color:var(--gold);margin:4px 4px 14px">⚙️ ڕێکخستن</h2>`;
   if (IN_APP && !BRIDGE) html += `<div class="banner">بۆ ئەوەی ئەم ڕێکخستنانە لەسەر مۆبایلەکەت کار بکەن، دوایین وەشانی ئەپەکە دابمەزرێنە.<br>
-    <button class="tbtn" data-link="https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.5/AhmadBurhan.apk">⬇ دابەزاندنی دوایین وەشان</button></div>`;
+    <button class="tbtn" data-link="https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk">⬇ دابەزاندنی دوایین وەشان</button></div>`;
   html += row("sLive", "📨 پۆستی نوێ یەکسەر بێتە سەر شاشە", "کاتێک کاک ئەحمەد پۆستێک دەنێرێت، پڕ بە شاشە دەکرێتەوە. ئەگەر بیکوژێنیتەوە، پۆستەکان تەنها لێرە لە لیستەکەدا دەمێنن.", setting.live());
   html += row("sSound", "🔊 دەنگی پۆست", "کاتێک پۆستی نوێ دێت، دەنگ لێ بدات.", !setting.muted());
   if (BRIDGE && !BRIDGE.canPopUp()) html += `<div class="banner">بۆ ئەوەی پۆست خۆی بێتە سەر شاشە، ڕێگە بدە بە «پیشاندان لەسەر ئەپەکانی تر».<br><button class="tbtn" id="sPerm">ڕێگەدان</button></div>`;
@@ -587,7 +587,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 
 renderPosts(); badge(); loadPosts();
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797365647";
+const SITE_VERSION = "1797365842";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
