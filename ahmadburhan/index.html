@@ -809,16 +809,16 @@ function mergeCfg(c) {
   // make sure every built-in item is listed once (new ones added later appear too)
   for (const key of ["tabs", "drawer"]) {
     const ids = key === "tabs" ? PAGES : Object.keys(ITEM_DEFAULT);
-    out[key] = (out[key] || []).filter(it => it && (ids.includes(it.id) || (key === "drawer" && it.url)));
+    out[key] = (out[key] || []).filter(it => it && (ids.includes(it.id) || it.url));
     for (const id of ids) if (!out[key].some(it => it.id === id)) out[key].push({id, label: ITEM_DEFAULT[id], on: key === "tabs" || id !== "x"});
   }
   out.drawer.forEach(it => { if (it.id === "owner") it.on = true; });   // the owner can always get back in
-  if (!out.tabs.some(t => t.on)) out.tabs[0].on = true;
+  if (!out.tabs.some(t => t.on && !t.url)) (out.tabs.find(t => !t.url) || out.tabs[0]).on = true;
   return out;
 }
 let CFG = mergeCfg(store.get("cfg", null));
 
-function itemIcon(it, nav) { return it.url ? (it.emoji ? `<span style="font-size:20px;width:22px;text-align:center">${esc(it.emoji)}</span>` : LINK_ICON) : (nav ? NAVICONS[it.id] : ICONS[it.id]); }
+function itemIcon(it, nav) { return it.url ? (it.emoji ? `<span style="font-size:${nav ? 19 : 20}px;line-height:1;width:22px;text-align:center">${esc(it.emoji)}</span>` : LINK_ICON) : (nav ? NAVICONS[it.id] : ICONS[it.id]); }
 function itemAttrs(it) {
   if (it.url) return `data-link="${esc(it.url)}"`;
   if (it.id === "openYt") return `data-link="https://www.youtube.com/@${esc(CFG.yt)}"`;
@@ -856,7 +856,7 @@ function applyConfig(c) {
   TG = c.tg; YT = c.yt;
   const cur = (document.querySelector(".page.on") || {}).id?.slice(2) || "posts";
   $("#navIn").innerHTML = c.tabs.filter(t => t.on).map(t =>
-    `<button data-go="${t.id}" class="${t.id === cur ? "on" : ""}"><span class="pill">${NAVICONS[t.id]}</span>${esc(t.label)}</button>`).join("");
+    `<button ${itemAttrs(t)} class="${t.id === cur ? "on" : ""}"><span class="pill">${itemIcon(t, true)}</span>${esc(t.label)}</button>`).join("");
   $("#dlist").innerHTML = c.drawer.filter(it => it.on).map(it => {
     const sep = it.id === "download" ? `<div class="sep"></div>` : it.id === "owner" ? "" : "";
     return sep + `<button class="ditem ${it.id === cur && !it.url ? "on" : ""}" ${itemAttrs(it)}>${itemIcon(it)}${esc(it.label)}</button>`;
@@ -889,11 +889,11 @@ function renderEdit() {
         <span class="oi">${itemIcon(it, key === "tabs")}</span>
         <div class="ofields">
           <input class="field" data-lbl="${key}:${i}" value="${esc(it.label)}">
-          ${it.url ? `<input class="field" data-url="${i}" inputmode="url" value="${esc(it.url)}" placeholder="لینک">` : ""}
+          ${it.url ? `<input class="field" data-url="${key}:${i}" inputmode="url" value="${esc(it.url)}" placeholder="لینک">` : ""}
         </div>
         ${key === "drawer" && it.id === "owner" ? `<span class="muted" style="font-size:11px;width:52px;text-align:center">هەمیشە</span>`
           : `<label class="swl"><span class="sw"><input type="checkbox" data-on="${key}:${i}" ${it.on ? "checked" : ""}><span></span></span><small>${it.on ? "دیارە" : "شاراوەیە"}</small></label>`}
-        ${it.url ? `<button class="xdel" data-rm="${i}">✕</button>` : ""}
+        ${it.url ? `<button class="xdel" data-rm="${key}:${i}">✕</button>` : ""}
       </div>`).join("");
   $("#p-owner").innerHTML = ownerHeader() + `
     <div class="section"><h4>🎨 ڕەنگ و شێوە</h4><div class="swatches">${sw}</div>
@@ -922,12 +922,9 @@ function renderEdit() {
     <div class="section"><h4>🔗 لینک و کەناڵەکان</h4>
       ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}
       <div class="muted" style="font-size:11px">پۆستەکانی تێلیگرام و ڤیدیۆکانی یوتیوب لە ماوەی ١٥ خولەکدا لە کەناڵە نوێیەکەوە دێن.</div></div>
-    <div class="section"><h4>⬇️ دوگمەکانی خوارەوە</h4><div class="muted" style="font-size:12px;margin-bottom:8px">ناو بگۆڕە، بە ▲▼ ڕیزیان بکە، یان بیانشارەوە.</div>${list("tabs")}</div>
+    <div class="section"><h4>⬇️ دوگمەکانی خوارەوە</h4><div class="muted" style="font-size:12px;margin-bottom:8px">ناو بگۆڕە، بە ▲▼ ڕیزیان بکە، یان بیانشارەوە.</div>${list("tabs")}${addLinkForm("tabs")}</div>
     <div class="section"><h4>☰ دوگمەکانی مینیو</h4>${list("drawer")}
-      <div class="addlink"><h4 style="margin:12px 0 8px">➕ دوگمەی لینکی نوێ (فەیسبووک، ئینستاگرام، واتسئاپ…)</h4>
-        <div class="row"><input class="field" id="nlEmoji" placeholder="😀" style="width:60px;text-align:center" maxlength="4"><input class="field" id="nlLabel" placeholder="ناوی دوگمە" style="flex:1"></div>
-        <input class="field" id="nlUrl" inputmode="url" placeholder="لینک">
-        <button class="outline" style="width:100%" id="nlAdd">➕ زیادکردن</button></div></div>
+${addLinkForm("drawer")}</div>
     <div class="section"><h4>🔒 گۆڕینی وشەی نهێنی</h4>
       <input class="field" id="ePin1" type="password" inputmode="numeric" placeholder="وشەی نهێنی نوێ" autocomplete="new-password">
       <input class="field" id="ePin2" type="password" inputmode="numeric" placeholder="دووبارەکردنەوەی وشەی نهێنی نوێ" autocomplete="new-password">
@@ -960,7 +957,7 @@ function renderEdit() {
   };
   document.querySelectorAll("[data-k]").forEach(f => f.oninput = () => { draft[f.dataset.k] = f.value.trim(); preview(); });
   document.querySelectorAll("[data-lbl]").forEach(f => f.oninput = () => { const [k, i] = f.dataset.lbl.split(":"); draft[k][i].label = f.value; preview(); });
-  document.querySelectorAll("[data-url]").forEach(f => f.oninput = () => { draft.drawer[f.dataset.url].url = fixLink(f.value); preview(); });
+  document.querySelectorAll("[data-url]").forEach(f => f.oninput = () => { const [k, i] = f.dataset.url.split(":"); draft[k][i].url = fixLink(f.value); preview(); });
   document.querySelectorAll("[data-on]").forEach(f => f.onchange = () => {
     const [k, i] = f.dataset.on.split(":"); draft[k][i].on = f.checked;
     if (k === "tabs" && !draft.tabs.some(t => t.on)) { draft.tabs[i].on = true; toast("لانیکەم یەک دوگمە دەبێت دیار بێت"); }
@@ -970,13 +967,16 @@ function renderEdit() {
     const [k, i, d] = b.dataset.mv.split(":"), a = draft[k], j = Number(i) + Number(d);
     [a[i], a[j]] = [a[j], a[i]]; preview(); renderEdit();
   });
-  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { draft.drawer.splice(Number(b.dataset.rm), 1); preview(); renderEdit(); });
-  $("#nlAdd").onclick = () => {
-    const label = $("#nlLabel").value.trim(), url = fixLink($("#nlUrl").value);
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const [k, i] = b.dataset.rm.split(":"); draft[k].splice(Number(i), 1); preview(); renderEdit(); });
+  document.querySelectorAll("[data-nladd]").forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.nladd, box = btn.closest(".addlink");
+    const label = box.querySelector(".nlLabel").value.trim(), url = fixLink(box.querySelector(".nlUrl").value), emoji = box.querySelector(".nlEmoji").value.trim();
     if (!label || !url) { toast("ناو و لینک بنووسە"); return; }
-    draft.drawer.splice(draft.drawer.findIndex(x => x.id === "download"), 0, {id: "link" + Date.now(), label, url, emoji: $("#nlEmoji").value.trim(), on: true});
+    if (k === "tabs" && draft.tabs.filter(t => t.on).length >= 6) { toast("لە خوارەوە زۆرترین ٦ دوگمە جێی دەبێتەوە — یەکێکیان بشارەوە"); return; }
+    const item = {id: "link" + Date.now(), label, url, emoji: emoji || "🔗", on: true};
+    if (k === "drawer") draft.drawer.splice(Math.max(0, draft.drawer.findIndex(x => x.id === "download")), 0, item); else draft.tabs.push(item);
     preview(); renderEdit(); toast("زیاد کرا — «پاشەکەوت بۆ هەمووان» دابگرە");
-  };
+  });
   $("#eUndo").onclick = () => { draft = null; applyConfig(CFG); renderEdit(); };
   $("#eReset").onclick = () => { if (!confirm("هەموو ڕێکخستنەکان بگەڕێنرێتەوە بۆ شێوەی بنەڕەت؟")) return;
     draft = clone(CFG_DEFAULT); draft.pin = CFG.pin; preview(); renderEdit(); };
@@ -1022,6 +1022,12 @@ async function uploadFont(file) {
     applyConfig(mergeCfg(draft)); renderEdit();
     toast("✓ فۆنتەکە دانرا — «پاشەکەوت بۆ هەمووان» دابگرە");
   } catch (e) { toast("نەنێردرا: " + e.message); }
+}
+function addLinkForm(k) {
+  return `<div class="addlink"><h4 style="margin:12px 0 8px">➕ دوگمەی لینکی نوێ ${k === "tabs" ? "بۆ خوارەوە" : "بۆ مینیو"} (فەیسبووک، ئینستاگرام، واتسئاپ…)</h4>
+    <div class="row"><input class="field nlEmoji" placeholder="😀" style="width:60px;text-align:center" maxlength="4"><input class="field nlLabel" placeholder="ناوی دوگمە" style="flex:1"></div>
+    <input class="field nlUrl" inputmode="url" placeholder="لینک">
+    <button class="outline" style="width:100%" data-nladd="${k}">➕ زیادکردن</button></div>`;
 }
 async function lockKeyWith(pin) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -1231,7 +1237,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797373657";
+const SITE_VERSION = "1797373915";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
