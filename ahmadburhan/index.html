@@ -137,7 +137,7 @@ textarea.field{min-height:130px;resize:vertical}
 .book .cv small{color:var(--muted);font-size:11px;margin-top:8px}
 .book .act{padding:10px;text-align:center;color:var(--gold);font-size:13px;font-weight:700}
 .seg{display:flex;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;gap:4px}
-.seg button{flex:1 1 40%;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:700}
+.seg button{flex:1 1 28%;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:700}
 .seg button.on{background:var(--goldfill);color:var(--night)}
 .setrow{display:flex;align-items:center;gap:12px;background:var(--cardfill);border-radius:20px;padding:16px;margin-bottom:10px}
 .setrow .t{flex:1}.setrow .t b{display:block;font-size:15px}.setrow .t small{color:var(--muted);font-size:12px;line-height:1.6}
@@ -569,7 +569,9 @@ function renderBooks() {
     el.innerHTML = `<h2 style="color:var(--gold);margin:4px 4px 14px">📚 کتێبەکان</h2><div class="shelf">
       <button class="big" style="background:linear-gradient(120deg,#8A6A26,#B8913F)" data-cat="written"><span class="ic">📖</span><span>کتێبە نووسراوەکان<small>کتێبەکانی ${esc(CFG.shortName)} بە PDF · ${n("written")} کتێب</small></span></button>
       <button class="big" style="background:linear-gradient(120deg,#1C3F8A,#2A5FC0)" data-cat="explained"><span class="ic">📚</span><span>کتێبە ڕاڤەکراوەکان<small>ئەو کتێبانەی ڕاڤەی کردوون بە PDF · ${n("explained")} کتێب</small></span></button>
-    </div>`;
+    </div>
+    <button class="tbtn m" style="width:100%;margin-top:18px;font-size:13px" id="booksManage">🔒 زیادکردن یان سڕینەوەی کتێب (خاوەن)</button>`;
+    $("#booksManage").onclick = () => { ownerTab = "books"; go("owner"); };
     return;
   }
   const list = books.filter(b => b.cat === bookCat);
@@ -590,7 +592,7 @@ function ownerHeader() {
   return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="avatar" style="width:64px;height:64px"><img src="ahmad.jpg" alt=""></div>
       <div style="flex:1"><b style="color:var(--gold);font-size:22px">پرۆفایلی خاوەن</b><div class="muted" style="font-size:12px">پۆست بنێرە، دەستکاری بکە یان بیسڕەوە</div></div></div>
     <button class="outline" style="width:100%;height:48px;margin-bottom:12px" id="chPhoto">🖼 گۆڕینی وێنەی پرۆفایل</button>
-    <div class="seg"><button class="${ownerTab === "new" ? "on" : ""}" id="segNew">📝 پۆستی نوێ</button><button class="${ownerTab === "mine" ? "on" : ""}" id="segMine">🗂 پۆستەکانم</button><button class="${ownerTab === "books" ? "on" : ""}" id="segBooks">📚 کتێبەکان</button><button class="${ownerTab === "edit" ? "on" : ""}" id="segEdit">🎨 دەستکاری گشتی</button></div>`;
+    <div class="seg"><button class="${ownerTab === "new" ? "on" : ""}" id="segNew">📝 پۆستی نوێ</button><button class="${ownerTab === "mine" ? "on" : ""}" id="segMine">🗂 پۆستەکانم</button><button class="${ownerTab === "edit" ? "on" : ""}" id="segEdit">🎨 دەستکاری گشتی</button></div>`;
 }
 function bindOwnerHeader() {
   $("#chPhoto").onclick = changePhoto;
@@ -598,7 +600,7 @@ function bindOwnerHeader() {
   $("#segNew").onclick = () => { ownerTab = "new"; renderOwner(); };
   $("#segMine").onclick = () => { ownerTab = "mine"; renderOwner(); };
   $("#segEdit").onclick = () => { ownerTab = "edit"; draft = null; renderOwner(); };
-  $("#segBooks").onclick = () => { ownerTab = "books"; renderOwner(); loadBooks().then(() => ownerTab === "books" && renderOwner()); };
+  if ($("#segBooks")) $("#segBooks").onclick = null;
 }
 function renderOwner() {
   if (ownerTab === "mine") { renderMine(); return; }
@@ -1114,7 +1116,7 @@ function renderMine() {
 // ---------- owner: books ----------
 let bookFile = null, newCat = "written";
 function renderOwnerBooks() {
-  let html = ownerHeader() + `<div class="section"><h4>📚 زیادکردنی کتێب</h4>
+  let html = ownerHeader() + `<button class="outline" style="width:100%;margin-bottom:12px" data-go="books">→ گەڕانەوە بۆ کتێبەکان</button><div class="section"><h4>📚 زیادکردنی کتێب</h4>
     <div class="seg" style="margin-bottom:10px"><button class="${newCat === "written" ? "on" : ""}" id="bcW">📖 نووسراو</button><button class="${newCat === "explained" ? "on" : ""}" id="bcE">📚 ڕاڤەکراو</button></div>
     <input class="field" id="bTitle" placeholder="ناوی کتێبەکە">
     <button class="outline" style="width:100%;height:50px;margin-bottom:8px" id="bPick">${bookFile ? "📄 " + esc(bookFile.name) + " (" + Math.round(bookFile.size / 1024 / 1024 * 10) / 10 + " MB)" : "📄 هەڵبژاردنی فایلی PDF (تا ١٥ مێگابایت)"}</button>
@@ -1227,7 +1229,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797373480";
+const SITE_VERSION = "1797373555";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
