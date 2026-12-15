@@ -544,7 +544,17 @@ $("#shareSite").onclick = () => { const u = location.href.split("#")[0];
 window.addEventListener("popstate", () => { if ($("#drawer").classList.contains("on")) closeDrawer(); });
 
 renderPosts(); badge(); loadPosts();
-window.appResume = () => { loadPosts.again = true; fetchNew(); };
+// ---------- the page updates itself when the site is changed ----------
+const SITE_VERSION = "1797352286";
+async function checkUpdate() {
+  try {
+    const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
+    if (v && v !== SITE_VERSION) location.reload();
+  } catch {}
+}
+setInterval(checkUpdate, 120000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
+window.appResume = () => { checkUpdate(); fetchNew(); };
 async function fetchNew() {
   try {
     const txt = await (await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=all`)).text();
