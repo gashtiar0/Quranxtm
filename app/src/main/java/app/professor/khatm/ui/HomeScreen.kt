@@ -112,6 +112,9 @@ fun HomeScreen(nav: Nav, perms: Perms) {
             // ---------- Khatm card ----------
             Spacer(Modifier.height(14.dp))
             KhatmCard(nav)
+            Spacer(Modifier.height(14.dp))
+            SectionTitle("کاتێک شاشە دەکەیتەوە")
+            LockModeButtons(onHifzWithoutPlan = { nav.push(Screen.Hifz) })
 
             // ---------- Contextual reminders ----------
             val period = PrayerTimes.period(now)

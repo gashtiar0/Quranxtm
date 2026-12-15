@@ -84,6 +84,54 @@ fun Quran.phraseSearch(ctx: Context, query: String, limit: Int = 30): List<Int> 
 }
 private var simpleNorm: List<List<String>>? = null
 
+// ---------- spelling correction for search ----------
+private var arVocab: HashMap<String, Int>? = null
+private val kuVocabs = HashMap<String, HashMap<String, Int>>()
+private const val KURDISH_LETTERS = "ڕڵێۆەڤپچگژیک"
+
+private fun kuNorm(w: String) = Quran.normalize(w).filter { it.isLetter() }
+
+private fun Quran.arVocab(ctx: Context): HashMap<String, Int> = arVocab ?: HashMap<String, Int>().also { m ->
+    load(ctx, "ar_simple").forEach { a -> a.split(' ').forEach { w -> val n = Words.norm(w); if (n.length >= 2) m[n] = (m[n] ?: 0) + 1 } }
+    arVocab = m
+}
+
+private fun Quran.kuVocab(ctx: Context): HashMap<String, Int> = kuVocabs.getOrPut(Prefs.translation) {
+    HashMap<String, Int>().also { m -> tr(ctx).forEach { a -> a.split(' ', '،', '.', '(', ')', ':').forEach { w -> val n = kuNorm(w); if (n.length >= 2) m[n] = (m[n] ?: 0) + 1 } } }
+}
+
+/** Closest real word: smallest edit distance, then the most common one. */
+private fun closest(word: String, vocab: Map<String, Int>): String? {
+    if (word.length < 2 || vocab.containsKey(word)) return null
+    val tol = when { word.length >= 7 -> 2; word.length >= 3 -> 1; else -> 0 }
+    if (tol == 0) return null
+    var best: String? = null; var bestD = tol + 1; var bestF = -1
+    for ((w, f) in vocab) {
+        if (kotlin.math.abs(w.length - word.length) > tol) continue
+        val d = Words.lev(word, w)
+        if (d < bestD || (d == bestD && f > bestF)) { best = w; bestD = d; bestF = f }
+    }
+    return if (bestD <= tol) best else null
+}
+
+/**
+ * Fixes spelling mistakes in a search (Arabic ayah words or Kurdish translation words).
+ * Returns the corrected query, or null when nothing needed fixing.
+ */
+fun Quran.correctQuery(ctx: Context, query: String): String? {
+    val raw = query.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+    if (raw.isEmpty() || raw.all { it.any(Char::isDigit) }) return null
+    val kurdish = query.any { it in KURDISH_LETTERS }
+    val vocab = if (kurdish) kuVocab(ctx) else arVocab(ctx)
+    var changed = false
+    val out = raw.map { w ->
+        val n = if (kurdish) kuNorm(w) else Words.norm(w)
+        val fix = closest(n, vocab)
+        if (fix != null && fix != n) { changed = true; fix } else w
+    }
+    return if (changed) out.joinToString(" ") else null
+}
+
 /** Launcher for one-shot speech input in Arabic */
 @Composable
 fun rememberVoiceInput(onText: (String) -> Unit): () -> Unit {

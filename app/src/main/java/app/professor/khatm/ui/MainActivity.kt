@@ -62,6 +62,7 @@ class Nav {
             open == "kahf" -> { Prefs.kahfDone = Prefs.today(); push(Screen.Reader(18)) }
             open == "prayer" -> { stack.clear(); tab.intValue = 3 }
             open == "read" -> openReaderAt(Prefs.position)
+            open == "hifz" -> push(Screen.Hifz)
             open.startsWith("adhkar:") -> push(Screen.AdhkarList(open.removePrefix("adhkar:")))
         }
     }

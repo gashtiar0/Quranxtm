@@ -84,7 +84,8 @@ private fun LockRoot(onClose: () -> Unit) {
     var page by remember { mutableStateOf<LockPage>(LockPage.Main) }
     BackHandler { if (page != LockPage.Main) page = LockPage.Main else onClose() }
     when (val p = page) {
-        LockPage.Main -> if (Prefs.popupStyle == 0) FloatingLock(onClose) { target ->
+        LockPage.Main -> if (Prefs.lockMode == 1) HifzLockCard(onClose, fullScreen = Prefs.popupStyle == 1)
+        else if (Prefs.popupStyle == 0) FloatingLock(onClose) { target ->
             page = when (target) {
                 is Int -> LockPage.Surah(target)
                 "recite" -> LockPage.Recite

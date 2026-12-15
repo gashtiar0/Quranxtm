@@ -73,7 +73,7 @@ object AyahOverlay {
         v.setViewTreeSavedStateRegistryOwner(o)
         val cv = ComposeView(themed)
         v.addView(cv, android.widget.FrameLayout.LayoutParams(-1, -1))
-        cv.setContent { KhatmTheme(forceDark = true) { OverlayCard(onClose = { hide(app) }, onOpenFull = {
+        cv.setContent { KhatmTheme(forceDark = true) { if (Prefs.lockMode == 1) HifzLockCard(onClose = { hide(app) }, fullScreen = false) else OverlayCard(onClose = { hide(app) }, onOpenFull = {
             hide(app)
             try { app.startActivity(Intent(app, AyahLockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
         }) } }

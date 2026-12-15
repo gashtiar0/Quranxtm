@@ -74,6 +74,8 @@ fun SettingsScreen(nav: Nav, perms: Perms) {
                     if (it) KhatmService.start(ctx) else KhatmService.stop(ctx)
                 }
                 if (Prefs.lockEnabled) {
+                    Label("کاتێک شاشە دەکەیتەوە چی پیشان بدات؟")
+                    LockModeButtons(onHifzWithoutPlan = { nav.push(Screen.Hifz) })
                     Label("کەی نیشان بدرێت؟")
                     ChipRow(listOf("دوای کردنەوەی قفڵ" to 1, "لەسەر شاشەی قفڵ" to 0, "هەردووکیان" to 2), Prefs.lockTrigger) { Prefs.lockTrigger = it }
                     Label("شێوەی نیشاندان")

@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -274,15 +275,19 @@ fun AyahRow(i: Int, arabic: String, translation: String, highlight: Boolean, hid
 fun TafsirSheet(i: Int, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val ex = LocalExtra.current
-    var tab by remember { mutableIntStateOf(0) }
     val ar = remember { Quran.ar(ctx) }
-    val text = remember(tab) {
-        when (tab) {
-            0 -> Quran.load(ctx, "ku_burhan")[i]
-            1 -> Quran.load(ctx, "ku_bamoki")[i]
-            else -> Quran.tafsir(ctx)[i]
-        }
+    var key by remember { mutableStateOf(Prefs.tafsirKey) }
+    var group by remember { mutableIntStateOf(Tafsir.find(Prefs.tafsirKey).group) }
+    var text by remember { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var retry by remember { mutableIntStateOf(0) }
+    val src = Tafsir.find(key)
+
+    LaunchedEffect(key, i, retry) {
+        text = null; failed = false
+        try { text = Tafsir.get(ctx, key, i) } catch (e: Exception) { failed = true }
     }
+
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 28.dp).verticalScroll(rememberScrollState())) {
@@ -290,9 +295,55 @@ fun TafsirSheet(i: Int, onDismiss: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(ar[i], fontFamily = QuranFont, fontSize = 22.sp, lineHeight = 42.sp)
             Spacer(Modifier.height(10.dp))
-            ChipRow(listOf("تەفسیری ئاسان" to 0, "بامۆکی" to 1, "التفسير الميسر" to 2), tab) { tab = it }
-            Spacer(Modifier.height(10.dp))
-            Text(text, fontSize = 16.sp, lineHeight = 28.sp, fontFamily = if (tab == 2) QuranFont else Vazir)
+            // language group
+            ChipRow(Tafsir.GROUPS.mapIndexed { k, g -> g to k }, group) { group = it }
+            Spacer(Modifier.height(6.dp))
+            // tafsirs of that group
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Tafsir.SOURCES.filter { it.group == group }.forEach { s ->
+                    FilterChip(
+                        selected = s.key == key,
+                        onClick = { key = s.key; Prefs.tafsirKey = s.key },
+                        label = { Text(s.name + if (!s.offline && !Tafsir.isCached(ctx, s.key, i)) " 🌐" else "", fontSize = 13.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = ex.gold.copy(alpha = 0.25f),
+                            selectedLabelColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(src.name, fontWeight = FontWeight.Bold, color = ex.gold, fontSize = 14.sp)
+            Spacer(Modifier.height(6.dp))
+            when {
+                failed -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("🌐 بۆ یەکەمجار ئەم تەفسیرە پێویستی بە ئینتەرنێتە، پاشان بێ ئینتەرنێتیش کار دەکات.",
+                        textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = { retry++ }) { Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(6.dp)); Text("هەوڵدانەوە") }
+                }
+                text == null -> Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp)); Text("خەریکی هێنانی تەفسیرە...")
+                }
+                text!!.isBlank() -> Text("ئەم تەفسیرە ئەم ئایەتەی لەگەڵ ئایەتی پێش یان دوای خۆی پێکەوە لێکداوەتەوە. ئایەتی پێشوو یان دواتر ببینە.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> {
+                    SelectionContainer {
+                        Text(text!!, fontSize = if (src.rtlArabic) 18.sp else 16.sp, lineHeight = if (src.rtlArabic) 34.sp else 28.sp,
+                            fontFamily = if (src.rtlArabic) QuranFont else Vazir)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { Khatm.copy(ctx, ar[i] + "\n\n" + text + "\n(" + Quran.ref(i) + " · " + src.name + ")") }) {
+                            Icon(Icons.Rounded.ContentCopy, null); Spacer(Modifier.width(6.dp)); Text("کۆپی")
+                        }
+                        OutlinedButton(onClick = { Khatm.share(ctx, ar[i] + "\n\n" + text + "\n(" + Quran.ref(i) + " · " + src.name + ")") }) {
+                            Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(6.dp)); Text("ناردن")
+                        }
+                    }
+                }
+            }
         }
     }
 }

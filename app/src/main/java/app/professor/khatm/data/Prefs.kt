@@ -65,6 +65,9 @@ object Prefs {
 
     // ---- Lock screen ----
     var lockEnabled by p("lockEnabled", true)
+    var lockMode by p("lockMode", 0)              // 0 = khatm (show where you stopped), 1 = hifz (memorisation)
+    var hifzLockHide by p("hifzLockHide", 2)      // hide mode for hifz reviews on the lock card
+    var tafsirKey by p("tafsirKey", "ku_burhan")
     var lockTrigger by p("lockTrigger2", 1)       // 0 = on lock screen, 1 = after unlock, 2 = both
     var ayahsPerShow by p("ayahsPerShow", 1)
     var minGapMin by p("minGapMin", 0)            // 0 = every time

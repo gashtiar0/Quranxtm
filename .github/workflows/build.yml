@@ -38,7 +38,21 @@ jobs:
             echo "KS_PASS=$PASS" >> $GITHUB_ENV
           fi
       - name: Build release APK
-        run: gradle :app:assembleRelease --stacktrace
+        shell: bash
+        run: gradle :app:assembleRelease --stacktrace 2>&1 | tee build.log
+      - name: Report build errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import re
+          try:
+              lines = open('build.log', encoding='utf-8', errors='replace').read().splitlines()
+          except FileNotFoundError:
+              lines = ['build.log missing']
+          esc = lambda s: s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          errs = [l for l in lines if re.search(r'(^e: |error:|FAILURE|What went wrong|Unresolved reference)', l)]
+          print('::error title=Errors::' + esc('\n'.join(errs[:60])[:6000]))
+          PY
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk KhatmiAsan.apk
       - uses: actions/upload-artifact@v4

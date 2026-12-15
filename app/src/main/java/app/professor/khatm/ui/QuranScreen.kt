@@ -32,14 +32,23 @@ fun QuranScreen(nav: Nav) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<Int>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
+    var fixed by remember { mutableStateOf<String?>(null) }      // spelling-corrected query
+    var usedFix by remember { mutableStateOf(false) }
     val ar = remember { Quran.ar(ctx) }
     val voice = rememberVoiceInput { query = it }
 
     LaunchedEffect(query) {
-        results = emptyList()
+        results = emptyList(); fixed = null; usedFix = false
         if (query.trim().length >= 3 && Ku.parse(query.trim()) == null) {
             searching = true; delay(350)
-            results = withContext(Dispatchers.Default) { (Quran.phraseSearch(ctx, query) + Quran.search(ctx, query)).distinct().take(200) }
+            withContext(Dispatchers.Default) {
+                val r = (Quran.phraseSearch(ctx, query) + Quran.search(ctx, query)).distinct().take(200)
+                val c = Quran.correctQuery(ctx, query)
+                if (r.isEmpty() && c != null) {
+                    results = (Quran.phraseSearch(ctx, c) + Quran.search(ctx, c)).distinct().take(200); usedFix = true
+                } else results = r
+                fixed = c
+            }
             searching = false
         }
     }
@@ -93,9 +102,21 @@ fun QuranScreen(nav: Nav) {
                     val surahs = Quran.searchSurah(query)
                     items(surahs) { s -> SurahRow(s) { nav.push(Screen.Reader(s)) } }
                     if (searching) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+                    fixed?.let { f ->
+                        item {
+                            KCard(onClick = { query = f }) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Rounded.Spellcheck, null, tint = LocalExtra.current.gold)
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(if (usedFix) "هەڵەی نووسین ڕاستکرایەوە بۆ: «$f»" else "مەبەستت «$f» بوو؟ کرتەی لێ بکە",
+                                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                }
+                            }
+                        }
+                    }
                     if (results.isNotEmpty()) {
                         item { SectionTitle("ئایەتەکان (${Ku.num(results.size)})") }
-                        items(results) { i -> AyahSnippet(i, ar[i], query) { nav.openReaderAt(i) } }
+                        items(results) { i -> AyahSnippet(i, ar[i], if (usedFix) fixed ?: query else query) { nav.openReaderAt(i) } }
                     }
                     if (surahs.isEmpty() && results.isEmpty() && !searching) item { CenterText("هیچ ئەنجامێک نەدۆزرایەوە") }
                     if (query.isEmpty()) item {
