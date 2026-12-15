@@ -322,6 +322,16 @@ const fmt = t => { const d = new Date(t), z = n => String(n).padStart(2, "0"); r
 const isVideo = l => /youtu|tiktok|vimeo|fb\.watch|facebook\.com\/.*video|instagram\.com\/(reel|tv)|\.mp4/i.test(l);
 const fixLink = l => { l = (l || "").trim(); return !l ? "" : /^[a-z][a-z0-9+.-]*:/i.test(l) ? l : "https://" + l; };
 
+const ALIGNS = [["r", "➡ ڕاست"], ["c", "⬌ ناوەڕاست"], ["l", "⬅ چەپ"]];
+const alignCss = p => "text-align:" + ({r: "right", c: "center", l: "left"}[p.align] || "start");
+const alignSeg = (id, cur) => `<label class="lbl">شوێنی نووسینەکە</label><div class="seg" id="${id}" style="margin-bottom:8px">${ALIGNS.map(([k, l]) =>
+  `<button class="${(cur || "r") === k ? "on" : ""}" data-al="${k}" style="flex:1 1 30%">${l}</button>`).join("")}</div>`;
+function bindAlign(id, set) {
+  document.querySelectorAll(`#${id} [data-al]`).forEach(b => b.onclick = () => {
+    set(b.dataset.al); document.querySelectorAll(`#${id} [data-al]`).forEach(x => x.classList.toggle("on", x === b));
+    const box = b.closest(".section"); box.querySelectorAll("textarea,input.field").forEach(f => f.style.textAlign = ({r: "right", c: "center", l: "left"})[b.dataset.al]);
+  });
+}
 async function handle(ev, live) {
   if (ev.event !== "message" || posts.some(p => p.id === ev.id)) return;
   const o = await verify(ev.message); if (!o) return;
@@ -352,8 +362,8 @@ async function handle(ev, live) {
   }
   if (o.k === "edit") {                     // the owner changed a post
     const p = posts.find(p => p.id === o.h);
-    if (p && Number(o.ts) > (p.edited || 0)) { p.title = o.t || ""; p.body = o.b || ""; p.link = o.l || ""; p.edited = Number(o.ts); store.set("posts", posts); renderPosts(); }
-    else if (!p) { const pend = store.get("pendingEdits", {}); pend[o.h] = {t: o.t, b: o.b, l: o.l, ts: Number(o.ts)}; store.set("pendingEdits", pend); }
+    if (p && Number(o.ts) > (p.edited || 0)) { p.title = o.t || ""; p.body = o.b || ""; p.link = o.l || ""; if (o.a) p.align = o.a; p.edited = Number(o.ts); store.set("posts", posts); renderPosts(); }
+    else if (!p) { const pend = store.get("pendingEdits", {}); pend[o.h] = {t: o.t, b: o.b, l: o.l, a: o.a, ts: Number(o.ts)}; store.set("pendingEdits", pend); }
     return;
   }
   if (o.k !== "post") return;
@@ -362,9 +372,9 @@ async function handle(ev, live) {
   if (o.h && att) {
     try { const buf = await (await fetch(att)).arrayBuffer(); if (await sha256(buf) === o.h) img = att; } catch {}
   }
-  const p = {id: ev.id, time: Number(o.ts) || ev.time * 1000, title: o.t || "", body: o.b || "", link: o.l || "", sound: o.snd || "", img};
+  const p = {id: ev.id, time: Number(o.ts) || ev.time * 1000, title: o.t || "", body: o.b || "", link: o.l || "", sound: o.snd || "", img, align: o.a || ""};
   const pe = store.get("pendingEdits", {})[ev.id];
-  if (pe) { p.title = pe.t || ""; p.body = pe.b || ""; p.link = pe.l || ""; p.edited = pe.ts; }
+  if (pe) { p.title = pe.t || ""; p.body = pe.b || ""; p.link = pe.l || ""; if (pe.a) p.align = pe.a; p.edited = pe.ts; }
   posts = [p, ...posts].sort((a, b) => b.time - a.time).slice(0, 100);
   store.set("posts", posts);
   renderPosts(); badge();
@@ -396,7 +406,7 @@ function renderPosts() {
     <div class="card ${isRead(p.id) ? "" : "unread"}" data-open="${esc(p.id)}">
       <div class="head"><div class="avatar" style="width:36px;height:36px"><img src="ahmad.jpg" alt=""></div>
         <div><b>${esc(CFG.name)}</b><small>${fmt(p.time)}</small></div>${isRead(p.id) ? "" : `<span class="new">نوێ</span>`}</div>
-      ${p.title ? `<h3>${esc(p.title)}</h3>` : ""}${p.body ? `<p>${esc(p.body)}</p>` : ""}
+      ${p.title ? `<h3 style="${alignCss(p)}">${esc(p.title)}</h3>` : ""}${p.body ? `<p style="${alignCss(p)}">${esc(p.body)}</p>` : ""}
       ${p.img ? `<img class="pic" src="${esc(p.img)}" alt="" onerror="this.remove()">` : ""}
       <div class="foot">${p.link ? `<button class="linkbtn" data-link="${esc(p.link)}">${isVideo(p.link) ? "▶ سەیرکردنی ڤیدیۆکە" : "🔗 کردنەوەی لینکەکە"}</button>` : ""}
         <span style="flex:1"></span><button class="linkbtn" style="color:var(--muted)" data-share="${esc(p.id)}">ناردن ⤴</button></div>
@@ -426,7 +436,7 @@ function openFull(id, fresh) {
   const p = posts.find(x => x.id === id); if (!p) return;
   $("#fTime").textContent = "پۆستی نوێ · " + fmt(p.time);
   $("#fBody").innerHTML = (p.img ? `<img src="${esc(p.img)}" alt="" onerror="this.remove()">` : "") +
-    (p.title ? `<h2>${esc(p.title)}</h2>` : "") + (p.body ? `<p>${esc(p.body)}</p>` : "");
+    (p.title ? `<h2 style="${alignCss(p)}">${esc(p.title)}</h2>` : "") + (p.body ? `<p style="${alignCss(p)}">${esc(p.body)}</p>` : "");
   const lb = $("#fLink"); lb.hidden = !p.link;
   lb.textContent = isVideo(p.link) ? "▶ سەیرکردنی ڤیدیۆکە" : "🔗 کردنەوەی لینکەکە"; lb.onclick = () => { stopSound(); window.open(fixLink(p.link), "_blank"); };
   $("#full").classList.add("on"); markRead(id); renderPosts();
@@ -543,6 +553,7 @@ function renderBooks() {
 }
 
 // ---------- owner page ----------
+let postAlign = "r";
 let draftImg = null, sound = store.get("sound", "alarm");
 const SOUNDS = [["alarm","⏰ ئەلارم"],["ring","📞 زەنگ"],["notif","🔔 ئاگاداری"],["custom","🎵 دەنگی خۆم"],["","🔇 بێ دەنگ"]];
 let ownerTab = "new";
@@ -569,6 +580,7 @@ function renderOwner() {
       <input class="field" id="oTitle" placeholder="سەردێڕ (ئارەزوومەندانە)">
       <textarea class="field" id="oBody" maxlength="2500" placeholder="دەقی پۆستەکە"></textarea>
       <input class="field" id="oLink" inputmode="url" placeholder="🔗 لینک (ئارەزوومەندانە) — یوتیوب، تێلیگرام…">
+      ${alignSeg("oAlign", postAlign)}
       <div id="oImgBox"></div>
     </div>
     <div class="section"><h4>🔊 دەنگی پۆست لەسەر مۆبایلی خەڵک</h4>
@@ -581,6 +593,7 @@ function renderOwner() {
     <button class="tbtn m" style="width:100%" id="oExit">🔒 دەرچوون لە پرۆفایل</button>
 `;
   bindOwnerHeader();
+  bindAlign("oAlign", v => postAlign = v);
   renderImg(); renderSounds();
   $("#oPlay").onclick = () => playSound(sound); $("#oStop").onclick = stopSound;
   $("#oOwn").onclick = () => pickFile("audio/*", sendOwnSound);
@@ -620,6 +633,7 @@ async function sendPost() {
   try {
     const h = draftImg ? await sha256(await draftImg.arrayBuffer()) : "";
     const o = await sign({k: "post", ts: String(Date.now()), t, b, l, snd: sound, h});
+    o.a = postAlign;
     await publish(o, draftImg, "image.jpg");
     draftImg = null; renderOwner(); toast("✓ نێردرا بۆ هەمووان");
   } catch (e) { toast("نەنێردرا: " + e.message + " — ئینتەرنێت بپشکنە"); }
@@ -1016,6 +1030,7 @@ function renderMine() {
         <input class="field" id="eTitle" placeholder="سەردێڕ" value="${esc(p.title)}">
         <textarea class="field" id="eBody" maxlength="2500" placeholder="دەقی پۆستەکە">${esc(p.body)}</textarea>
         <input class="field" id="eLink" inputmode="url" placeholder="🔗 لینک" value="${esc(p.link)}">
+        ${alignSeg("eAlign", p.align || "r")}
         <div class="row"><button class="btn gold" style="flex:1;height:48px;font-size:15px" id="eSave">✓ پاشەکەوت و ناردن</button>
         <button class="btn" style="flex:none;width:110px;height:48px;font-size:15px;background:var(--cardhi);color:var(--text)" id="eCancel">پاشگەزبوونەوە</button></div></div>`;
       continue;
@@ -1030,13 +1045,16 @@ function renderMine() {
   $("#p-owner").innerHTML = html;
   bindOwnerHeader();
   if (editing) {
+    let editAlign = (posts.find(x => x.id === editing) || {}).align || "r";
+    bindAlign("eAlign", v => editAlign = v);
     $("#eCancel").onclick = () => { editing = null; renderMine(); };
     $("#eSave").onclick = async () => {
       const btn = $("#eSave"); btn.disabled = true; btn.textContent = "دەنێردرێت…";
       try {
         const o = await sign({k: "edit", ts: String(Date.now()), t: $("#eTitle").value.trim(), b: $("#eBody").value.trim(), l: fixLink($("#eLink").value), snd: "", h: editing});
+        o.a = editAlign;
         await publish(o, null, "");
-        const p = posts.find(x => x.id === editing); Object.assign(p, {title: o.t, body: o.b, link: o.l, edited: Number(o.ts)}); store.set("posts", posts);
+        const p = posts.find(x => x.id === editing); Object.assign(p, {title: o.t, body: o.b, link: o.l, align: o.a, edited: Number(o.ts)}); store.set("posts", posts);
         editing = null; renderMine(); renderPosts(); toast("✓ دەستکاری کرا لای هەمووان");
       } catch (e) { btn.disabled = false; btn.textContent = "✓ پاشەکەوت و ناردن"; toast("نەنێردرا: " + e.message); }
     };
@@ -1163,7 +1181,7 @@ window.addEventListener("popstate", () => { if ($("#drawer").classList.contains(
 renderPosts(); badge(); loadPosts();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797372254";
+const SITE_VERSION = "1797372331";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
