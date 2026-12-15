@@ -202,6 +202,7 @@ const TG = "ahmadburhan648";
 const TG_FEED = ["https://raw.githubusercontent.com/gashtiar0/Scannertext/tgfeed/tg.json",
                  "https://cdn.jsdelivr.net/gh/gashtiar0/Scannertext@tgfeed/tg.json"];
 const $ = s => document.querySelector(s);
+const IN_APP = /[?&]app=1/.test(location.search);   // inside the Android app, the app itself pops up new posts
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- tiny storage (works even where the browser blocks it) ----------
@@ -277,7 +278,7 @@ async function handle(ev, live) {
   posts = [p, ...posts].sort((a, b) => b.time - a.time).slice(0, 100);
   store.set("posts", posts);
   renderPosts(); badge();
-  if (live) openFull(p.id, true);
+  if (live && !IN_APP) openFull(p.id, true);
 }
 
 async function loadPosts() {
@@ -502,6 +503,13 @@ $("#shareSite").onclick = () => { const u = location.href.split("#")[0];
 window.addEventListener("popstate", () => { if ($("#drawer").classList.contains("on")) closeDrawer(); });
 
 renderPosts(); badge(); loadPosts();
+window.appResume = () => { loadPosts.again = true; fetchNew(); };
+async function fetchNew() {
+  try {
+    const txt = await (await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=all`)).text();
+    for (const line of txt.split("\n")) if (line.trim()) { try { await handle(JSON.parse(line), false); } catch {} }
+  } catch {}
+}
 </script>
 </body>
 </html>
