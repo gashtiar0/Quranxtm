@@ -12,7 +12,7 @@
 :root{
   --night:#070E24; --navy:#0B1430; --card:#14204A; --cardhi:#1C2B5E;
   --gold:#E2BE6A; --golddeep:#B8913F; --text:#F3EFE4; --muted:#9AA6C8;
-  --blue:#2AABEE; --red:#E5484D;
+  --blue:#2AABEE; --red:#E5484D; --top:#1A2A63;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--navy);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}
@@ -21,7 +21,7 @@ input,textarea{font-family:inherit}
 .app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--navy);position:relative}
 /* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 10px;padding-top:calc(10px + env(safe-area-inset-top));
-  background:linear-gradient(180deg,#1A2A63,var(--navy))}
+  background:linear-gradient(180deg,var(--top),var(--navy))}
 .icon-btn{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--gold);display:grid;place-items:center;position:relative}
 .icon-btn:active{background:rgba(255,255,255,.08)}
 .icon-btn svg{width:26px;height:26px}
@@ -112,7 +112,7 @@ textarea.field{min-height:130px;resize:vertical}
 .tbtn.m{color:var(--muted);font-weight:400}
 /* full-screen post */
 .full{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,#1A2A63,var(--navy),var(--night))}
+  background:linear-gradient(180deg,var(--top),var(--navy),var(--night))}
 .full.on{display:flex}
 .full .who{display:flex;align-items:center;gap:12px;max-width:560px;width:100%;margin:0 auto}
 .full .who b{color:var(--gold);font-size:19px;display:block}
@@ -135,8 +135,8 @@ textarea.field{min-height:130px;resize:vertical}
 .book .cv b{color:var(--gold);font-size:16px;line-height:1.6}
 .book .cv small{color:var(--muted);font-size:11px;margin-top:8px}
 .book .act{padding:10px;text-align:center;color:var(--gold);font-size:13px;font-weight:700}
-.seg{display:flex;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;gap:4px}
+.seg button{flex:1 1 40%;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:700}
 .seg button.on{background:var(--gold);color:var(--night)}
 .setrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:16px;margin-bottom:10px}
 .setrow .t{flex:1}.setrow .t b{display:block;font-size:15px}.setrow .t small{color:var(--muted);font-size:12px;line-height:1.6}
@@ -144,6 +144,22 @@ textarea.field{min-height:130px;resize:vertical}
 .sw span{position:absolute;inset:0;border-radius:30px;background:#3a4677;transition:.2s;cursor:pointer}
 .sw span:before{content:"";position:absolute;width:24px;height:24px;top:3px;right:3px;border-radius:50%;background:#cfd6ea;transition:.2s}
 .sw input:checked+span{background:var(--gold)}.sw input:checked+span:before{transform:translateX(-22px);background:var(--night)}
+.lbl{display:block;font-size:12px;color:var(--muted);margin:2px 4px 4px}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swatch{height:62px;border-radius:14px;border:2px solid transparent;position:relative;padding:0;overflow:hidden}
+.swatch span{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:3px 0}
+.swatch.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--navy) inset}
+input[type=color]{width:46px;height:38px;border:0;border-radius:10px;background:transparent;padding:0}
+input[type=range]{accent-color:var(--gold)}
+.orow{display:flex;align-items:center;gap:8px;background:var(--cardhi);border-radius:16px;padding:8px;margin-bottom:8px}
+.orow.off{opacity:.55}
+.orow .arrows{display:flex;flex-direction:column;gap:2px}
+.orow .arrows button{border:0;background:var(--card);color:var(--gold);width:30px;height:24px;border-radius:8px;font-size:11px}
+.orow .arrows button:disabled{opacity:.25}
+.orow .oi{width:24px;color:var(--gold);display:grid;place-items:center}.orow .oi svg{width:22px;height:22px}
+.orow .ofields{flex:1;min-width:0}.orow .field{margin:0;padding:9px 10px;font-size:14px}.orow .ofields .field+.field{margin-top:6px}
+.xdel{border:0;background:transparent;color:var(--red);font-size:18px;width:28px}
+.savebar{position:sticky;bottom:10px;background:var(--navy);padding:10px 0 4px;z-index:5}
 .about h1{color:var(--gold);margin:16px 0 0}
 </style>
 </head>
@@ -152,7 +168,7 @@ textarea.field{min-height:130px;resize:vertical}
   <header class="top">
     <button class="icon-btn" id="menuBtn" aria-label="مینیو"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></button>
     <div class="avatar" style="width:38px;height:38px"><img src="ahmad.jpg" alt=""></div>
-    <div class="name"><b>احمد برهان</b><small>پۆست و وانەکان</small></div>
+    <div class="name"><b class="cfg-name">احمد برهان</b><small id="cfgSub">پۆست و وانەکان</small></div>
     <button class="icon-btn" id="bellBtn" aria-label="پۆستە نوێکان"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span class="badge" id="badge" hidden></span></button>
   </header>
 
@@ -166,40 +182,25 @@ textarea.field{min-height:130px;resize:vertical}
     <section class="page" id="p-about">
       <div class="about">
         <div class="avatar" style="width:150px;height:150px;margin:0 auto;padding:4px"><img src="ahmad.jpg" alt=""></div>
-        <h1>احمد برهان</h1>
-        <p style="line-height:1.8;margin:20px 0">ئەم ماڵپەڕە بۆ ئەوەیە هەر پۆست و وانەیەکی نوێی کاک احمد یەکسەر بگاتە دەستت.</p>
-        <a class="btn" style="text-decoration:none;background:#E62117;color:#fff" href="https://www.youtube.com/@ahmadburhan1380" target="_blank" rel="noopener">▶ کەناڵی یوتیوب</a>
+        <h1 class="cfg-name">احمد برهان</h1>
+        <p style="line-height:1.8;margin:20px 0;white-space:pre-wrap" id="cfgAbout"></p>
+        <a class="btn" style="text-decoration:none;background:#E62117;color:#fff" id="aboutYt" href="#" target="_blank" rel="noopener">▶ کەناڵی یوتیوب</a>
         <div style="height:10px"></div>
-        <a class="btn blue" style="text-decoration:none" href="https://t.me/ahmadburhan648" target="_blank" rel="noopener">✈️ کەناڵی تێلیگرام</a>
+        <a class="btn blue" style="text-decoration:none" id="aboutTg" href="#" target="_blank" rel="noopener">✈️ کەناڵی تێلیگرام</a>
         <div style="height:10px"></div>
         <button class="btn" style="background:transparent;border:1px solid rgba(226,190,106,.5);color:var(--gold);height:50px;font-size:15px" id="shareSite">ناردنی ماڵپەڕەکە بۆ هاوڕێکانت</button>
       </div>
     </section>
   </main>
 
-  <nav class="bottom"><div class="in">
-    <button id="tab-posts" class="on" data-go="posts"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 11v2h4v-2zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg></span>پۆستەکان</button>
-    <button id="tab-yt" data-go="yt"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></span>یوتیوب</button>
-    <button id="tab-tg" data-go="tg"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg></span>تێلیگرام</button>
-    <button id="tab-books" data-go="books"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5z"/></svg></span>کتێبەکان</button>
-  </div></nav>
+  <nav class="bottom"><div class="in" id="navIn"></div></nav>
 </div>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer">
-  <div class="hero"><img src="ahmad.jpg" alt=""><div><b>احمد برهان</b></div></div>
+  <div class="hero"><img src="ahmad.jpg" alt=""><div><b class="cfg-name">احمد برهان</b></div></div>
   <div style="height:8px"></div>
-  <button class="ditem on" data-go="posts"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>پۆستەکان</button>
-  <button class="ditem" data-go="yt"><svg viewBox="0 0 24 24" fill="#FF3D3D"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>ڤیدیۆکانی یوتیوب</button>
-  <button class="ditem" data-go="tg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>پۆستەکانی تێلیگرام</button>
-  <button class="ditem" data-go="books"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5z"/></svg>کتێبەکان</button>
-  <button class="ditem" id="openYt"><svg viewBox="0 0 24 24" fill="#FF3D3D"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>کەناڵی یوتیوب</button>
-  <button class="ditem" id="openTg"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>کەناڵی تێلیگرام</button>
-  <div class="sep"></div>
-  <button class="ditem" data-link="https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>دابەزاندنی ئەپ (ئەندرۆید)</button>
-  <button class="ditem" data-go="settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.14 7.14 0 0 0 .05-.94 7.14 7.14 0 0 0-.05-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.4 7.4 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>ڕێکخستن</button>
-  <button class="ditem" data-go="owner"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z"/></svg>پرۆفایلی خاوەن</button>
-  <button class="ditem" data-go="about"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>دەربارە</button>
+  <div id="dlist"></div>
 </aside>
 
 <!-- password -->
@@ -219,7 +220,7 @@ textarea.field{min-height:130px;resize:vertical}
 
 <!-- full-screen post -->
 <div class="full" id="full">
-  <div class="who"><div class="avatar" style="width:52px;height:52px"><img src="ahmad.jpg" alt=""></div><div><b>احمد برهان</b><small class="muted" id="fTime"></small></div></div>
+  <div class="who"><div class="avatar" style="width:52px;height:52px"><img src="ahmad.jpg" alt=""></div><div><b class="cfg-name">احمد برهان</b><small class="muted" id="fTime"></small></div></div>
   <div class="body" id="fBody"></div>
   <div class="acts">
     <button class="btn blue" id="fLink" hidden></button>
@@ -237,14 +238,14 @@ const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5rk+T5ccTEHCNoBlWLS7BZmK2EDT
 const LOCKED_KEY = "l0e4Q7VVnvZdncpb48aJcA==.eTEotKMxhUe/e+9L.W19IwqFWnDI7JUGxABHHf/3rfco43IniuC2/cGu0NWN+NhvujqWQOMrSiQEBzHQur7cRo/nZ5K5G9JpN26nfDmHl9decB9ayYpOu1+/VXOPhHhmgIaaMLq9UvFq3ipxpTBWdDCiFt2hG65fu6wGeQmFBcswbTDiWYDcKbdaEi0SIfZTEGlcdjl8GVBN87BA+plcXmAee92XEuhlUIaR0OZLBjLrgUOs8hWjmKo0BbhBv469K1kC5N6HL/i92xg/acTctgyzYSBI=";
 async function unlockKey(pin) {
   try {
-    const [salt, iv, ct] = LOCKED_KEY.split(".").map(b64d);
+    const [salt, iv, ct] = ((CFG.pin && CFG.pin.locked) || LOCKED_KEY).split(".").map(b64d);
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
     const k = await crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
     return new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv}, k, ct));
   } catch { return ""; }
 }
 const PIN_HASH = "ff3eb20a3f80b3d23c59c1e336d1f7272348840f8da3875b87039fd5ad52179f";
-const TG = "ahmadburhan648";
+let TG = "ahmadburhan648";
 const TG_FEED = ["https://raw.githubusercontent.com/gashtiar0/Scannertext/tgfeed/tg.json",
                  "https://cdn.jsdelivr.net/gh/gashtiar0/Scannertext@tgfeed/tg.json"];
 const $ = s => document.querySelector(s);
@@ -315,6 +316,12 @@ async function handle(ev, live) {
   const o = await verify(ev.message); if (!o) return;
   const att = ev.attachment && ev.attachment.url || "";
   if (o.k === "sound") { if (att) store.set("ownSound", att); return; }
+  if (o.k === "config") {                  // the owner changed the site settings
+    if (att && o.h && Number(o.ts) > Number(CFG.ts || 0)) {
+      try { const buf = await (await fetch(att)).arrayBuffer(); if (await sha256(buf) === o.h) setConfig(JSON.parse(new TextDecoder().decode(buf)), true); } catch {}
+    }
+    return;
+  }
   if (o.k === "photo") {                   // the owner changed the profile photo
     if (att && o.h && Number(o.ts) > store.get("photoTs", 0)) {
       try { const buf = await (await fetch(att)).arrayBuffer(); if (await sha256(buf) === o.h) usePhoto(buf, Number(o.ts), true); } catch {}
@@ -371,13 +378,13 @@ function renderPosts() {
   const el = $("#p-posts");
   if (!posts.length) {
     el.innerHTML = `<div class="empty"><div class="avatar" style="width:110px;height:110px;margin:0 auto"><img src="ahmad.jpg" alt=""></div>
-      <h2>بەخێربێیت 🤍</h2><p class="muted" style="padding:0 16px;line-height:1.8">هەر کاتێک کاک احمد پۆستێک بڵاو بکاتەوە، یەکسەر لەسەر شاشەت دەردەکەوێت و لێرەش دەمێنێتەوە.</p></div>`;
+      <h2>${esc(CFG.welcomeTitle)}</h2><p class="muted" style="padding:0 16px;line-height:1.8;white-space:pre-wrap">${esc(CFG.welcomeText)}</p></div>`;
     return;
   }
   el.innerHTML = posts.map(p => `
     <div class="card ${isRead(p.id) ? "" : "unread"}" data-open="${esc(p.id)}">
       <div class="head"><div class="avatar" style="width:36px;height:36px"><img src="ahmad.jpg" alt=""></div>
-        <div><b>احمد برهان</b><small>${fmt(p.time)}</small></div>${isRead(p.id) ? "" : `<span class="new">نوێ</span>`}</div>
+        <div><b>${esc(CFG.name)}</b><small>${fmt(p.time)}</small></div>${isRead(p.id) ? "" : `<span class="new">نوێ</span>`}</div>
       ${p.title ? `<h3>${esc(p.title)}</h3>` : ""}${p.body ? `<p>${esc(p.body)}</p>` : ""}
       ${p.img ? `<img class="pic" src="${esc(p.img)}" alt="" onerror="this.remove()">` : ""}
       <div class="foot">${p.link ? `<button class="linkbtn" data-link="${esc(p.link)}">${isVideo(p.link) ? "▶ سەیرکردنی ڤیدیۆکە" : "🔗 کردنەوەی لینکەکە"}</button>` : ""}
@@ -428,7 +435,7 @@ async function loadTg() {
   renderTg();
 }
 const tgHead = () => `<a class="tgbar" href="https://t.me/${TG}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-  <div style="flex:1"><b>کەناڵی تێلیگرامی کاک احمد</b><small>t.me/${TG}${tgSubs ? " · " + esc(tgSubs) + " بەشداربوو" : ""} · کرتە بکە بۆ بەشداربوون</small></div>↗</a>`;
+  <div style="flex:1"><b>کەناڵی تێلیگرامی ${esc(CFG.shortName)}</b><small>t.me/${TG}${tgSubs ? " · " + esc(tgSubs) + " بەشداربوو" : ""} · کرتە بکە بۆ بەشداربوون</small></div>↗</a>`;
 function renderTg() {
   const el = $("#p-tg");
   if (!tgPosts) { el.innerHTML = tgHead() + `<div class="center muted">🌐 پۆستەکان نەهێنران. ئینتەرنێت بپشکنە.<br><br><button class="outline" id="tgRetry">هەوڵدانەوە</button></div>`;
@@ -442,7 +449,7 @@ function renderTg() {
 }
 
 // ---------- YouTube tab ----------
-const YT = "ahmadburhan1380";
+let YT = "ahmadburhan1380";
 const YT_FEED = TG_FEED.map(u => u.replace("tg.json", "yt.json"));
 let ytData = null;
 async function loadYt() {
@@ -453,7 +460,7 @@ async function loadYt() {
 }
 const ytHead = () => `<a class="ytbar" href="https://www.youtube.com/@${YT}?sub_confirmation=1" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>
-  <div style="flex:1"><b>کەناڵی یوتیوبی کاک احمد</b><small>@${YT}${ytData && ytData.subscribers ? " · " + esc(ytData.subscribers) + " بەشداربوو" : ""} · کرتە بکە بۆ بەشداربوون</small></div>↗</a>`;
+  <div style="flex:1"><b>کەناڵی یوتیوبی ${esc(CFG.shortName)}</b><small>@${YT}${ytData && ytData.subscribers ? " · " + esc(ytData.subscribers) + " بەشداربوو" : ""} · کرتە بکە بۆ بەشداربوون</small></div>↗</a>`;
 function renderYt() {
   const el = $("#p-yt");
   if (!ytData || !ytData.videos) { el.innerHTML = ytHead() + `<div class="center muted">🌐 ڤیدیۆکان نەهێنران. ئینتەرنێت بپشکنە.<br><br><button class="outline" id="ytRetry">هەوڵدانەوە</button></div>`;
@@ -482,7 +489,7 @@ function renderSettings() {
   let html = `<h2 style="color:var(--gold);margin:4px 4px 14px">⚙️ ڕێکخستن</h2>`;
   if (IN_APP && !BRIDGE) html += `<div class="banner">بۆ ئەوەی ئەم ڕێکخستنانە لەسەر مۆبایلەکەت کار بکەن، دوایین وەشانی ئەپەکە دابمەزرێنە.<br>
     <button class="tbtn" data-link="https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk">⬇ دابەزاندنی دوایین وەشان</button></div>`;
-  html += row("sLive", "📨 پۆستی نوێ یەکسەر بێتە سەر شاشە", "کاتێک کاک احمد پۆستێک دەنێرێت، پڕ بە شاشە دەکرێتەوە. ئەگەر بیکوژێنیتەوە، پۆستەکان تەنها لێرە لە لیستەکەدا دەمێنن.", setting.live());
+  html += row("sLive", "📨 پۆستی نوێ یەکسەر بێتە سەر شاشە", "کاتێک " + CFG.shortName + " پۆستێک دەنێرێت، پڕ بە شاشە دەکرێتەوە. ئەگەر بیکوژێنیتەوە، پۆستەکان تەنها لێرە لە لیستەکەدا دەمێنن.", setting.live());
   html += row("sSound", "🔊 دەنگی پۆست", "کاتێک پۆستی نوێ دێت، دەنگ لێ بدات.", !setting.muted());
   if (BRIDGE && !BRIDGE.canPopUp()) html += `<div class="banner">بۆ ئەوەی پۆست خۆی بێتە سەر شاشە، ڕێگە بدە بە «پیشاندان لەسەر ئەپەکانی تر».<br><button class="tbtn" id="sPerm">ڕێگەدان</button></div>`;
   $("#p-settings").innerHTML = html;
@@ -510,7 +517,7 @@ function renderBooks() {
   if (!bookCat) {
     const n = c => books.filter(b => b.cat === c).length;
     el.innerHTML = `<h2 style="color:var(--gold);margin:4px 4px 14px">📚 کتێبەکان</h2><div class="shelf">
-      <button class="big" style="background:linear-gradient(120deg,#8A6A26,#B8913F)" data-cat="written"><span class="ic">📖</span><span>کتێبە نووسراوەکان<small>کتێبەکانی کاک احمد بە PDF · ${n("written")} کتێب</small></span></button>
+      <button class="big" style="background:linear-gradient(120deg,#8A6A26,#B8913F)" data-cat="written"><span class="ic">📖</span><span>کتێبە نووسراوەکان<small>کتێبەکانی ${esc(CFG.shortName)} بە PDF · ${n("written")} کتێب</small></span></button>
       <button class="big" style="background:linear-gradient(120deg,#1C3F8A,#2A5FC0)" data-cat="explained"><span class="ic">📚</span><span>کتێبە ڕاڤەکراوەکان<small>ئەو کتێبانەی ڕاڤەی کردوون بە PDF · ${n("explained")} کتێب</small></span></button>
     </div>`;
     return;
@@ -519,7 +526,7 @@ function renderBooks() {
   el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
       <button class="icon-btn" data-cat="" aria-label="گەڕانەوە" style="background:var(--card)">→</button>
       <h2 style="color:var(--gold);margin:0;font-size:19px">${CATS[bookCat]}</h2></div>` +
-    (list.length ? `<div class="books">${list.map(b => `<div class="book" data-book="${esc(b.id)}"><div class="cv"><b>${esc(b.title)}</b><small>احمد برهان</small></div>
+    (list.length ? `<div class="books">${list.map(b => `<div class="book" data-book="${esc(b.id)}"><div class="cv"><b>${esc(b.title)}</b><small>${esc(CFG.name)}</small></div>
       <div class="act">📄 خوێندنەوە / دابەزاندن</div></div>`).join("")}</div>`
       : `<div class="center muted">هێشتا هیچ کتێبێک لێرە نییە.</div>`);
 }
@@ -532,18 +539,20 @@ function ownerHeader() {
   return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="avatar" style="width:64px;height:64px"><img src="ahmad.jpg" alt=""></div>
       <div style="flex:1"><b style="color:var(--gold);font-size:22px">پرۆفایلی خاوەن</b><div class="muted" style="font-size:12px">پۆست بنێرە، دەستکاری بکە یان بیسڕەوە</div></div></div>
     <button class="outline" style="width:100%;height:48px;margin-bottom:12px" id="chPhoto">🖼 گۆڕینی وێنەی پرۆفایل</button>
-    <div class="seg"><button class="${ownerTab === "new" ? "on" : ""}" id="segNew">📝 پۆستی نوێ</button><button class="${ownerTab === "mine" ? "on" : ""}" id="segMine">🗂 پۆستەکانم</button><button class="${ownerTab === "books" ? "on" : ""}" id="segBooks">📚 کتێبەکان</button></div>`;
+    <div class="seg"><button class="${ownerTab === "new" ? "on" : ""}" id="segNew">📝 پۆستی نوێ</button><button class="${ownerTab === "mine" ? "on" : ""}" id="segMine">🗂 پۆستەکانم</button><button class="${ownerTab === "books" ? "on" : ""}" id="segBooks">📚 کتێبەکان</button><button class="${ownerTab === "edit" ? "on" : ""}" id="segEdit">🎨 دەستکاری گشتی</button></div>`;
 }
 function bindOwnerHeader() {
   $("#chPhoto").onclick = changePhoto;
   applyPhoto();
   $("#segNew").onclick = () => { ownerTab = "new"; renderOwner(); };
   $("#segMine").onclick = () => { ownerTab = "mine"; renderOwner(); };
+  $("#segEdit").onclick = () => { ownerTab = "edit"; draft = null; renderOwner(); };
   $("#segBooks").onclick = () => { ownerTab = "books"; renderOwner(); loadBooks().then(() => ownerTab === "books" && renderOwner()); };
 }
 function renderOwner() {
   if (ownerTab === "mine") { renderMine(); return; }
   if (ownerTab === "books") { renderOwnerBooks(); return; }
+  if (ownerTab === "edit") { renderEdit(); return; }
   $("#p-owner").innerHTML = ownerHeader() + `
     <div class="section"><h4>📝 پۆستی نوێ</h4>
       <input class="field" id="oTitle" placeholder="سەردێڕ (ئارەزوومەندانە)">
@@ -665,6 +674,198 @@ async function changePhoto() {
   });
 }
 
+// ---------- site settings (the owner can change everything from «دەستکاری گشتی») ----------
+const ICONS = {"posts": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z\"/></svg>", "yt": "<svg viewBox=\"0 0 24 24\" fill=\"#FF3D3D\"><path d=\"M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z\"/></svg>", "tg": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z\"/></svg>", "books": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5z\"/></svg>", "openYt": "<svg viewBox=\"0 0 24 24\" fill=\"#FF3D3D\"><path d=\"M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z\"/></svg>", "openTg": "<svg viewBox=\"0 0 24 24\" fill=\"#2AABEE\"><path d=\"M2 21l21-9L2 3v7l15 2-15 2z\"/></svg>", "download": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z\"/></svg>", "settings": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M19.14 12.94a7.14 7.14 0 0 0 .05-.94 7.14 7.14 0 0 0-.05-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.4 7.4 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z\"/></svg>", "owner": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z\"/></svg>", "about": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z\"/></svg>"};
+const NAVICONS = {"posts": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M18 11v2h4v-2zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z\"/></svg>", "yt": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z\"/></svg>", "tg": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z\"/></svg>", "books": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5z\"/></svg>"};
+const LINK_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg>';
+const PAGES = ["posts", "yt", "tg", "books"];                 // can be bottom tabs
+const ITEM_DEFAULT = {
+  posts: "پۆستەکان", yt: "یوتیوب", tg: "تێلیگرام", books: "کتێبەکان",
+  openYt: "کەناڵی یوتیوب", openTg: "کەناڵی تێلیگرام", download: "دابەزاندنی ئەپ (ئەندرۆید)",
+  settings: "ڕێکخستن", owner: "پرۆفایلی خاوەن", about: "دەربارە"
+};
+const THEMES = {
+  navy:   {name: "شین و ئاڵتوونی", night: "#070E24", navy: "#0B1430", card: "#14204A", cardhi: "#1C2B5E", top: "#1A2A63", gold: "#E2BE6A", golddeep: "#B8913F", text: "#F3EFE4", muted: "#9AA6C8"},
+  green:  {name: "سەوزی ئیسلامی", night: "#04140E", navy: "#082019", card: "#0F3327", cardhi: "#164233", top: "#0F4A37", gold: "#E2BE6A", golddeep: "#B8913F", text: "#F1EFE6", muted: "#9DBAAE"},
+  black:  {name: "ڕەش و ئاڵتوونی", night: "#000000", navy: "#0A0A0A", card: "#171717", cardhi: "#232323", top: "#1E1A12", gold: "#D9B35B", golddeep: "#A8852F", text: "#F5F1E6", muted: "#A8A29A"},
+  brown:  {name: "قاوەیی کتێبخانە", night: "#140C06", navy: "#1E130A", card: "#2C1D10", cardhi: "#3A2716", top: "#4A3018", gold: "#E8C27A", golddeep: "#B8913F", text: "#F6EEDF", muted: "#C2AE93"},
+  purple: {name: "مۆری شەو", night: "#0E0718", navy: "#160C26", card: "#22143A", cardhi: "#2D1B4C", top: "#3A2366", gold: "#E7C873", golddeep: "#B8913F", text: "#F3EEF8", muted: "#B3A6CC"},
+  light:  {name: "ڕووناک", night: "#E9E4D8", navy: "#F6F2E9", card: "#FFFFFF", cardhi: "#EFE8D8", top: "#FFFFFF", gold: "#9A7424", golddeep: "#7A5A16", text: "#1F1A12", muted: "#6E665A"},
+};
+const CFG_DEFAULT = {
+  ts: 0, theme: "navy", accent: "", scale: 1,
+  name: "احمد برهان", shortName: "کاک احمد", subtitle: "پۆست و وانەکان",
+  welcomeTitle: "بەخێربێیت 🤍",
+  welcomeText: "هەر کاتێک کاک احمد پۆستێک بڵاو بکاتەوە، یەکسەر لەسەر شاشەت دەردەکەوێت و لێرەش دەمێنێتەوە.",
+  aboutText: "ئەم ماڵپەڕە بۆ ئەوەیە هەر پۆست و وانەیەکی نوێی کاک احمد یەکسەر بگاتە دەستت.",
+  tg: "ahmadburhan648", yt: "ahmadburhan1380",
+  appLink: "https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk",
+  tabs: PAGES.map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
+  drawer: ["posts", "yt", "tg", "books", "openYt", "openTg", "download", "settings", "owner", "about"].map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
+  pin: null
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+function mergeCfg(c) {
+  const out = Object.assign(clone(CFG_DEFAULT), c || {});
+  // make sure every built-in item is listed once (new ones added later appear too)
+  for (const key of ["tabs", "drawer"]) {
+    const ids = key === "tabs" ? PAGES : Object.keys(ITEM_DEFAULT);
+    out[key] = (out[key] || []).filter(it => it && (ids.includes(it.id) || (key === "drawer" && it.url)));
+    for (const id of ids) if (!out[key].some(it => it.id === id)) out[key].push({id, label: ITEM_DEFAULT[id], on: key === "tabs" || id !== "x"});
+  }
+  out.drawer.forEach(it => { if (it.id === "owner") it.on = true; });   // the owner can always get back in
+  if (!out.tabs.some(t => t.on)) out.tabs[0].on = true;
+  return out;
+}
+let CFG = mergeCfg(store.get("cfg", null));
+
+function itemIcon(it, nav) { return it.url ? (it.emoji ? `<span style="font-size:20px;width:22px;text-align:center">${esc(it.emoji)}</span>` : LINK_ICON) : (nav ? NAVICONS[it.id] : ICONS[it.id]); }
+function itemAttrs(it) {
+  if (it.url) return `data-link="${esc(it.url)}"`;
+  if (it.id === "openYt") return `data-link="https://www.youtube.com/@${esc(CFG.yt)}"`;
+  if (it.id === "openTg") return `data-link="https://t.me/${esc(CFG.tg)}"`;
+  if (it.id === "download") return `data-link="${esc(CFG.appLink)}"`;
+  return `data-go="${it.id}"`;
+}
+function applyConfig(c) {
+  const th = THEMES[c.theme] || THEMES.navy, r = document.documentElement.style;
+  for (const [k, v] of Object.entries(th)) if (k !== "name") r.setProperty("--" + k, v);
+  if (c.accent) r.setProperty("--gold", c.accent);
+  document.documentElement.style.zoom = c.scale || 1;
+  document.querySelector('meta[name="theme-color"]').content = th.navy;
+  document.title = c.name;
+  document.querySelectorAll(".cfg-name").forEach(e => e.textContent = c.name);
+  $("#cfgSub").textContent = c.subtitle;
+  $("#cfgAbout").textContent = c.aboutText;
+  $("#aboutYt").href = "https://www.youtube.com/@" + c.yt;
+  $("#aboutTg").href = "https://t.me/" + c.tg;
+  TG = c.tg; YT = c.yt;
+  const cur = (document.querySelector(".page.on") || {}).id?.slice(2) || "posts";
+  $("#navIn").innerHTML = c.tabs.filter(t => t.on).map(t =>
+    `<button data-go="${t.id}" class="${t.id === cur ? "on" : ""}"><span class="pill">${NAVICONS[t.id]}</span>${esc(t.label)}</button>`).join("");
+  $("#dlist").innerHTML = c.drawer.filter(it => it.on).map(it => {
+    const sep = it.id === "download" ? `<div class="sep"></div>` : it.id === "owner" ? "" : "";
+    return sep + `<button class="ditem ${it.id === cur && !it.url ? "on" : ""}" ${itemAttrs(it)}>${itemIcon(it)}${esc(it.label)}</button>`;
+  }).join("");
+  if (typeof renderPosts === "function") renderPosts();
+}
+function setConfig(c, save) { CFG = mergeCfg(c); if (save) store.set("cfg", CFG); applyConfig(CFG); }
+applyConfig(CFG);
+(async () => {          // newest settings saved for everyone
+  try {
+    const c = await (await fetch(PHOTO_URL + "config.json?t=" + Date.now())).json();
+    if (Number(c.ts) > Number(CFG.ts || 0)) setConfig(c, true);
+  } catch {}
+})();
+
+// ---------- owner: general edit ----------
+let draft = null;
+const firstVisiblePage = () => (CFG.tabs.find(t => t.on) || {id: "posts"}).id;
+function renderEdit() {
+  if (!draft) draft = clone(CFG);
+  const D = draft;
+  const sw = Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${D.theme === k ? "on" : ""}" data-theme="${k}" title="${t.name}"
+      style="background:linear-gradient(135deg,${t.top},${t.card} 55%,${t.gold})"><span>${t.name}</span></button>`).join("");
+  const txt = (key, label, multi) => `<label class="lbl">${label}</label>` + (multi
+      ? `<textarea class="field" data-k="${key}" style="min-height:90px">${esc(D[key])}</textarea>`
+      : `<input class="field" data-k="${key}" value="${esc(D[key])}">`);
+  const list = key => D[key].map((it, i) => `
+      <div class="orow ${it.on ? "" : "off"}">
+        <div class="arrows"><button data-mv="${key}:${i}:-1" ${i === 0 ? "disabled" : ""}>▲</button><button data-mv="${key}:${i}:1" ${i === D[key].length - 1 ? "disabled" : ""}>▼</button></div>
+        <span class="oi">${itemIcon(it, key === "tabs")}</span>
+        <div class="ofields">
+          <input class="field" data-lbl="${key}:${i}" value="${esc(it.label)}">
+          ${it.url ? `<input class="field" data-url="${i}" inputmode="url" value="${esc(it.url)}" placeholder="لینک">` : ""}
+        </div>
+        ${key === "drawer" && it.id === "owner" ? `<span class="muted" style="font-size:11px;width:52px;text-align:center">هەمیشە</span>`
+          : `<span class="sw"><input type="checkbox" data-on="${key}:${i}" ${it.on ? "checked" : ""}><span></span></span>`}
+        ${it.url ? `<button class="xdel" data-rm="${i}">✕</button>` : ""}
+      </div>`).join("");
+  $("#p-owner").innerHTML = ownerHeader() + `
+    <div class="section"><h4>🎨 ڕەنگ و شێوە</h4><div class="swatches">${sw}</div>
+      <div class="row" style="align-items:center;margin-top:12px"><label class="lbl" style="margin:0;flex:1">ڕەنگی سەرەکی (ئارەزوومەندانە)</label>
+        <input type="color" id="eAccent" value="${D.accent || (THEMES[D.theme] || THEMES.navy).gold}"><button class="chip" id="eAccentX">بنەڕەت</button></div></div>
+    <div class="section"><h4>🔠 قەبارەی نووسین و دوگمەکان</h4>
+      <div class="row" style="align-items:center"><span>ا</span><input type="range" id="eScale" min="0.85" max="1.3" step="0.05" value="${D.scale}" style="flex:1"><span style="font-size:22px">ا</span>
+      <b id="eScaleV" style="width:48px;text-align:center">${Math.round(D.scale * 100)}٪</b></div></div>
+    <div class="section"><h4>✏️ دەقەکان</h4>
+      ${txt("name", "ناو")}${txt("shortName", "ناوی کورت (لە ڕستەکاندا)")}${txt("subtitle", "دێڕی ژێر ناو")}
+      ${txt("welcomeTitle", "سەردێڕی بەخێرهاتن")}${txt("welcomeText", "دەقی بەخێرهاتن", 1)}${txt("aboutText", "دەقی دەربارە", 1)}</div>
+    <div class="section"><h4>🔗 لینک و کەناڵەکان</h4>
+      ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}
+      <div class="muted" style="font-size:11px">پۆستەکانی تێلیگرام و ڤیدیۆکانی یوتیوب لە ماوەی ١٥ خولەکدا لە کەناڵە نوێیەکەوە دێن.</div></div>
+    <div class="section"><h4>⬇️ دوگمەکانی خوارەوە</h4><div class="muted" style="font-size:12px;margin-bottom:8px">ناو بگۆڕە، بە ▲▼ ڕیزیان بکە، یان بیانشارەوە.</div>${list("tabs")}</div>
+    <div class="section"><h4>☰ دوگمەکانی مینیو</h4>${list("drawer")}
+      <div class="addlink"><h4 style="margin:12px 0 8px">➕ دوگمەی لینکی نوێ (فەیسبووک، ئینستاگرام، واتسئاپ…)</h4>
+        <div class="row"><input class="field" id="nlEmoji" placeholder="😀" style="width:60px;text-align:center" maxlength="4"><input class="field" id="nlLabel" placeholder="ناوی دوگمە" style="flex:1"></div>
+        <input class="field" id="nlUrl" inputmode="url" placeholder="لینک">
+        <button class="outline" style="width:100%" id="nlAdd">➕ زیادکردن</button></div></div>
+    <div class="section"><h4>🔒 گۆڕینی وشەی نهێنی</h4>
+      <input class="field" id="ePin1" type="password" inputmode="numeric" placeholder="وشەی نهێنی نوێ" autocomplete="new-password">
+      <input class="field" id="ePin2" type="password" inputmode="numeric" placeholder="دووبارەکردنەوەی وشەی نهێنی نوێ" autocomplete="new-password">
+      <div class="muted" style="font-size:11px">ئەگەر بەتاڵ بێت، وشەی نهێنی ناگۆڕێت.</div></div>
+    <div class="savebar"><button class="btn gold" id="eSave">✓ پاشەکەوت بۆ هەمووان</button>
+      <div class="row" style="margin-top:8px"><button class="chip" style="flex:1" id="eUndo">↺ گۆڕانکارییەکان هەڵبوەشێنەوە</button><button class="chip" style="flex:1" id="eReset">شێوەی بنەڕەت</button></div></div>`;
+  bindOwnerHeader();
+  const preview = () => applyConfig(mergeCfg(draft));
+  document.querySelectorAll("[data-theme]").forEach(b => b.onclick = () => { draft.theme = b.dataset.theme; draft.accent = ""; preview(); renderEdit(); });
+  $("#eAccent").oninput = e => { draft.accent = e.target.value; preview(); };
+  $("#eAccentX").onclick = () => { draft.accent = ""; preview(); renderEdit(); };
+  $("#eScale").oninput = e => { draft.scale = Number(e.target.value); $("#eScaleV").textContent = Math.round(draft.scale * 100) + "٪"; };
+  $("#eScale").onchange = () => preview();
+  document.querySelectorAll("[data-k]").forEach(f => f.oninput = () => { draft[f.dataset.k] = f.value.trim(); preview(); });
+  document.querySelectorAll("[data-lbl]").forEach(f => f.oninput = () => { const [k, i] = f.dataset.lbl.split(":"); draft[k][i].label = f.value; preview(); });
+  document.querySelectorAll("[data-url]").forEach(f => f.oninput = () => { draft.drawer[f.dataset.url].url = fixLink(f.value); preview(); });
+  document.querySelectorAll("[data-on]").forEach(f => f.onchange = () => {
+    const [k, i] = f.dataset.on.split(":"); draft[k][i].on = f.checked;
+    if (k === "tabs" && !draft.tabs.some(t => t.on)) { draft.tabs[i].on = true; toast("لانیکەم یەک دوگمە دەبێت دیار بێت"); }
+    preview(); renderEdit();
+  });
+  document.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const [k, i, d] = b.dataset.mv.split(":"), a = draft[k], j = Number(i) + Number(d);
+    [a[i], a[j]] = [a[j], a[i]]; preview(); renderEdit();
+  });
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { draft.drawer.splice(Number(b.dataset.rm), 1); preview(); renderEdit(); });
+  $("#nlAdd").onclick = () => {
+    const label = $("#nlLabel").value.trim(), url = fixLink($("#nlUrl").value);
+    if (!label || !url) { toast("ناو و لینک بنووسە"); return; }
+    draft.drawer.splice(draft.drawer.findIndex(x => x.id === "download"), 0, {id: "link" + Date.now(), label, url, emoji: $("#nlEmoji").value.trim(), on: true});
+    preview(); renderEdit(); toast("زیاد کرا — «پاشەکەوت بۆ هەمووان» دابگرە");
+  };
+  $("#eUndo").onclick = () => { draft = null; applyConfig(CFG); renderEdit(); };
+  $("#eReset").onclick = () => { if (!confirm("هەموو ڕێکخستنەکان بگەڕێنرێتەوە بۆ شێوەی بنەڕەت؟")) return;
+    draft = clone(CFG_DEFAULT); draft.pin = CFG.pin; preview(); renderEdit(); };
+  $("#eSave").onclick = saveConfig;
+}
+async function lockKeyWith(pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["encrypt"]);
+  const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, k, new TextEncoder().encode(store.get("ownerKey", "")));
+  return [salt, iv, ct].map(b64e).join(".");
+}
+async function saveConfig() {
+  const btn = $("#eSave");
+  const p1 = Posts_latin($("#ePin1").value), p2 = Posts_latin($("#ePin2").value);
+  if (p1 || p2) {
+    if (p1 !== p2) { toast("وشە نهێنییە نوێیەکان وەک یەک نین"); return; }
+    if (p1.length < 4) { toast("وشەی نهێنی دەبێت لانیکەم ٤ پیت یان ژمارە بێت"); return; }
+  }
+  btn.disabled = true; btn.textContent = "دەنێردرێت…";
+  try {
+    const c = mergeCfg(draft);
+    if (p1) c.pin = {hash: await sha256("post-pin:" + p1), locked: await lockKeyWith(p1)};
+    c.ts = Date.now();
+    const blob = new Blob([JSON.stringify(c)], {type: "application/json"});
+    const o = await sign({k: "config", ts: String(c.ts), t: "", b: "", l: "", snd: "", h: await sha256(await blob.arrayBuffer())});
+    await publish(o, blob, "config.json");
+    draft = null; setConfig(c, true); renderEdit();
+    toast(p1 ? "✓ پاشەکەوت کرا — وشەی نهێنی گۆڕا" : "✓ پاشەکەوت کرا بۆ هەمووان");
+  } catch (e) { toast("نەنێردرا: " + e.message); }
+  btn.disabled = false; btn.textContent = "✓ پاشەکەوت بۆ هەمووان";
+}
+const Posts_latin = v => v.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
+
 // ---------- owner: my posts (edit / delete) ----------
 let editing = null;
 function renderMine() {
@@ -766,26 +967,24 @@ function go(page) {
   document.querySelectorAll(".page").forEach(e => e.classList.toggle("on", e.id === "p-" + page));
   document.querySelectorAll(".ditem[data-go]").forEach(e => e.classList.toggle("on", e.dataset.go === page));
   document.querySelectorAll("nav.bottom button").forEach(e => e.classList.toggle("on", e.dataset.go === page));
-  $("nav.bottom").style.display = ["posts", "tg", "yt", "books"].includes(page) ? "" : "none";
+  $("nav.bottom").style.display = PAGES.includes(page) ? "" : "none";
   if (page === "tg") loadTg();
   if (page === "yt") loadYt();
   if (page === "settings") renderSettings();
   if (page === "books") { renderBooks(); loadBooks(); }
   if (page === "owner") renderOwner();
-  if (page !== "owner") ownerOpen = false;
+  if (page !== "owner") { ownerOpen = false; if (draft) { draft = null; applyConfig(CFG); } }
   scrollTo(0, 0);
 }
 let ownerOpen = false;
 const openDrawer = () => { $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); };
 const closeDrawer = () => { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); };
 $("#menuBtn").onclick = openDrawer; $("#scrim").onclick = closeDrawer;
-$("#openTg").onclick = () => window.open("https://t.me/" + TG, "_blank");
-$("#openYt").onclick = () => window.open("https://www.youtube.com/@" + YT, "_blank");
 $("#bellBtn").onclick = () => { go("posts"); posts.forEach(p => markRead(p.id)); renderPosts(); };
 $("#pinOk").onclick = async () => {
   const pin = $("#pin").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
   $("#dPin").classList.remove("on");
-  if (await sha256("post-pin:" + pin) !== PIN_HASH) { toast("❌ کۆدەکە هەڵەیە"); return; }
+  if (await sha256("post-pin:" + pin) !== ((CFG.pin && CFG.pin.hash) || PIN_HASH)) { toast("❌ کۆدەکە هەڵەیە"); return; }
   // the password alone is enough: it unlocks the owner's key
   if (!store.get("ownerKey", "")) { const k = await unlockKey(pin); if (k) store.set("ownerKey", k); }
   if (store.get("ownerKey", "")) { ownerOpen = true; go("owner"); } else toast("هەڵەیەک ڕوویدا — دووبارە هەوڵ بدەوە");
@@ -819,12 +1018,13 @@ document.addEventListener("click", e => {
   }
 }, true);
 $("#shareSite").onclick = () => { const u = location.href.split("#")[0];
-  if (navigator.share) navigator.share({title: "احمد برهان", url: u}).catch(() => {}); else navigator.clipboard.writeText(u).then(() => toast("لینکەکە کۆپی کرا")); };
+  if (navigator.share) navigator.share({title: CFG.name, url: u}).catch(() => {}); else navigator.clipboard.writeText(u).then(() => toast("لینکەکە کۆپی کرا")); };
 window.addEventListener("popstate", () => { if ($("#drawer").classList.contains("on")) closeDrawer(); });
 
 renderPosts(); badge(); loadPosts();
+if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797369121";
+const SITE_VERSION = "1797370909";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
