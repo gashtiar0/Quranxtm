@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1430">
+<title>ئەحمەد بورهان</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<style>
+:root{
+  --night:#070E24; --navy:#0B1430; --card:#14204A; --cardhi:#1C2B5E;
+  --gold:#E2BE6A; --golddeep:#B8913F; --text:#F3EFE4; --muted:#9AA6C8;
+  --blue:#2AABEE; --red:#E5484D;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--navy);position:relative}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 10px;padding-top:calc(10px + env(safe-area-inset-top));
+  background:linear-gradient(180deg,#1A2A63,var(--navy))}
+.icon-btn{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--gold);display:grid;place-items:center;position:relative}
+.icon-btn:active{background:rgba(255,255,255,.08)}
+.icon-btn svg{width:26px;height:26px}
+.avatar{border-radius:50%;padding:2px;background:conic-gradient(var(--gold),var(--golddeep),var(--gold),#fff,var(--gold));flex:none}
+.avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--navy)}
+.top .name{flex:1;min-width:0}
+.top .name b{display:block;font-size:18px}
+.top .name small{color:var(--muted);font-size:11px}
+.badge{position:absolute;top:2px;left:2px;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:20px;padding:1px 5px;min-width:16px;text-align:center}
+/* pages */
+main{flex:1;padding:14px 14px 90px}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border-radius:22px;overflow:hidden;margin-bottom:12px;border:1px solid transparent}
+.card.unread{border-color:rgba(226,190,106,.6)}
+.card .head{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
+.card .head b{font-size:14px}.card .head small{display:block;color:var(--muted);font-size:11px}
+.new{background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;margin-inline-start:auto}
+.card h3{color:var(--gold);font-size:17px;margin:10px 14px 0}
+.card p{font-size:15px;line-height:1.75;margin:6px 14px 0;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.card .pic{display:block;width:100%;height:220px;object-fit:cover;margin-top:10px;background:var(--cardhi)}
+.card .foot{display:flex;align-items:center;padding:4px 8px 6px;gap:4px}
+.linkbtn{border:0;background:transparent;color:var(--blue);font-size:14px;padding:8px;display:flex;align-items:center;gap:6px}
+.muted{color:var(--muted)}
+.banner{background:rgba(229,72,77,.18);border:1px solid rgba(229,72,77,.5);border-radius:22px;padding:14px;margin-bottom:12px;font-size:14px}
+.empty{text-align:center;padding-top:40px}
+.empty h2{color:var(--gold);margin:16px 0 4px}
+.tgbar{display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;background:linear-gradient(90deg,#2AABEE,#1C7FC0);color:#fff;margin-bottom:12px;text-decoration:none}
+.tgbar b{display:block}.tgbar small{opacity:.85;font-size:12px}
+.tgcard{cursor:pointer}
+.tgcard .meta{display:flex;align-items:center;gap:6px;padding:10px 14px;color:var(--muted);font-size:12px}
+.tgcard .meta .go{margin-inline-start:auto;color:var(--blue);font-weight:700;font-size:13px}
+.center{text-align:center;padding:30px}
+.spinner{width:28px;height:28px;border:3px solid rgba(226,190,106,.25);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.outline{border:1px solid rgba(226,190,106,.5);background:transparent;color:var(--gold);border-radius:14px;padding:10px 18px;font-size:14px}
+/* bottom nav */
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:center;background:var(--night);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .in{display:flex;width:100%;max-width:560px}
+nav.bottom button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:13px}
+nav.bottom button .pill{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+nav.bottom button svg{width:24px;height:24px}
+nav.bottom button.on{color:var(--gold)}
+nav.bottom button.on .pill{background:var(--gold);color:var(--night)}
+/* drawer (opens from the right) */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:300px;max-width:85vw;background:var(--night);z-index:41;transform:translateX(100%);transition:transform .28s ease;overflow-y:auto;border-radius:24px 0 0 24px}
+.drawer.on{transform:none}
+.drawer .hero{position:relative;height:250px}
+.drawer .hero img{width:100%;height:100%;object-fit:cover;display:block}
+.drawer .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(7,14,36,.55),var(--night))}
+.drawer .hero div{position:absolute;bottom:16px;right:18px;z-index:1}
+.drawer .hero b{color:var(--gold);font-size:24px;display:block}
+.drawer .hero small{font-size:13px;opacity:.85}
+.ditem{display:flex;align-items:center;gap:14px;margin:2px 10px;padding:13px 16px;border-radius:30px;color:var(--text);background:transparent;border:0;width:calc(100% - 20px);font-size:15px;text-align:right}
+.ditem svg{width:22px;height:22px;color:var(--gold);flex:none}
+.ditem.on{background:var(--gold);color:var(--night);font-weight:700}.ditem.on svg{color:var(--night)}
+.sep{height:1px;background:rgba(226,190,106,.15);margin:8px 16px}
+/* owner */
+.section{background:var(--card);border-radius:22px;padding:14px;margin-bottom:14px}
+.section h4{color:var(--gold);margin:0 0 10px;font-size:15px}
+.field{width:100%;background:transparent;border:1px solid #4a5a8c;border-radius:12px;color:var(--text);padding:12px 14px;font-size:15px;margin-bottom:8px;outline:none}
+.field:focus{border-color:var(--gold)}
+textarea.field{min-height:130px;resize:vertical}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{border:1px solid #4a5a8c;background:transparent;color:var(--text);border-radius:10px;padding:7px 12px;white-space:nowrap;font-size:13px}
+.chip.on{background:var(--gold);color:var(--night);border-color:var(--gold);font-weight:700}
+.btn{width:100%;border:0;border-radius:18px;height:56px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.gold{background:var(--gold);color:var(--night)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.5}
+.preview{position:relative;margin-bottom:8px}
+.preview img{width:100%;height:200px;object-fit:cover;border-radius:16px;display:block}
+.preview button{position:absolute;top:6px;left:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(7,14,36,.7);color:#fff;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+/* dialogs */
+.dlg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px}
+.dlg.on{display:flex}
+.dlg .box{background:var(--card);border-radius:28px;padding:22px;width:100%;max-width:380px}
+.dlg h3{margin:0 0 10px}
+.dlg .acts{display:flex;justify-content:flex-start;gap:8px;margin-top:6px}
+.tbtn{border:0;background:transparent;color:var(--gold);font-weight:700;font-size:15px;padding:8px 10px}
+.tbtn.m{color:var(--muted);font-weight:400}
+/* full-screen post */
+.full{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#1A2A63,var(--navy),var(--night))}
+.full.on{display:flex}
+.full .who{display:flex;align-items:center;gap:12px;max-width:560px;width:100%;margin:0 auto}
+.full .who b{color:var(--gold);font-size:19px;display:block}
+.full .body{flex:1;overflow-y:auto;margin:14px auto 12px;width:100%;max-width:560px;background:var(--card);border:1px solid rgba(226,190,106,.35);border-radius:26px}
+.full .body img{width:100%;max-height:420px;object-fit:contain;display:block;background:var(--cardhi)}
+.full .body h2{color:var(--gold);margin:18px 18px 0;font-size:22px}
+.full .body p{margin:8px 18px 18px;font-size:18px;line-height:1.8;white-space:pre-wrap}
+.full .acts{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#e9e6f0;color:#222;padding:10px 18px;border-radius:24px;z-index:90;font-size:14px;display:none;max-width:90vw;text-align:center}
+.about{text-align:center;padding-top:10px}
+.about h1{color:var(--gold);margin:16px 0 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon-btn" id="menuBtn" aria-label="مینیو"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></button>
+    <div class="avatar" style="width:38px;height:38px"><img src="ahmad.jpg" alt=""></div>
+    <div class="name"><b>ئەحمەد بورهان</b><small>بانگخواز · پۆست و وانەکان</small></div>
+    <button class="icon-btn" id="bellBtn" aria-label="پۆستە نوێکان"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span class="badge" id="badge" hidden></span></button>
+  </header>
+
+  <main>
+    <section class="page on" id="p-posts"></section>
+    <section class="page" id="p-tg"></section>
+    <section class="page" id="p-owner"></section>
+    <section class="page" id="p-about">
+      <div class="about">
+        <div class="avatar" style="width:150px;height:150px;margin:0 auto;padding:4px"><img src="ahmad.jpg" alt=""></div>
+        <h1>ئەحمەد بورهان</h1>
+        <div style="font-size:18px">أحمد برهان</div>
+        <div class="muted">بانگخواز</div>
+        <p style="line-height:1.8;margin:20px 0">ئەم ماڵپەڕە بۆ ئەوەیە هەر پۆست و وانەیەکی نوێی کاک ئەحمەد یەکسەر بگاتە دەستت.</p>
+        <a class="btn blue" style="text-decoration:none" href="https://t.me/ahmadburhan648" target="_blank" rel="noopener">✈️ کەناڵی تێلیگرام</a>
+        <div style="height:10px"></div>
+        <button class="btn" style="background:transparent;border:1px solid rgba(226,190,106,.5);color:var(--gold);height:50px;font-size:15px" id="shareSite">ناردنی ماڵپەڕەکە بۆ هاوڕێکانت</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom"><div class="in">
+    <button id="tab-posts" class="on" data-go="posts"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 11v2h4v-2zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg></span>پۆستەکان</button>
+    <button id="tab-tg" data-go="tg"><span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg></span>تێلیگرام</button>
+  </div></nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="hero"><img src="ahmad.jpg" alt=""><div><b>ئەحمەد بورهان</b><small>أحمد برهان · بانگخواز</small></div></div>
+  <div style="height:8px"></div>
+  <button class="ditem on" data-go="posts"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>پۆستەکان</button>
+  <button class="ditem" data-go="tg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>پۆستەکانی تێلیگرام</button>
+  <button class="ditem" id="openTg"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>کەناڵی تێلیگرام</button>
+  <div class="sep"></div>
+  <button class="ditem" data-go="owner"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z"/></svg>پرۆفایلی خاوەن</button>
+  <button class="ditem" data-go="about"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>دەربارە</button>
+</aside>
+
+<!-- password -->
+<div class="dlg" id="dPin"><div class="box">
+  <h3>🔒 تەنها خاوەنی ئەپەکە</h3>
+  <input class="field" id="pin" type="password" inputmode="numeric" placeholder="کۆدی نهێنی" autocomplete="off">
+  <div class="acts"><button class="tbtn" id="pinOk">چوونەژوورەوە</button><button class="tbtn m" data-close>پاشگەزبوونەوە</button></div>
+</div></div>
+<!-- owner code -->
+<div class="dlg" id="dKey"><div class="box">
+  <h3>کۆدی خاوەن (تەنها یەکجار)</h3>
+  <p class="muted" style="font-size:13px;margin-top:0">ناوەڕۆکی فایلی «کۆدی خاوەن» لێرە دابنێ. پاشان لەم وێبگەڕەوە دەتوانیت پۆست بۆ هەمووان بنێریت.</p>
+  <input class="field" id="okey" placeholder="کۆدی خاوەن" autocomplete="off">
+  <button class="chip" id="pasteKey" style="width:100%;margin-bottom:8px">📋 دانانی کۆدی کۆپیکراو</button>
+  <div class="acts"><button class="tbtn" id="keyOk">پاشەکەوت</button><button class="tbtn m" data-close>پاشگەزبوونەوە</button></div>
+</div></div>
+
+<!-- full-screen post -->
+<div class="full" id="full">
+  <div class="who"><div class="avatar" style="width:52px;height:52px"><img src="ahmad.jpg" alt=""></div><div><b>ئەحمەد بورهان</b><small class="muted" id="fTime"></small></div></div>
+  <div class="body" id="fBody"></div>
+  <div class="acts">
+    <button class="btn blue" id="fLink" hidden></button>
+    <button class="btn gold" id="fOk">✓ تێگەیشتم</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TOPIC = "ahmadburhan-63caf5e3f4fcc64823049cfa";
+const NTFY = "https://ntfy.sh";
+const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5rk+T5ccTEHCNoBlWLS7BZmK2EDTuAhoxP62yxvOqVlAOEhSyk114UtPg0tQZqnB+pYjEeRO/Dy4UH74jvMLNA==";
+const PIN_HASH = "ff3eb20a3f80b3d23c59c1e336d1f7272348840f8da3875b87039fd5ad52179f";
+const TG = "ahmadburhan648";
+const TG_FEED = ["https://raw.githubusercontent.com/gashtiar0/Scannertext/tgfeed/tg.json",
+                 "https://cdn.jsdelivr.net/gh/gashtiar0/Scannertext@tgfeed/tg.json"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- tiny storage (works even where the browser blocks it) ----------
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("ab_" + k); return v == null ? d : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem("ab_" + k, JSON.stringify(v)); } catch {} }
+};
+function toast(t) { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3200); }
+
+// ---------- crypto helpers ----------
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const sha256 = async data => hex(await crypto.subtle.digest("SHA-256", typeof data === "string" ? new TextEncoder().encode(data) : data));
+function derToRaw(der) {           // Java/Android signatures are DER; WebCrypto wants r||s
+  let i = 2; if (der[1] & 0x80) i += der[1] & 0x7f;
+  const rl = der[i + 1]; let r = der.slice(i + 2, i + 2 + rl); i += 2 + rl;
+  const sl = der[i + 1]; let s = der.slice(i + 2, i + 2 + sl);
+  const fix = x => { while (x.length > 32 && x[0] === 0) x = x.slice(1); const o = new Uint8Array(32); o.set(x, 32 - x.length); return o; };
+  const out = new Uint8Array(64); out.set(fix(r), 0); out.set(fix(s), 32); return out;
+}
+function rawToDer(raw) {
+  const enc = x => { let i = 0; while (i < x.length - 1 && x[i] === 0) i++; x = x.slice(i); if (x[0] & 0x80) x = Uint8Array.of(0, ...x); return Uint8Array.of(2, x.length, ...x); };
+  const r = enc(raw.slice(0, 32)), s = enc(raw.slice(32));
+  return Uint8Array.of(0x30, r.length + s.length, ...r, ...s);
+}
+let pubKey;
+async function getPub() { return pubKey ||= await crypto.subtle.importKey("spki", b64d(PUBKEY), {name: "ECDSA", namedCurve: "P-256"}, false, ["verify"]); }
+const payload = o => new TextEncoder().encode(["ts","k","t","b","l","snd","h"].map(k => o[k] == null ? "" : String(o[k])).join("\n"));
+async function verify(msg) {
+  try {
+    const o = JSON.parse(msg);
+    const ok = await crypto.subtle.verify({name: "ECDSA", hash: "SHA-256"}, await getPub(), derToRaw(b64d(o.s)), payload(o));
+    return ok ? o : null;
+  } catch { return null; }
+}
+const cleanKey = raw => { const t = raw.replace(/[^A-Za-z0-9+/=]/g, ""); const i = t.indexOf("MIG"); return i >= 0 ? t.slice(i) : t; };
+async function privKey() { return crypto.subtle.importKey("pkcs8", b64d(store.get("ownerKey", "")), {name: "ECDSA", namedCurve: "P-256"}, false, ["sign"]); }
+async function validOwnerKey(k) {
+  try {
+    const key = await crypto.subtle.importKey("pkcs8", b64d(k), {name: "ECDSA", namedCurve: "P-256"}, false, ["sign"]);
+    const data = new TextEncoder().encode("test");
+    const sig = await crypto.subtle.sign({name: "ECDSA", hash: "SHA-256"}, key, data);
+    return await crypto.subtle.verify({name: "ECDSA", hash: "SHA-256"}, await getPub(), sig, data);
+  } catch { return false; }
+}
+async function sign(o) {
+  const raw = new Uint8Array(await crypto.subtle.sign({name: "ECDSA", hash: "SHA-256"}, await privKey(), payload(o)));
+  o.s = b64e(rawToDer(raw)); return o;
+}
+
+// ---------- posts ----------
+let posts = store.get("posts", []);       // newest first: {id,time,title,body,link,sound,img}
+const isRead = id => store.get("read", []).includes(id);
+function markRead(id) { const r = store.get("read", []); if (!r.includes(id)) { r.push(id); store.set("read", r.slice(-300)); } badge(); }
+function badge() { const n = posts.filter(p => !isRead(p.id)).length; const b = $("#badge"); b.hidden = !n; b.textContent = n; }
+const fmt = t => { const d = new Date(t), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} · ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const isVideo = l => /youtu|tiktok|vimeo|fb\.watch|facebook\.com\/.*video|instagram\.com\/(reel|tv)|\.mp4/i.test(l);
+const fixLink = l => { l = (l || "").trim(); return !l ? "" : /^[a-z][a-z0-9+.-]*:/i.test(l) ? l : "https://" + l; };
+
+async function handle(ev, live) {
+  if (ev.event !== "message" || posts.some(p => p.id === ev.id)) return;
+  const o = await verify(ev.message); if (!o) return;
+  const att = ev.attachment && ev.attachment.url || "";
+  if (o.k === "sound") { if (att) store.set("ownSound", att); return; }
+  if (o.k !== "post") return;
+  let img = "";
+  if (o.h && att) {
+    try { const buf = await (await fetch(att)).arrayBuffer(); if (await sha256(buf) === o.h) img = att; } catch {}
+  }
+  const p = {id: ev.id, time: Number(o.ts) || ev.time * 1000, title: o.t || "", body: o.b || "", link: o.l || "", sound: o.snd || "", img};
+  posts = [p, ...posts].sort((a, b) => b.time - a.time).slice(0, 100);
+  store.set("posts", posts);
+  renderPosts(); badge();
+  if (live) openFull(p.id, true);
+}
+
+async function loadPosts() {
+  try {
+    const txt = await (await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=all`)).text();
+    for (const line of txt.split("\n")) if (line.trim()) { try { await handle(JSON.parse(line), false); } catch {} }
+  } catch {}
+  renderPosts(); badge(); live();
+}
+function live() {
+  try {
+    const es = new EventSource(`${NTFY}/${TOPIC}/sse`);
+    es.onmessage = e => { try { handle(JSON.parse(e.data), true); } catch {} };
+  } catch {}
+}
+
+function renderPosts() {
+  const el = $("#p-posts");
+  if (!posts.length) {
+    el.innerHTML = `<div class="empty"><div class="avatar" style="width:110px;height:110px;margin:0 auto"><img src="ahmad.jpg" alt=""></div>
+      <h2>بەخێربێیت 🤍</h2><p class="muted" style="padding:0 16px;line-height:1.8">هەر کاتێک کاک ئەحمەد پۆستێک بڵاو بکاتەوە، یەکسەر لەسەر شاشەت دەردەکەوێت و لێرەش دەمێنێتەوە.</p></div>`;
+    return;
+  }
+  el.innerHTML = posts.map(p => `
+    <div class="card ${isRead(p.id) ? "" : "unread"}" data-open="${esc(p.id)}">
+      <div class="head"><div class="avatar" style="width:36px;height:36px"><img src="ahmad.jpg" alt=""></div>
+        <div><b>ئەحمەد بورهان</b><small>${fmt(p.time)}</small></div>${isRead(p.id) ? "" : `<span class="new">نوێ</span>`}</div>
+      ${p.title ? `<h3>${esc(p.title)}</h3>` : ""}${p.body ? `<p>${esc(p.body)}</p>` : ""}
+      ${p.img ? `<img class="pic" src="${esc(p.img)}" alt="" onerror="this.remove()">` : ""}
+      <div class="foot">${p.link ? `<button class="linkbtn" data-link="${esc(p.link)}">${isVideo(p.link) ? "▶ سەیرکردنی ڤیدیۆکە" : "🔗 کردنەوەی لینکەکە"}</button>` : ""}
+        <span style="flex:1"></span><button class="linkbtn" style="color:var(--muted)" data-share="${esc(p.id)}">ناردن ⤴</button></div>
+    </div>`).join("");
+}
+
+// ---------- full-screen post + sound ----------
+let audio, actx;
+function stopSound() { try { audio && audio.pause(); } catch {} audio = null; try { actx && actx.close(); } catch {} actx = null; }
+function playSound(kind) {
+  stopSound(); if (!kind) return;
+  const own = store.get("ownSound", "");
+  if (kind === "custom" && own) { audio = new Audio(own); audio.play().catch(() => {}); setTimeout(stopSound, 40000); return; }
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const pat = kind === "notif" ? [[880,.15],[1175,.25]] : kind === "ring" ? [[740,.35],[0,.1],[740,.35],[0,.8]] : [[1046,.18],[0,.08],[1046,.18],[0,.08],[1046,.18],[0,.5]];
+    const reps = kind === "notif" ? 1 : 12; let t = actx.currentTime + .05;
+    for (let r = 0; r < reps; r++) for (const [f, d] of pat) {
+      if (f) { const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d); }
+      t += d;
+    }
+  } catch {}
+}
+function openFull(id, fresh) {
+  const p = posts.find(x => x.id === id); if (!p) return;
+  $("#fTime").textContent = "پۆستی نوێ · " + fmt(p.time);
+  $("#fBody").innerHTML = (p.img ? `<img src="${esc(p.img)}" alt="" onerror="this.remove()">` : "") +
+    (p.title ? `<h2>${esc(p.title)}</h2>` : "") + (p.body ? `<p>${esc(p.body)}</p>` : "");
+  const lb = $("#fLink"); lb.hidden = !p.link;
+  lb.textContent = isVideo(p.link) ? "▶ سەیرکردنی ڤیدیۆکە" : "🔗 کردنەوەی لینکەکە"; lb.onclick = () => { stopSound(); window.open(fixLink(p.link), "_blank"); };
+  $("#full").classList.add("on"); markRead(id); renderPosts();
+  if (fresh) playSound(p.sound);
+}
+$("#fOk").onclick = () => { stopSound(); $("#full").classList.remove("on"); };
+
+// ---------- Telegram tab ----------
+let tgPosts = null, tgSubs = "";
+async function loadTg() {
+  const el = $("#p-tg");
+  if (tgPosts) return;
+  el.innerHTML = tgHead() + `<div class="spinner"></div>`;
+  for (const u of TG_FEED) {
+    try { const d = await (await fetch(u + "?t=" + Math.floor(Date.now() / 300000))).json(); tgPosts = d.posts || []; tgSubs = d.subscribers || ""; break; } catch {}
+  }
+  renderTg();
+}
+const tgHead = () => `<a class="tgbar" href="https://t.me/${TG}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+  <div style="flex:1"><b>کەناڵی تێلیگرامی کاک ئەحمەد</b><small>t.me/${TG}${tgSubs ? " · " + esc(tgSubs) + " بەشداربوو" : ""} · کرتە بکە بۆ بەشداربوون</small></div>↗</a>`;
+function renderTg() {
+  const el = $("#p-tg");
+  if (!tgPosts) { el.innerHTML = tgHead() + `<div class="center muted">🌐 پۆستەکان نەهێنران. ئینتەرنێت بپشکنە.<br><br><button class="outline" id="tgRetry">هەوڵدانەوە</button></div>`;
+    $("#tgRetry").onclick = () => { tgPosts = null; loadTg(); }; return; }
+  el.innerHTML = tgHead() + tgPosts.map(p => `
+    <div class="card tgcard" data-tg="${esc(p.id)}">
+      ${p.image ? `<img class="pic" style="margin-top:0;height:210px" src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      ${p.text ? `<p style="margin-top:12px;-webkit-line-clamp:8">${esc(p.text)}</p>` : ""}
+      <div class="meta">👁 ${esc(p.views)} <span style="margin-inline-start:12px">${esc((p.time || "").slice(0, 10).replace(/-/g, "/"))}</span><span class="go">بینین لە تێلیگرام ›</span></div>
+    </div>`).join("");
+}
+
+// ---------- owner page ----------
+let draftImg = null, sound = store.get("sound", "alarm");
+const SOUNDS = [["alarm","⏰ ئەلارم"],["ring","📞 زەنگ"],["notif","🔔 ئاگاداری"],["custom","🎵 دەنگی خۆم"],["","🔇 بێ دەنگ"]];
+function renderOwner() {
+  $("#p-owner").innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><div class="avatar" style="width:64px;height:64px"><img src="ahmad.jpg" alt=""></div>
+      <div><b style="color:var(--gold);font-size:22px">پرۆفایلی خاوەن</b><div class="muted" style="font-size:12px">لێرەوە پۆست بۆ هەموو بەکارهێنەران دەنێریت</div></div></div>
+    <div class="section"><h4>📝 پۆستی نوێ</h4>
+      <input class="field" id="oTitle" placeholder="سەردێڕ (ئارەزوومەندانە)">
+      <textarea class="field" id="oBody" maxlength="2500" placeholder="دەقی پۆستەکە"></textarea>
+      <input class="field" id="oLink" inputmode="url" placeholder="🔗 لینک (ئارەزوومەندانە) — یوتیوب، تێلیگرام…">
+      <div id="oImgBox"></div>
+    </div>
+    <div class="section"><h4>🔊 دەنگی پۆست لەسەر مۆبایلی خەڵک</h4>
+      <div class="chips" id="oSounds"></div>
+      <div class="row" style="margin-top:8px"><button class="chip" id="oPlay">▶ گوێگرتن</button><button class="chip" id="oStop">■</button><button class="chip" id="oOwn" style="color:var(--gold)">🎵 دەنگی خۆم</button></div>
+      <div class="muted" style="font-size:11px;margin-top:6px">«دەنگی خۆم»: فایلێکی دەنگی هەڵدەبژێریت و یەکجار بۆ هەمووان دەنێردرێت؛ پاشان هەر پۆستێک بەو دەنگە لێ دەدات.</div>
+    </div>
+    <button class="btn gold" id="oSend">➤ ناردن بۆ هەمووان</button>
+    <div style="height:18px"></div>
+    <button class="tbtn m" style="width:100%" id="oExit">🔒 دەرچوون لە پرۆفایل</button>
+    <button class="tbtn" style="width:100%;color:var(--red);font-size:12px;font-weight:400" id="oForget">سڕینەوەی کۆدی خاوەن لەم وێبگەڕە</button>`;
+  renderImg(); renderSounds();
+  $("#oPlay").onclick = () => playSound(sound); $("#oStop").onclick = stopSound;
+  $("#oOwn").onclick = () => pickFile("audio/*", sendOwnSound);
+  $("#oExit").onclick = () => go("posts");
+  $("#oForget").onclick = () => { store.set("ownerKey", ""); go("posts"); };
+  $("#oSend").onclick = sendPost;
+}
+function renderSounds() {
+  $("#oSounds").innerHTML = SOUNDS.map(([k, l]) => `<button class="chip ${sound === k ? "on" : ""}" data-snd="${k}">${l}</button>`).join("");
+}
+function renderImg() {
+  $("#oImgBox").innerHTML = draftImg
+    ? `<div class="preview"><img src="${URL.createObjectURL(draftImg)}" alt=""><button id="oImgX">✕</button></div>`
+    : `<button class="outline" style="width:100%;height:50px" id="oImg">🖼 زیادکردنی وێنە</button>`;
+  if (draftImg) $("#oImgX").onclick = () => { draftImg = null; renderImg(); };
+  else $("#oImg").onclick = () => pickFile("image/*", async f => { draftImg = await toJpeg(f); renderImg(); });
+}
+function pickFile(accept, cb) { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); }
+function toJpeg(file) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { const m = Math.max(img.width, img.height), k = m > 1280 ? 1280 / m : 1;
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => res(b), "image/jpeg", .82); };
+    img.onerror = () => res(null); img.src = URL.createObjectURL(file);
+  });
+}
+async function publish(o, blob, name) {
+  let r;
+  if (blob) r = await fetch(`${NTFY}/${TOPIC}?message=${encodeURIComponent(JSON.stringify(o))}&filename=${encodeURIComponent(name)}`, {method: "PUT", body: blob});
+  else r = await fetch(NTFY, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({topic: TOPIC, message: JSON.stringify(o)})});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+}
+async function sendPost() {
+  const t = $("#oTitle").value.trim(), b = $("#oBody").value.trim(), l = fixLink($("#oLink").value);
+  if (!t && !b && !draftImg) { toast("سەرەتا شتێک بنووسە"); return; }
+  const btn = $("#oSend"); btn.disabled = true; btn.textContent = "دەنێردرێت…";
+  try {
+    const h = draftImg ? await sha256(await draftImg.arrayBuffer()) : "";
+    const o = await sign({k: "post", ts: String(Date.now()), t, b, l, snd: sound, h});
+    await publish(o, draftImg, "image.jpg");
+    draftImg = null; renderOwner(); toast("✓ نێردرا بۆ هەمووان");
+  } catch (e) { toast("نەنێردرا: " + e.message + " — ئینتەرنێت بپشکنە"); }
+  btn.disabled = false; btn.textContent = "➤ ناردن بۆ هەمووان";
+}
+async function sendOwnSound(f) {
+  if (f.size > 14 * 1024 * 1024) { toast("فایلەکە زۆر گەورەیە (دەبێت لە ١٤ مێگابایت کەمتر بێت)"); return; }
+  toast("دەنێردرێت…");
+  try {
+    const buf = await f.arrayBuffer();
+    const o = await sign({k: "sound", ts: String(Date.now()), t: f.name, b: "", l: "", snd: "", h: await sha256(buf)});
+    await publish(o, f, f.name);
+    sound = "custom"; store.set("sound", sound); renderSounds(); toast("✓ دەنگەکەت نێردرا بۆ هەمووان");
+  } catch (e) { toast("نەنێردرا: " + e.message); }
+}
+
+// ---------- navigation ----------
+function go(page) {
+  closeDrawer();
+  if (page === "owner" && !ownerOpen) { $("#pin").value = ""; $("#dPin").classList.add("on"); setTimeout(() => $("#pin").focus(), 50); return; }
+  document.querySelectorAll(".page").forEach(e => e.classList.toggle("on", e.id === "p-" + page));
+  document.querySelectorAll(".ditem[data-go]").forEach(e => e.classList.toggle("on", e.dataset.go === page));
+  document.querySelectorAll("nav.bottom button").forEach(e => e.classList.toggle("on", e.dataset.go === page));
+  $("nav.bottom").style.display = page === "posts" || page === "tg" ? "" : "none";
+  if (page === "tg") loadTg();
+  if (page === "owner") renderOwner();
+  if (page !== "owner") ownerOpen = false;
+  scrollTo(0, 0);
+}
+let ownerOpen = false;
+const openDrawer = () => { $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); };
+const closeDrawer = () => { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); };
+$("#menuBtn").onclick = openDrawer; $("#scrim").onclick = closeDrawer;
+$("#openTg").onclick = () => window.open("https://t.me/" + TG, "_blank");
+$("#bellBtn").onclick = () => { go("posts"); posts.forEach(p => markRead(p.id)); renderPosts(); };
+$("#pinOk").onclick = async () => {
+  const pin = $("#pin").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
+  $("#dPin").classList.remove("on");
+  if (await sha256("post-pin:" + pin) !== PIN_HASH) { toast("❌ کۆدەکە هەڵەیە"); return; }
+  if (store.get("ownerKey", "")) { ownerOpen = true; go("owner"); }
+  else { $("#okey").value = ""; $("#dKey").classList.add("on"); }
+};
+$("#pin").onkeydown = e => { if (e.key === "Enter") $("#pinOk").click(); };
+$("#pasteKey").onclick = async () => { try { $("#okey").value = cleanKey(await navigator.clipboard.readText()); } catch { toast("کۆدەکە لێرە Paste بکە"); } };
+$("#keyOk").onclick = async () => {
+  const k = cleanKey($("#okey").value);
+  if (await validOwnerKey(k)) { store.set("ownerKey", k); $("#dKey").classList.remove("on"); ownerOpen = true; go("owner"); }
+  else toast(k.length < 100 ? "ئەمە کۆدی خاوەن نییە — کۆدە درێژەکە (دەست پێ دەکات بە MIGHAgEA) دابنێ" : "کۆدەکە هەڵەیە");
+};
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".dlg").classList.remove("on"));
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-snd]");
+  if (!t) return;
+  if (t.dataset.go) go(t.dataset.go);
+  else if (t.dataset.link) { e.stopPropagation(); window.open(fixLink(t.dataset.link), "_blank"); }
+  else if (t.dataset.share != null) {
+    e.stopPropagation(); const p = posts.find(x => x.id === t.dataset.share);
+    const text = [p.title, p.body, p.link].filter(Boolean).join("\n\n");
+    if (navigator.share) navigator.share({text}).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast("کۆپی کرا"));
+  }
+  else if (t.dataset.open) openFull(t.dataset.open, false);
+  else if (t.dataset.tg) window.open(`https://t.me/${TG}/${t.dataset.tg}`, "_blank");
+  else if (t.dataset.snd != null) {
+    if (t.dataset.snd === "custom" && !store.get("ownSound", "")) { toast("سەرەتا «🎵 دەنگی خۆم» دابگرە و فایلەکە هەڵبژێرە"); return; }
+    sound = t.dataset.snd; store.set("sound", sound); renderSounds();
+  }
+}, true);
+$("#shareSite").onclick = () => { const u = location.href.split("#")[0];
+  if (navigator.share) navigator.share({title: "ئەحمەد بورهان", url: u}).catch(() => {}); else navigator.clipboard.writeText(u).then(() => toast("لینکەکە کۆپی کرا")); };
+window.addEventListener("popstate", () => { if ($("#drawer").classList.contains("on")) closeDrawer(); });
+
+renderPosts(); badge(); loadPosts();
+</script>
+</body>
+</html>
