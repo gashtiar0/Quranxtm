@@ -287,6 +287,7 @@ textarea.fld{min-height:120px;resize:vertical}
   <div class="chatbar"><textarea id="chatIn" rows="1" data-ph="msgPh"></textarea><button class="send gold" id="chatSend"><svg viewBox="0 0 24 24" style="fill:#1a1300;stroke:none"><path d="M3 20.5 21 12 3 3.5v6.6L15 12 3 13.9z"/></svg></button></div></div>
 <div class="ov" id="regOv"><div class="ovh"><button class="ib" onclick="closeOv('regOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="reg"></span></div><div class="ovb" id="reg"></div></div>
 <div class="modal" id="jobm" onclick="if(event.target==this)closeModal('jobm')"><div class="sheet" id="jobForm"></div></div>
+<div class="modal" id="ghm"><div class="sheet" id="ghBody"></div></div>
 <div id="full"><div style="position:relative"><img class="fi" id="fImg" alt=""><button class="ib" onclick="closeFull()" style="position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline-start:8px;background:#000a;color:#fff"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="fb"><div class="s" id="fTime"></div><h2 id="fTitle"></h2><div id="fPrice"></div><div class="body" id="fBody"></div></div>
   <div class="fa"><a class="btn wa full" id="fWa"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/></svg><span data-t="askwa"></span></a>
@@ -305,7 +306,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="12";
+const SITE_VERSION="13";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -403,11 +404,67 @@ async function unlockOwner(pin){ try{ const [salt,iv,ct]=LOCKED_KEY.split(".").m
   return { sign:await crypto.subtle.importKey("pkcs8",b64d(pk),{name:"ECDSA",namedCurve:"P-256"},false,["sign"]),
            dh:await crypto.subtle.importKey("pkcs8",b64d(pk),{name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]) } }catch(e){ return null } }
 async function signMsg(o){ FIELDS.forEach(k=>{ if(o[k]==null) o[k]="" }); const raw=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},ownerKey,payload(o))); o.s=b64e(rawToDer(raw)); return o }
-async function publish(o,blob,name){ const r = blob
+async function publish(o,blob,name){
+  if(ownerKey){ if(!ghTok() && !(await ghSetup())) throw new Error("کلیلی GitHub دانەنراوە");
+    await ghApply(o,blob); keptJobsAt=0;
+    pushLive(o,blob,name).catch(()=>{});   // live pop-up for phones that can reach it; not needed for saving
+    return }
+  return pushLive(o,blob,name) }
+async function pushLive(o,blob,name){ const r = blob
   ? await fetch(`${NTFY}/${TOPIC}?message=${encodeURIComponent(JSON.stringify(o))}&filename=${encodeURIComponent(name)}`,{method:"PUT",body:blob})
   : null;
   if(!blob){ o.x=o.x||rnd(6); return postPlain(TOPIC,JSON.stringify(o)) }
   if(!r.ok) throw new Error("HTTP "+r.status) }
+
+/* ===================== owner writes straight to GitHub (works on networks that block the push server) ===================== */
+const GH_REPO="gashtiar0/Scannertext", GH_BRANCH="dubra-data";
+const ghTok=()=>ls("db_gh","");
+const b64utf=s=>b64e(new TextEncoder().encode(s));
+async function ghReq(method,path,body){
+  const r=await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}${method==="GET"?"?ref="+GH_BRANCH:""}`,{method,cache:"no-store",
+    headers:{Authorization:"Bearer "+ghTok(),Accept:"application/vnd.github+json"},body:body?JSON.stringify(body):undefined});
+  if(method==="GET"&&r.status===404) return null;
+  if(!r.ok){ const t=await r.text().catch(()=>""); const e=new Error("GitHub "+r.status+(r.status===401?" — کلیلەکە هەڵەیە":r.status===403?" — کلیلەکە ڕێگەی نووسینی نییە":"")); e.status=r.status; e.body=t; throw e }
+  return r.json() }
+async function ghGetJson(path,def){ const f=await ghReq("GET",path); if(!f) return {sha:null,data:def};
+  return {sha:f.sha,data:JSON.parse(new TextDecoder().decode(b64d(f.content.replace(/\n/g,""))))} }
+async function ghPutRaw(path,b64,msg){ for(let i=0;i<3;i++){ const f=await ghReq("GET",path); try{ return await ghReq("PUT",path,{message:msg,content:b64,branch:GH_BRANCH,sha:f?f.sha:undefined}) }catch(e){ if(e.status!==409&&e.status!==422) throw e } } throw new Error("GitHub conflict") }
+async function ghMutate(path,def,fn,msg){ for(let i=0;i<4;i++){ const {sha,data}=await ghGetJson(path,def); fn(data);
+    try{ return await ghReq("PUT",path,{message:msg,content:b64utf(JSON.stringify(data)),branch:GH_BRANCH,sha:sha||undefined}) }catch(e){ if(e.status!==409&&e.status!==422) throw e } } throw new Error("GitHub conflict") }
+async function ghApply(o,blob){
+  const ts=Number(o.ts)||Date.now();
+  if(o.k==="post"){ const id="g"+ts; let img="";
+    if(blob){ await ghPutRaw(`img/${id}.jpg`,b64e(await blob.arrayBuffer()),"photo "+id); img=`img/${id}.jpg` }
+    await ghMutate("posts.json",{posts:[],deleted:[]},d=>{ d.posts=(d.posts||[]).filter(p=>p.id!==id); d.posts.unshift({id,time:ts,title:o.t||"",body:o.b||"",link:o.l||"",price:o.p||"",align:o.a||"r",sound:o.snd||"",img}) },"post "+id);
+    o.g=id; return id }
+  if(o.k==="edit") return ghMutate("posts.json",{posts:[],deleted:[]},d=>{ const p=(d.posts||[]).find(p=>p.id===o.h); if(p) Object.assign(p,{title:o.t||"",body:o.b||"",link:o.l||"",price:o.p||"",align:o.a||"r",edited:ts}) },"edit");
+  if(o.k==="del") return ghMutate("posts.json",{posts:[],deleted:[]},d=>{ d.posts=(d.posts||[]).filter(p=>p.id!==o.h); d.deleted=[...new Set([...(d.deleted||[]),o.h])] },"delete");
+  if(o.k==="config") return ghPutRaw("config.json",b64e(await blob.arrayBuffer()),"settings");
+  if(o.k==="logo"){ await ghPutRaw("logo.jpg",b64e(await blob.arrayBuffer()),"logo"); return ghPutRaw("logo.json",b64utf(JSON.stringify({ts})),"logo") }
+  if(o.k==="job"||o.k==="jobst"||o.k==="jobdel") return ghMutate("jobs.json",{jobs:[],gone:[]},d=>{ d.jobs=d.jobs||[]; d.gone=d.gone||[];
+    const j=d.jobs.find(x=>x.id===o.h);
+    if(o.k==="job"&&!j&&!d.gone.includes(o.h)) d.jobs.push({id:o.h,added:ts,name:o.t||"",model:o.l||"",problem:o.b||"",status:o.a||"w",changed:ts,done:0});
+    if(o.k==="jobst"&&j){ j.status=o.a||j.status; j.changed=ts; j.done=j.status==="d"?ts:0 }
+    if(o.k==="jobdel"){ d.jobs=d.jobs.filter(x=>x.id!==o.h); d.gone.push(o.h) } },"repair "+o.k);
+}
+function ghSetup(){ return new Promise(res=>{ const m=$("#ghm"); m.classList.add("on");
+  $("#ghBody").innerHTML=`<div style="font-size:40px;text-align:center">🔑</div><div class="t" style="text-align:center;font-size:18px">کلیلی GitHub — تەنها یەکجار</div>
+    <div class="s" style="line-height:2;margin:10px 0">بۆ ئەوەی زانیارییەکان ڕاستەوخۆ بچنە GitHub (ئەوەی لەسەر ئینتەرنێتەکەت ئیش دەکات):<br>
+    ١. ئەم لینکە بکەرەوە و چوونەژوورەوە بکە<br>
+    ٢. <b>Token name</b>: dubra — <b>Expiration</b>: درێژترین ماوە<br>
+    ٣. <b>Repository access</b> ← Only select repositories ← <b>Scannertext</b><br>
+    ٤. <b>Permissions ← Repository ← Contents</b> ← <b>Read and write</b><br>
+    ٥. <b>Generate token</b> ← کۆپی بکە و لێرە دایبنێ</div>
+    <a class="btn g full" href="https://github.com/settings/personal-access-tokens/new" target="_blank">🔗 دروستکردنی کلیل لە GitHub</a>
+    <input class="fld" id="ghIn" placeholder="github_pat_…" style="direction:ltr;margin-top:10px" value="${esc(ghTok())}">
+    <div style="display:flex;gap:8px;margin-top:6px"><button class="btn gold" style="flex:1" id="ghOk">پشکنین و پاشەکەوتکردن</button><button class="btn g" id="ghX">✕</button></div>
+    <div class="s" style="margin-top:8px">🔒 کلیلەکە تەنها لەسەر ئەم مۆبایلە دەمێنێت. بە کەس مەیدە.</div>`;
+  $("#ghX").onclick=()=>{ m.classList.remove("on"); res(false) };
+  $("#ghOk").onclick=async()=>{ const v=$("#ghIn").value.trim(); if(!v) return; lss("db_gh",v); const b=$("#ghOk"); b.innerHTML='<div class="spin"></div>';
+    try{ const r=await fetch(`https://api.github.com/repos/${GH_REPO}`,{headers:{Authorization:"Bearer "+v}}); const j=await r.json();
+      if(!r.ok||!(j.permissions&&j.permissions.push)) throw new Error(r.ok?"ڕێگەی نووسینی نییە (Contents: Read and write)":"کلیلەکە هەڵەیە");
+      toast("✓ کلیلەکە ئیش دەکات"); m.classList.remove("on"); res(true) }catch(e){ lss("db_gh",""); toast("✕ "+e.message); b.textContent="پشکنین و پاشەکەوتکردن" } };
+}) }
 
 /* ===================== posts / products ===================== */
 let posts=ls("db_posts",[]); const deleted=new Set(ls("db_deleted",[]));
@@ -423,7 +480,7 @@ async function applyEvent(ev,fresh){
   if(o.k==="edit"){ const p=posts.find(p=>p.id===o.h); if(p&&Number(o.ts)>(p.edited||0)){ Object.assign(p,{title:o.t,body:o.b,link:o.l,price:o.p,align:o.a||"r",edited:Number(o.ts)}); savePosts() } return }
   if(o.k==="config"){ const att=ev.attachment&&ev.attachment.url; if(att&&Number(o.ts)>(ls("db_cfg_ts",0))){ try{ const buf=await (await fetch(att)).arrayBuffer(); if(await sha256(buf)===o.h){ CFG=Object.assign({},CFG_DEFAULT,JSON.parse(new TextDecoder().decode(buf))); lss("db_cfg",CFG); lss("db_cfg_ts",Number(o.ts)); applyCfg(); renderAll() } }catch(e){} } return }
   if(o.k==="logo"){ const att=ev.attachment&&ev.attachment.url; if(att&&Number(o.ts)>(ls("db_logo_ts",0))){ try{ const bl=await (await fetch(att)).blob(); if(await sha256(await bl.arrayBuffer())===o.h){ LOGO=await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(bl) }); lss("db_logo",LOGO); lss("db_logo_ts",Number(o.ts)); applyCfg() } }catch(e){} } return }
-  if(o.k!=="post" || deleted.has(ev.id) || posts.some(p=>p.id===ev.id)) return;
+  if(o.k!=="post" || deleted.has(ev.id) || posts.some(p=>p.id===ev.id||(o.g&&p.id===o.g))) return;
   let img=""; const att=ev.attachment&&ev.attachment.url;
   if(o.h&&att){ try{ const buf=await (await fetch(att)).arrayBuffer(); if(await sha256(buf)===o.h) img=att }catch(e){} }
   const p={id:ev.id,time:Number(o.ts)||ev.time*1000,title:o.t,body:o.b,link:o.l,price:o.p,align:o.a||"r",sound:o.snd,img};
@@ -506,7 +563,7 @@ const FG=window.FG={
 
 /* ===================== pages ===================== */
 let cur="home";
-function tab(t){ cur=t; if(t==="service") renderJobs(); document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+t)); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===t)) }
+function tab(t){ cur=t; if(t==="service"){ renderJobs(); loadJobs() } document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+t)); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===t)) }
 function openDrawer(){ $("#drawer").classList.add("on"); $("#dimmer").classList.add("on") }
 function closeDrawer(){ $("#drawer").classList.remove("on"); $("#dimmer").classList.remove("on") }
 function closeOv(id){ $("#"+id).classList.remove("on") }
@@ -738,8 +795,12 @@ function applyJob(o){
   else if(o.k==="jobdel"){ jobsGone.add(id); jobs=jobs.filter(j=>j.id!==id) }
   saveJobs(); if(cur==="service") renderJobs();
 }
+let keptJobsAt=0;
 async function loadJobs(){
-  try{ const d=await (await fetch(DATA+"jobs.json?t="+Date.now(),{cache:"no-store"})).json();
+  try{ let d=null;
+    // the GitHub API gives the newest copy at once (limited per hour, so only when needed); the plain copy is a fallback
+    if(Date.now()-keptJobsAt>55000){ keptJobsAt=Date.now(); try{ const r=await fetch(`https://api.github.com/repos/${GH_REPO}/contents/jobs.json?ref=${GH_BRANCH}`,{cache:"no-store",headers:Object.assign({Accept:"application/vnd.github.raw"},ghTok()?{Authorization:"Bearer "+ghTok()}:{})}); if(r.ok) d=await r.json() }catch(e){} }
+    if(!d) d=await (await fetch(DATA+"jobs.json?t="+Date.now(),{cache:"no-store"})).json();
     (d.gone||[]).forEach(id=>jobsGone.add(id)); const m=new Map(jobs.map(j=>[j.id,j]));
     (d.jobs||[]).forEach(j=>{ const o=m.get(j.id); if(!o||(j.changed||0)>=(o.changed||0)) m.set(j.id,j) });
     jobs=[...m.values()].filter(j=>!jobsGone.has(j.id)); saveJobs() }catch(e){}
@@ -824,7 +885,8 @@ function ownerPin(){ let pin="";
     else if(pin.length<8) pin+=k; draw() }) }
 function renderOwner(){
   $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button><button data-o="inbox">💬 نامەکان</button><button data-o="custs">👥 موشتەرییەکان</button><button data-o="jobs">🔧 خزمەتگوزاری</button></div><div id="op"></div>
-    <button class="btn full" style="color:#fca5a5;margin-top:16px" onclick="forgetOwner().then(()=>closeOv('ownOv'))">${T("forget")}</button>`;
+    <button class="btn g full" style="margin-top:16px" onclick="ghSetup()">🔑 کلیلی GitHub ${ghTok()?"✓":"— دانەنراوە"}</button>
+    <button class="btn full" style="color:#fca5a5;margin-top:6px" onclick="forgetOwner().then(()=>closeOv('ownOv'))">${T("forget")}</button>`;
   document.querySelectorAll("#owner .seg button").forEach(b=>{ b.classList.toggle("on",b.dataset.o===ownTab); b.onclick=()=>{ ownTab=b.dataset.o; renderOwner() } });
   ({new:paneNew,mine:paneMine,edit:paneEdit,inbox:paneInbox,custs:()=>{ $("#op").innerHTML='<div id="rgOut"></div>'; showCustomers() },jobs:()=>{ closeOv("ownOv"); tab("service"); renderJobs(); addJobForm() }})[ownTab]();
 }
@@ -854,7 +916,7 @@ function paneNew(){
     const b=$("#nSend"); b.disabled=true; b.innerHTML='<div class="spin"></div>';
     try{ const h=draftImg?await sha256(await draftImg.arrayBuffer()):"";
       await publish(await signMsg({k:"post",ts:String(Date.now()),t:d.t,b:d.b,l:d.l,snd:sound,h,p:d.p,a:align}),draftImg,"photo.jpg");
-      draftImg=null; toast(T("sent")); paneNew() }catch(e){ toast("نەنێردرا — ئینتەرنێت بپشکنە") }
+      draftImg=null; toast(T("sent")); setTimeout(loadAll,4000); paneNew() }catch(e){ toast("✕ "+(e&&e.message||"")) }
     b.disabled=false; b.textContent="➤ ناردن بۆ هەمووان" };
 }
 function paneMine(){ let editing=null;
@@ -905,7 +967,9 @@ function paneEdit(){
 /* ===================== start ===================== */
 applyCfg(); applyLang(); renderAll();
 setTimeout(()=>$("#splash").classList.add("out"),2300);
-loadAll(); checkApp(); restoreOwner().then(()=>renderJobs()); meLine(); loadJobs(); setTimeout(chatBadge,3000); setInterval(chatBadge,60000);
+loadAll(); checkApp(); restoreOwner().then(()=>renderJobs()); meLine(); loadJobs();
+setInterval(()=>{ if(!document.hidden&&cur==="service") loadJobs() },30000);
+setInterval(()=>{ if(!document.hidden) loadAll() },120000); setTimeout(chatBadge,3000); setInterval(chatBadge,60000);
 if(APP && A("canPopUp")===false && !ls("db_perm",0)) setTimeout(()=>$("#permm").classList.add("on"),4500);
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim();
   if(v&&v!==SITE_VERSION&&sessionStorage.getItem("dbv")!==v){ sessionStorage.setItem("dbv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
