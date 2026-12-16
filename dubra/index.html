@@ -305,7 +305,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="11";
+const SITE_VERSION="12";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -606,6 +606,9 @@ async function pubTo(topic,obj){ obj.x=rnd(6); await postPlain(topic,JSON.string
 let lastSendErr="";
 async function postPlain(topic,text){
   let nonce=""; try{ nonce=JSON.parse(text).x||"" }catch(e){}
+  // 0) the same way the shop settings are saved — that one reaches the server from your phone
+  try{ const r=await fetch(`${NTFY}/${topic}?message=${encodeURIComponent(text)}&filename=d.txt`,{method:"PUT",body:new Blob(["1"])});
+    if(r.ok){ lastSendErr=""; return } lastSendErr="ATT HTTP "+r.status }catch(e){ lastSendErr="ATT "+(e&&e.message||e) }
   // 1) normal send
   for(const m of ["PUT","POST"]){ try{ const r=await fetch(`${NTFY}/${topic}`,{method:m,body:text}); if(r.ok){ lastSendErr=""; return } lastSendErr=m+" HTTP "+r.status+" "+(await r.text().catch(()=>"")).slice(0,120) }catch(e){ lastSendErr=m+" "+(e&&e.message||e) } }
   // 2) send as a plain link, then make sure it really arrived
