@@ -430,7 +430,8 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="pfull">
   <div class="pf-head"><div class="pf-flag"></div><div class="grow"><div class="t" style="font-size:18px">Kurdfast</div><div class="s" id="pfTime"></div></div></div>
   <div class="pf-card" id="pfBody"></div>
-  <button class="btn" id="pfLink" style="background:#fff;color:var(--red);width:100%;height:54px;margin-top:12px" hidden></button>
+  <button class="btn g" id="pfSnd" data-replay="1" style="width:100%;height:50px;margin-top:12px" hidden>🔊 گوێگرتن لە دەنگەکە</button>
+  <button class="btn" id="pfLink" style="background:#fff;color:var(--red);width:100%;height:54px;margin-top:10px" hidden></button>
   <button class="btn r" id="pfOk" style="width:100%;height:58px;margin-top:10px;font-size:19px">✓ تێگەیشتم</button>
 </div>
 <div class="ov" id="postsOv"><button class="ib close" onclick="closePosts()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -440,7 +441,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "27";
+const SITE_VERSION = "28";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -896,12 +897,14 @@ async function handlePost(ev, fresh){
   if(o.k==="del"){ posts=posts.filter(p=>p.id!==o.h); lss("fg_posts",posts); lss("fg_deleted",ls("fg_deleted",[]).concat([o.h]).slice(-200)); renderPostsList(); pbadge(); return }
   if(o.k==="sound"){ const att=ev.attachment&&ev.attachment.url; if(!att) return;
     try{ const bl=await (await fetch(att)).blob(); if(await sha256(await bl.arrayBuffer())!==o.h) return;
-      const url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(bl) }); lss("fg_ownsound",{id:ev.id,url}) }catch(e){} return }
+      const url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(bl) }); lss("fg_ownsound",{id:ev.id,url});
+      const all=ls("fg_sounds",{}); all[ev.id]=url; const keys=Object.keys(all); while(keys.length>6){ delete all[keys.shift()] } try{ lss("fg_sounds",all) }catch(e){} }catch(e){} return }
   if(o.k==="edit"){ const p=posts.find(p=>p.id===o.h); if(p&&Number(o.ts)>(p.edited||0)){ p.title=o.t||""; p.body=o.b||""; p.link=o.l||""; if(o.a) p.align=o.a; p.edited=Number(o.ts); lss("fg_posts",posts); renderPostsList() } return }
   if(o.k!=="post" || posts.some(p=>p.id===ev.id) || ls("fg_deleted",[]).includes(ev.id)) return;
   let img=""; const att=ev.attachment&&ev.attachment.url;
   if(o.h&&att){ try{ const buf=await (await fetch(att)).arrayBuffer(); if(await sha256(buf)===o.h) img=att }catch(e){} }
   const p={id:ev.id,time:Number(o.ts)||ev.time*1000,title:o.t||"",body:o.b||"",link:o.l||"",sound:o.snd||"",img,align:o.a||"r"};
+  if(p.sound==="custom"){ const os=ls("fg_ownsound",null); if(os) p.sid=os.id }
   posts=[p,...posts].sort((a,b)=>b.time-a.time).slice(0,100); lss("fg_posts",posts); renderPostsList(); pbadge();
   if(fresh && liveOn() && !readSet().has(p.id)) showPost(p,true);
 }
@@ -911,9 +914,10 @@ function showPost(p,fresh,test){
   $("#pfull .pf-flag").innerHTML=document.querySelector("header .mini").innerHTML;
   $("#pfTime").textContent=(test?"🧪 تاقیکردنەوە — تەنها تۆ دەیبینیت · ":"پۆستی نوێ · ")+fmtT(p.time);
   $("#pfBody").innerHTML=(p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:"")+(p.title?`<h2 style="${alCss(p.align)}">${esc(p.title)}</h2>`:"")+(p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:"");
+  const sb=$("#pfSnd"); sb.hidden=!p.sound; replaying=!!(fresh&&p.sound); sb.textContent=replaying?"⏹ ڕاگرتنی دەنگ":"🔊 گوێگرتن لە دەنگەکە"; sb.onclick=()=>replaySound(p,sb);
   const lb=$("#pfLink"); lb.hidden=!p.link; lb.textContent=isVid(p.link)?"▶ سەیرکردنی ڤیدیۆکە":"🔗 کردنەوەی لینکەکە";
   lb.onclick=()=>{ A("stopSound"); stopOwn(); location.href=fixLink(p.link) };
-  $("#pfOk").onclick=()=>{ A("stopSound"); stopOwn(); $("#pfull").classList.remove("on"); if(!test) markRead(p.id); renderPostsList() };
+  $("#pfOk").onclick=()=>{ stopAll(); $("#pfull").classList.remove("on"); if(!test) markRead(p.id); renderPostsList() };
   $("#pfull").classList.add("on");
   if(fresh && p.sound) postSound(p.sound);
 }
@@ -935,12 +939,14 @@ function refreshLive(){ const sw=$("#liveSw"); if(sw) sw.classList.toggle("on",l
   pp.innerHTML = APP && A("canPopUp")===false && liveOn() ? '<button class="btn r" style="width:100%;margin-top:10px;height:44px" onclick="A(\'askPopUp\')">⚠️ ڕێگەدان بە «پیشاندان لەسەر ئەپەکانی تر»</button>' : "" }
 
 function openPosts(){ renderPostsList(); $("#postsOv").classList.add("on") }
-function closePosts(){ $("#postsOv").classList.remove("on") }
+function closePosts(){ stopAll(); $("#postsOv").classList.remove("on") }
 function renderPostsList(){
   const el=$("#postsList"); if(!el) return; const r=readSet();
   el.innerHTML = !posts.length ? '<div class="empty"><div style="font-size:56px">📣</div><div>هێشتا هیچ پۆستێک نییە</div></div>' :
     posts.map(p=>`<div class="pcard ${r.has(p.id)?"":"unread"}" data-pid="${esc(p.id)}"><div class="s">${fmtT(p.time)} ${r.has(p.id)?"":'<b style="color:var(--red)">· نوێ</b>'}</div>
-      ${p.title?`<div class="t" style="color:#FEBD11;margin-top:4px;${alCss(p.align)}">${esc(p.title)}</div>`:""}${p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:""}</div>`).join("");
+      ${p.title?`<div class="t" style="color:#FEBD11;margin-top:4px;${alCss(p.align)}">${esc(p.title)}</div>`:""}${p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:""}
+      ${p.sound?`<div class="acts"><button data-replay="1" data-rs="${esc(p.id)}">🔊 گوێگرتن لە دەنگەکە</button></div>`:""}</div>`).join("");
+  el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const p=posts.find(x=>x.id===b.dataset.rs); if(p) replaySound(p,b) });
   el.querySelectorAll("[data-pid]").forEach(c=>c.onclick=()=>{ const p=posts.find(x=>x.id===c.dataset.pid); if(p) showPost(p,false) });
 }
 
@@ -970,6 +976,15 @@ function postSound(kind){
   if(kind==="custom"){ if(BV()>=5) A("playSound","custom"); else { const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else tone("alarm") } return }
   if(BV()>=5) A("playSound",kind); else tone(kind);
 }
+let replaying=false;
+function replaySound(p,btn){
+  if(replaying){ stopAll(); return }
+  replaying=true; if(btn) btn.textContent="⏹ ڕاگرتنی دەنگ";
+  const url=p.sid&&ls("fg_sounds",{})[p.sid];
+  if(p.sound==="custom"&&url) playOwn(url); else postSound(p.sound||"notif");
+  clearTimeout(replaySound.t); replaySound.t=setTimeout(()=>stopAll(),30000);
+}
+function stopAll(){ replaying=false; stopOwn(); A("stopSound"); document.querySelectorAll("[data-replay]").forEach(b=>b.textContent="🔊 گوێگرتن لە دەنگەکە") }
 function tone(kind){
   stopOwn();
   try{ toneCtx=new (window.AudioContext||window.webkitAudioContext)();
