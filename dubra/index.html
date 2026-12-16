@@ -231,7 +231,7 @@ textarea.fld{min-height:120px;resize:vertical}
   <button class="ditem" onclick="closeDrawer();tab('home')"><span class="ic">🏠</span><span data-t="home"></span></button>
   <button class="ditem" onclick="closeDrawer();openNotes()"><span class="ic">🔔</span><span data-t="notes"></span></button>
   <button class="ditem" onclick="closeDrawer();tab('contact')"><span class="ic">📞</span><span data-t="contact"></span></button>
-  <button class="ditem" onclick="closeDrawer();openPay()"><span class="ic">💳</span><span data-t="pay"></span></button>
+  <button class="ditem" onclick="closeDrawer();openPay()"><span class="ic" style="font-weight:900;color:#22c55e">$</span><span data-t="pay"></span></button>
   <button class="ditem" onclick="closeDrawer();openSettings()"><span class="ic">⚙️</span><span data-t="settings"></span></button>
 <div id="dlS" hidden></div>
   <button class="ditem" onclick="closeDrawer();shareApp()"><span class="ic">💌</span><span data-t="share"></span></button>
@@ -280,28 +280,28 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 
 /* ===================== languages ===================== */
 const L={
-ckb:{name:"کوردی",pay:"پارەدان",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
+ckb:{name:"کوردی",pay:"هەژماری بانکی $",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
  call:"پەیوەندی",location:"شوێن",search:"گەڕان لە بەرهەمەکان…",latest:"نوێترین بەرهەم و پۆستەکان",askwa:"پرسیار لە واتسئەپ",open:"کردنەوەی لینک",watch:"سەیرکردنی ڤیدیۆ",
  ok:"✓ تێگەیشتم",newpost:"پۆستی نوێ",empty:"هێشتا هیچ پۆستێک نییە",nores:"هیچ نەدۆزرایەوە",phone:"ژمارەی مۆبایل",address:"ناونیشان",hours:"کاتی کارکردن",map:"بینین لەسەر نەخشە",
  social:"تۆڕە کۆمەڵایەتییەکان",live:"پۆستی نوێ پڕ بە شاشە دەربکەوێت",liveS:"کاتێک پۆستێک دێت، یەکسەر دەیبینیت",perm:"ڕێگەدان بە «پیشاندان لەسەر ئەپەکانی تر»",
  permT:"ڕێگە بدە پۆستەکان پڕ بە شاشە بێن",permB:"بۆ ئەوەی هەر بەرهەم و پۆستێکی نوێ یەکسەر لەسەر شاشەکەت دەربکەوێت — تەنانەت کاتێک ئەپەکە داخراوە.",allow:"ڕێگەدان",later:"دواتر",
  upd:"وەشانی نوێ هەیە",latestv:"نوێترین وەشانە",getapp:"ئەپی دووبرا دابەزێنە",code:"کۆدەکە بنووسە",wrong:"کۆدەکە هەڵەیە",sent:"✓ نێردرا",saved:"✓ پاشەکەوت کرا",
  copied:"✓ کۆپی کرا",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپەکەیان دابەزێنە:",price:"نرخ",now:"ئێستا",min:"خولەک لەمەوبەر",hr:"کاتژمێر لەمەوبەر",day:"ڕۆژ لەمەوبەر",welcome:"بەخێربێن بۆ"},
-kmr:{name:"بادینی",pay:"پارەدان",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
+kmr:{name:"بادینی",pay:"هەژمارا بانکی $",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
  call:"تەلەفون",location:"جه",search:"لێگەڕیان د بەرهەمان دا…",latest:"نووترین بەرهەم و پوست",askwa:"پسیار ل واتسئەپێ",open:"لینکێ ڤەکە",watch:"ڤیدیۆیێ ببینە",
  ok:"✓ من تێگەهشت",newpost:"پوستەکا نوو",empty:"هێشتا چ پوست نینن",nores:"چ نەهاتە دیتن",phone:"ژمارا مۆبایلێ",address:"ناڤ و نیشان",hours:"دەمێ کارکرنێ",map:"ل سەر نەخشێ ببینە",
  social:"تۆڕێن جڤاکی",live:"پوستا نوو ب هەمی شاشێ دیار ببیت",liveS:"دەمێ پوستەک دهێت، دەستبەجێ دێ بینی",perm:"دەستووری بدە «دیارکرن ل سەر ئەپێن دی»",
  permT:"دەستووری بدە پوست ب هەمی شاشێ بهێن",permB:"دا هەر بەرهەم و پوستەکا نوو دەستبەجێ ل سەر شاشا تە دیار ببیت — هەتا ئەگەر ئەپ گرتی بیت ژی.",allow:"دەستووری بدە",later:"پاشی",
  upd:"ڤەشانەکا نوو هەیە",latestv:"نووترین ڤەشانە",getapp:"ئەپێ دووبرا داگرە",code:"کۆدی بنڤیسە",wrong:"کۆد خەلەتە",sent:"✓ هاتە هنارتن",saved:"✓ هاتە پاراستن",
  copied:"✓ هاتە کۆپیکرن",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپێ وان داگرە:",price:"بها",now:"نهۆ",min:"خولەک بەری نوکە",hr:"دەمژمێر بەری نوکە",day:"رۆژ بەری نوکە",welcome:"ب خێر بێن بۆ"},
-ar:{name:"العربية",pay:"الدفع",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
+ar:{name:"العربية",pay:"الحسابات البنكية $",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
  call:"اتصال",location:"الموقع",search:"ابحث في المنتجات…",latest:"أحدث المنتجات والمنشورات",askwa:"اسأل عبر واتساب",open:"فتح الرابط",watch:"مشاهدة الفيديو",
  ok:"✓ فهمت",newpost:"منشور جديد",empty:"لا توجد منشورات بعد",nores:"لا توجد نتائج",phone:"رقم الهاتف",address:"العنوان",hours:"أوقات العمل",map:"عرض على الخريطة",
  social:"مواقع التواصل",live:"عرض المنشور الجديد بملء الشاشة",liveS:"عند وصول منشور جديد تراه فوراً",perm:"السماح بـ «الظهور فوق التطبيقات الأخرى»",
  permT:"اسمح بظهور المنشورات بملء الشاشة",permB:"ليظهر كل منتج ومنشور جديد على شاشتك فوراً — حتى عندما يكون التطبيق مغلقاً.",allow:"سماح",later:"لاحقاً",
  upd:"يوجد إصدار جديد",latestv:"أحدث إصدار",getapp:"حمّل تطبيق دووبرا",code:"اكتب الرمز",wrong:"الرمز خاطئ",sent:"✓ تم الإرسال",saved:"✓ تم الحفظ",
  copied:"✓ تم النسخ",shareTxt:"📱 دووبرا — موبايلات وإلكترونيات. حمّل تطبيقهم:",price:"السعر",now:"الآن",min:"دقيقة مضت",hr:"ساعة مضت",day:"يوم مضى",welcome:"أهلاً بكم في"},
-en:{name:"English",pay:"Payment",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
+en:{name:"English",pay:"Bank accounts $",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
  call:"Call",location:"Location",search:"Search products…",latest:"Latest products & posts",askwa:"Ask on WhatsApp",open:"Open link",watch:"Watch video",
  ok:"✓ Got it",newpost:"New post",empty:"No posts yet",nores:"Nothing found",phone:"Phone",address:"Address",hours:"Opening hours",map:"View on map",
  social:"Social media",live:"Show new posts full screen",liveS:"New posts appear the moment they arrive",perm:"Allow «display over other apps»",
