@@ -281,7 +281,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="6";
+const SITE_VERSION="7";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -381,7 +381,8 @@ async function unlockOwner(pin){ try{ const [salt,iv,ct]=LOCKED_KEY.split(".").m
 async function signMsg(o){ FIELDS.forEach(k=>{ if(o[k]==null) o[k]="" }); const raw=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},ownerKey,payload(o))); o.s=b64e(rawToDer(raw)); return o }
 async function publish(o,blob,name){ const r = blob
   ? await fetch(`${NTFY}/${TOPIC}?message=${encodeURIComponent(JSON.stringify(o))}&filename=${encodeURIComponent(name)}`,{method:"PUT",body:blob})
-  : await fetch(NTFY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:TOPIC,message:JSON.stringify(o)})});
+  : null;
+  if(!blob) return postPlain(TOPIC,JSON.stringify(o));
   if(!r.ok) throw new Error("HTTP "+r.status) }
 
 /* ===================== posts / products ===================== */
@@ -570,7 +571,11 @@ async function openSealed(o){
   const eph=await crypto.subtle.importKey("raw",b64d(o.e),{name:"ECDH",namedCurve:"P-256"},false,[]);
   const bits=await crypto.subtle.deriveBits({name:"ECDH",public:eph},ownerDH,256);
   return aesDec(await aesKey(await crypto.subtle.digest("SHA-256",bits)),o) }
-async function pubTo(topic,obj){ const r=await fetch(NTFY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic,message:JSON.stringify(obj)})}); if(!r.ok) throw 0 }
+async function pubTo(topic,obj){ await postPlain(topic,JSON.stringify(obj)) }
+async function postPlain(topic,text){
+  let last;
+  for(let i=0;i<3;i++){ try{ const r=await fetch(`${NTFY}/${topic}`,{method:"POST",body:text}); if(r.ok) return; last=new Error("HTTP "+r.status) }catch(e){ last=e } await new Promise(z=>setTimeout(z,800*(i+1))) }
+  throw last }
 async function pollTopic(t){ try{ return (await (await fetch(`${NTFY}/${t}/json?poll=1&since=all`)).text()).split("\n").filter(Boolean).map(l=>{ try{ return JSON.parse(l) }catch(e){ return null } }).filter(e=>e&&e.event==="message") }catch(e){ return [] } }
 let keptData=null;
 async function kept(){ if(keptData) return keptData; const g=async f=>{ try{ return await (await fetch(DATA+f+"?t="+Date.now(),{cache:"no-store"})).json() }catch(e){ return null } };
@@ -639,7 +644,7 @@ function drawReg(){
     withCode(async()=>{ const b=$("#rgAdd"); b.disabled=true; b.innerHTML='<div class="spin"></div>';
       try{ await pubTo(TOPIC+"-cu",await sealForOwner({id:rnd(8),n,p:ph,ts:Date.now()}));
         $("#rgN").value=""; $("#rgP").value=""; keptData=null; toast(T("added")+" — "+n); await showCustomers() }
-      catch(e){ toast("✕ "+(e&&e.message||"ئینتەرنێت بپشکنە")) }
+      catch(e){ toast("✕ نەنێردرا — ئینتەرنێت بپشکنە و دووبارە هەوڵ بدەرەوە") }
       b.disabled=false; b.textContent="＋ "+T("add") }) };
   $("#rgList").onclick=()=>withCode(showCustomers);
 }
