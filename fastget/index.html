@@ -474,7 +474,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "32";
+const SITE_VERSION = "33";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -959,7 +959,7 @@ function showPost(p,fresh,test){
   lb.onclick=()=>{ A("stopSound"); stopOwn(); location.href=fixLink(p.link) };
   $("#pfOk").onclick=()=>{ stopAll(); $("#pfull").classList.remove("on"); if(!test) markRead(p.id); renderPostsList() };
   $("#pfull").classList.add("on");
-  if(fresh && p.sound) postSound(p.sound);
+  if(fresh && p.sound) postSound(p.sound, test?"":p.id);
 }
 async function loadPosts(){
   try{ const txt=await (await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=all`)).text();
@@ -1012,7 +1012,8 @@ async function toSoundWav(file){
 }
 let previewAudio=null, toneCtx=null;
 /* the post's sound: the app's alarm player when there is one (plays even on silent), otherwise the page makes it */
-function postSound(kind){
+function postSound(kind,id){
+  if(BV()>=7 && id){ A("playPostSound",kind,id); return }      // the app rings each post only once
   if(kind==="custom"){ if(BV()>=5) A("playSound","custom"); else { const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else tone("alarm") } return }
   if(BV()>=5) A("playSound",kind); else tone(kind);
 }
