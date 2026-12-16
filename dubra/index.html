@@ -123,6 +123,15 @@ h3.sec{font-size:15px;margin:6px 4px 10px;color:var(--acc)}
 .paycard:active{transform:scale(.98)}
 .paylogo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;flex:none;box-shadow:0 6px 16px #0005}
 .paynum{font-size:19px;font-weight:900;letter-spacing:1px;direction:ltr;text-align:start}
+.bub{max-width:80%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;animation:fade .25s both;user-select:text}
+.bub.me{align-self:flex-start;background:var(--acc);color:#1a1300}
+.bub.them{align-self:flex-end;background:var(--card2)}
+[dir=ltr] .bub.me{align-self:flex-end}[dir=ltr] .bub.them{align-self:flex-start}
+.bub small{display:block;font-size:10px;opacity:.6;margin-top:2px}
+.chatbar{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg2)}
+.chatbar textarea{flex:1;background:var(--card);border:0;outline:0;border-radius:20px;padding:12px 16px;color:var(--txt);resize:none;max-height:120px}
+.send{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.cust{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px;margin-bottom:8px}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .ov.on{transform:none}
@@ -149,10 +158,11 @@ h3.sec{font-size:15px;margin:6px 4px 10px;color:var(--acc)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* owner */
 .seg{display:flex;background:var(--card);border-radius:16px;padding:4px;gap:4px;margin:4px 0 12px}
-.seg button{flex:1;padding:9px 4px;border-radius:12px;color:var(--mut);font-size:13px}
+.seg{flex-wrap:wrap}.seg button{flex:1 1 40%;padding:9px 4px;border-radius:12px;color:var(--mut);font-size:13px}
 .seg button.on{background:var(--acc);color:#1a1300;font-weight:700}
 .fld{width:100%;background:var(--card);border:1.5px solid transparent;outline:0;border-radius:14px;padding:13px;color:var(--txt);margin:5px 0}
 .fld:focus{border-color:var(--acc)}
+.card .fld{background:var(--card2)}
 textarea.fld{min-height:120px;resize:vertical}
 .lbl{color:var(--mut);font-size:12px;margin:10px 4px 2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -231,6 +241,8 @@ textarea.fld{min-height:120px;resize:vertical}
   <button class="ditem" onclick="closeDrawer();tab('home')"><span class="ic">🏠</span><span data-t="home"></span></button>
   <button class="ditem" onclick="closeDrawer();openNotes()"><span class="ic">🔔</span><span data-t="notes"></span></button>
   <button class="ditem" onclick="closeDrawer();tab('contact')"><span class="ic">📞</span><span data-t="contact"></span></button>
+  <button class="ditem" onclick="closeDrawer();openChat()"><span class="ic">💬</span><span data-t="chat"></span><b class="badge" id="chatBdg" hidden style="position:static;margin-inline-start:auto"></b></button>
+  <button class="ditem" onclick="closeDrawer();openReg()"><span class="ic">📝</span><span data-t="reg"></span></button>
   <button class="ditem" onclick="closeDrawer();openPay()"><span class="ic" style="font-weight:900;color:#22c55e">$</span><span data-t="pay"></span></button>
   <button class="ditem" onclick="closeDrawer();openSettings()"><span class="ic">⚙️</span><span data-t="settings"></span></button>
 <div id="dlS" hidden></div>
@@ -247,6 +259,10 @@ textarea.fld{min-height:120px;resize:vertical}
 <div class="ov" id="payOv"><div class="ovh"><button class="ib" onclick="closeOv('payOv');payOk=false"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="pay"></span></div><div class="ovb" id="pay"></div></div>
 <div class="modal" id="paym"><div class="sheet" style="text-align:center"><div style="font-size:40px">🔒</div><div class="t" style="margin:6px 0" data-t="payCode"></div>
   <div class="dots" id="pd"></div><div class="pad" id="ppad"></div></div></div>
+<div class="ov" id="chatOv"><div class="ovh"><button class="ib" onclick="closeOv('chatOv');try{chatES&&chatES.close()}catch(e){}"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span class="grow" id="chatTitle"></span></div>
+  <div class="ovb" id="chatBody" style="display:flex;flex-direction:column;gap:6px"></div>
+  <div class="chatbar"><textarea id="chatIn" rows="1" data-ph="msgPh"></textarea><button class="send gold" id="chatSend"><svg viewBox="0 0 24 24" style="fill:#1a1300;stroke:none"><path d="M3 20.5 21 12 3 3.5v6.6L15 12 3 13.9z"/></svg></button></div></div>
+<div class="ov" id="regOv"><div class="ovh"><button class="ib" onclick="closeOv('regOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="reg"></span></div><div class="ovb" id="reg"></div></div>
 <div id="full"><div style="position:relative"><img class="fi" id="fImg" alt=""><button class="ib" onclick="closeFull()" style="position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline-start:8px;background:#000a;color:#fff"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="fb"><div class="s" id="fTime"></div><h2 id="fTitle"></h2><div id="fPrice"></div><div class="body" id="fBody"></div></div>
   <div class="fa"><a class="btn wa full" id="fWa"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/></svg><span data-t="askwa"></span></a>
@@ -265,7 +281,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="4";
+const SITE_VERSION="5";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -280,28 +296,28 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 
 /* ===================== languages ===================== */
 const L={
-ckb:{name:"کوردی",pay:"هەژماری بانکی $",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
+ckb:{name:"کوردی",chat:"نامە ناردن",reg:"تۆمارکردنی موشتەری",msgPh:"نامەکەت بنووسە…",yourName:"ناوت (ئارەزوومەندانە)",chatHi:"سڵاو! پرسیارەکەت بنووسە، بە زووترین کات وەڵامت دەدەینەوە.",fullName:"ناوی سیانی",tel:"ژمارەی تەلەفۆن",add:"زیادکردن",list:"لیستی موشتەرییەکان",added:"✓ تۆمار کرا",inbox:"نامەکان",noMsg:"هیچ نامەیەک نییە",need:"ناو و ژمارە بنووسە",del:"سڕینەوە",forget:"دەرچوون لەم مۆبایلە",pay:"هەژماری بانکی $",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
  call:"پەیوەندی",location:"شوێن",search:"گەڕان لە بەرهەمەکان…",latest:"نوێترین بەرهەم و پۆستەکان",askwa:"پرسیار لە واتسئەپ",open:"کردنەوەی لینک",watch:"سەیرکردنی ڤیدیۆ",
  ok:"✓ تێگەیشتم",newpost:"پۆستی نوێ",empty:"هێشتا هیچ پۆستێک نییە",nores:"هیچ نەدۆزرایەوە",phone:"ژمارەی مۆبایل",address:"ناونیشان",hours:"کاتی کارکردن",map:"بینین لەسەر نەخشە",
  social:"تۆڕە کۆمەڵایەتییەکان",live:"پۆستی نوێ پڕ بە شاشە دەربکەوێت",liveS:"کاتێک پۆستێک دێت، یەکسەر دەیبینیت",perm:"ڕێگەدان بە «پیشاندان لەسەر ئەپەکانی تر»",
  permT:"ڕێگە بدە پۆستەکان پڕ بە شاشە بێن",permB:"بۆ ئەوەی هەر بەرهەم و پۆستێکی نوێ یەکسەر لەسەر شاشەکەت دەربکەوێت — تەنانەت کاتێک ئەپەکە داخراوە.",allow:"ڕێگەدان",later:"دواتر",
  upd:"وەشانی نوێ هەیە",latestv:"نوێترین وەشانە",getapp:"ئەپی دووبرا دابەزێنە",code:"کۆدەکە بنووسە",wrong:"کۆدەکە هەڵەیە",sent:"✓ نێردرا",saved:"✓ پاشەکەوت کرا",
  copied:"✓ کۆپی کرا",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپەکەیان دابەزێنە:",price:"نرخ",now:"ئێستا",min:"خولەک لەمەوبەر",hr:"کاتژمێر لەمەوبەر",day:"ڕۆژ لەمەوبەر",welcome:"بەخێربێن بۆ"},
-kmr:{name:"بادینی",pay:"هەژمارا بانکی $",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
+kmr:{name:"بادینی",chat:"نامە هنارتن",reg:"تۆمارکرنا کڕیاری",msgPh:"نامەیا خۆ بنڤیسە…",yourName:"ناڤێ تە (ئارەزوومەندانە)",chatHi:"سلاڤ! پسیارا خۆ بنڤیسە، ب زووترین دەم دێ بەرسڤا تە دەین.",fullName:"ناڤێ سیانی",tel:"ژمارا تەلەفونێ",add:"زێدەکرن",list:"لیستا کڕیاران",added:"✓ هاتە تۆمارکرن",inbox:"نامە",noMsg:"چ نامە نینن",need:"ناڤ و ژمارێ بنڤیسە",del:"ژێبرن",forget:"دەرکەفتن ژ ڤی مۆبایلی",pay:"هەژمارا بانکی $",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
  call:"تەلەفون",location:"جه",search:"لێگەڕیان د بەرهەمان دا…",latest:"نووترین بەرهەم و پوست",askwa:"پسیار ل واتسئەپێ",open:"لینکێ ڤەکە",watch:"ڤیدیۆیێ ببینە",
  ok:"✓ من تێگەهشت",newpost:"پوستەکا نوو",empty:"هێشتا چ پوست نینن",nores:"چ نەهاتە دیتن",phone:"ژمارا مۆبایلێ",address:"ناڤ و نیشان",hours:"دەمێ کارکرنێ",map:"ل سەر نەخشێ ببینە",
  social:"تۆڕێن جڤاکی",live:"پوستا نوو ب هەمی شاشێ دیار ببیت",liveS:"دەمێ پوستەک دهێت، دەستبەجێ دێ بینی",perm:"دەستووری بدە «دیارکرن ل سەر ئەپێن دی»",
  permT:"دەستووری بدە پوست ب هەمی شاشێ بهێن",permB:"دا هەر بەرهەم و پوستەکا نوو دەستبەجێ ل سەر شاشا تە دیار ببیت — هەتا ئەگەر ئەپ گرتی بیت ژی.",allow:"دەستووری بدە",later:"پاشی",
  upd:"ڤەشانەکا نوو هەیە",latestv:"نووترین ڤەشانە",getapp:"ئەپێ دووبرا داگرە",code:"کۆدی بنڤیسە",wrong:"کۆد خەلەتە",sent:"✓ هاتە هنارتن",saved:"✓ هاتە پاراستن",
  copied:"✓ هاتە کۆپیکرن",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپێ وان داگرە:",price:"بها",now:"نهۆ",min:"خولەک بەری نوکە",hr:"دەمژمێر بەری نوکە",day:"رۆژ بەری نوکە",welcome:"ب خێر بێن بۆ"},
-ar:{name:"العربية",pay:"الحسابات البنكية $",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
+ar:{name:"العربية",chat:"مراسلة",reg:"تسجيل زبون",msgPh:"اكتب رسالتك…",yourName:"اسمك (اختياري)",chatHi:"مرحباً! اكتب سؤالك وسنرد عليك بأسرع وقت.",fullName:"الاسم الثلاثي",tel:"رقم الهاتف",add:"إضافة",list:"قائمة الزبائن",added:"✓ تم التسجيل",inbox:"الرسائل",noMsg:"لا توجد رسائل",need:"اكتب الاسم والرقم",del:"حذف",forget:"خروج من هذا الجهاز",pay:"الحسابات البنكية $",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
  call:"اتصال",location:"الموقع",search:"ابحث في المنتجات…",latest:"أحدث المنتجات والمنشورات",askwa:"اسأل عبر واتساب",open:"فتح الرابط",watch:"مشاهدة الفيديو",
  ok:"✓ فهمت",newpost:"منشور جديد",empty:"لا توجد منشورات بعد",nores:"لا توجد نتائج",phone:"رقم الهاتف",address:"العنوان",hours:"أوقات العمل",map:"عرض على الخريطة",
  social:"مواقع التواصل",live:"عرض المنشور الجديد بملء الشاشة",liveS:"عند وصول منشور جديد تراه فوراً",perm:"السماح بـ «الظهور فوق التطبيقات الأخرى»",
  permT:"اسمح بظهور المنشورات بملء الشاشة",permB:"ليظهر كل منتج ومنشور جديد على شاشتك فوراً — حتى عندما يكون التطبيق مغلقاً.",allow:"سماح",later:"لاحقاً",
  upd:"يوجد إصدار جديد",latestv:"أحدث إصدار",getapp:"حمّل تطبيق دووبرا",code:"اكتب الرمز",wrong:"الرمز خاطئ",sent:"✓ تم الإرسال",saved:"✓ تم الحفظ",
  copied:"✓ تم النسخ",shareTxt:"📱 دووبرا — موبايلات وإلكترونيات. حمّل تطبيقهم:",price:"السعر",now:"الآن",min:"دقيقة مضت",hr:"ساعة مضت",day:"يوم مضى",welcome:"أهلاً بكم في"},
-en:{name:"English",pay:"Bank accounts $",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
+en:{name:"English",chat:"Message us",reg:"Register a customer",msgPh:"Type your message…",yourName:"Your name (optional)",chatHi:"Hi! Write your question and we'll reply as soon as we can.",fullName:"Full name (three parts)",tel:"Phone number",add:"Add",list:"Customer list",added:"✓ Registered",inbox:"Messages",noMsg:"No messages",need:"Enter name and number",del:"Delete",forget:"Sign out on this phone",pay:"Bank accounts $",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
  call:"Call",location:"Location",search:"Search products…",latest:"Latest products & posts",askwa:"Ask on WhatsApp",open:"Open link",watch:"Watch video",
  ok:"✓ Got it",newpost:"New post",empty:"No posts yet",nores:"Nothing found",phone:"Phone",address:"Address",hours:"Opening hours",map:"View on map",
  social:"Social media",live:"Show new posts full screen",liveS:"New posts appear the moment they arrive",perm:"Allow «display over other apps»",
@@ -360,7 +376,8 @@ async function unlockOwner(pin){ try{ const [salt,iv,ct]=LOCKED_KEY.split(".").m
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);
   const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
   const pk=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},k,ct));
-  return await crypto.subtle.importKey("pkcs8",b64d(pk),{name:"ECDSA",namedCurve:"P-256"},false,["sign"]) }catch(e){ return null } }
+  return { sign:await crypto.subtle.importKey("pkcs8",b64d(pk),{name:"ECDSA",namedCurve:"P-256"},false,["sign"]),
+           dh:await crypto.subtle.importKey("pkcs8",b64d(pk),{name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]) } }catch(e){ return null } }
 async function signMsg(o){ FIELDS.forEach(k=>{ if(o[k]==null) o[k]="" }); const raw=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},ownerKey,payload(o))); o.s=b64e(rawToDer(raw)); return o }
 async function publish(o,blob,name){ const r = blob
   ? await fetch(`${NTFY}/${TOPIC}?message=${encodeURIComponent(JSON.stringify(o))}&filename=${encodeURIComponent(name)}`,{method:"PUT",body:blob})
@@ -456,7 +473,7 @@ const FG=window.FG={
   onResume(){ renderFeed(); badge(); if($("#setOv").classList.contains("on")) renderSettings(); checkUpdate() },
   back(){ for(const id of ["pop","full"]) if($("#"+id).classList.contains("on")){ id==="pop"?$("#popOk").click():closeFull(); return true }
     for(const id of ["paym","permm"]) if($("#"+id).classList.contains("on")){ closeModal(id); return true }
-    for(const id of ["payOv","ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); if(id==="payOv") payOk=false; return true }
+    for(const id of ["chatOv","regOv","payOv","ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); if(id==="payOv") payOk=false; return true }
     if($("#drawer").classList.contains("on")){ closeDrawer(); return true }
     if(cur!=="home"){ tab("home"); return true } return false }
 };
@@ -524,14 +541,114 @@ function copyPay(n){ doCopy(n) }
 function doCopy(n){ const done=()=>toast(T("payOk")+" · "+n);
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done,()=>fallbackCopy(n,done)); else fallbackCopy(n,done) }
 function fallbackCopy(n,done){ const t=document.createElement("textarea"); t.value=n; t.style.cssText="position:fixed;opacity:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy") }catch(e){} t.remove(); done() }
-function askPayCode(ok){ let pin=""; const m=$("#paym"); m.classList.add("on");
+function askPayCode(ok,check){ let pin=""; const m=$("#paym"); m.classList.add("on");
   $("#ppad").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("");
   const draw=()=>{ $("#pd").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
   m.onclick=e=>{ if(e.target===m) m.classList.remove("on") };
   $("#ppad").querySelectorAll("button").forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
     if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return;
-      if(await sha256("pay:"+pin)===PAY_HASH){ m.classList.remove("on"); ok() } else { pin=""; draw(); $("#pd").classList.add("bad"); setTimeout(()=>$("#pd").classList.remove("bad"),400); toast(T("wrong")) } return }
+      if(check ? await check(pin) : await sha256("pay:"+pin)===PAY_HASH){ m.classList.remove("on"); if(!check) ok() } else { pin=""; draw(); $("#pd").classList.add("bad"); setTimeout(()=>$("#pd").classList.remove("bad"),400); toast(T("wrong")) } return }
     else if(pin.length<8) pin+=k; draw() });
+}
+
+/* ===================== encryption for chat & customers (only the owner's key can read) ===================== */
+let ownerDH=null;   // the owner's key for reading (same key as signing, used as ECDH)
+const rnd=n=>hexs(crypto.getRandomValues(new Uint8Array(n)));
+async function aesKey(raw){ return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]) }
+async function aesEnc(key,obj){ const iv=crypto.getRandomValues(new Uint8Array(12)); const c=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj))); return {i:b64e(iv),c:b64e(c)} }
+async function aesDec(key,o){ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(o.i)},key,b64d(o.c)))) }
+async function sealForOwner(obj){
+  const pub=await crypto.subtle.importKey("spki",b64d(PUBKEY),{name:"ECDH",namedCurve:"P-256"},false,[]);
+  const eph=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"ECDH",public:pub},eph.privateKey,256);
+  const k=await aesKey(await crypto.subtle.digest("SHA-256",bits));
+  return Object.assign({e:b64e(await crypto.subtle.exportKey("raw",eph.publicKey))},await aesEnc(k,obj)) }
+async function openSealed(o){
+  const eph=await crypto.subtle.importKey("raw",b64d(o.e),{name:"ECDH",namedCurve:"P-256"},false,[]);
+  const bits=await crypto.subtle.deriveBits({name:"ECDH",public:eph},ownerDH,256);
+  return aesDec(await aesKey(await crypto.subtle.digest("SHA-256",bits)),o) }
+async function pubTo(topic,obj){ const r=await fetch(NTFY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic,message:JSON.stringify(obj)})}); if(!r.ok) throw 0 }
+async function pollTopic(t){ try{ return (await (await fetch(`${NTFY}/${t}/json?poll=1&since=all`)).text()).split("\n").filter(Boolean).map(l=>{ try{ return JSON.parse(l) }catch(e){ return null } }).filter(e=>e&&e.event==="message") }catch(e){ return [] } }
+let keptData=null;
+async function kept(){ if(keptData) return keptData; const g=async f=>{ try{ return await (await fetch(DATA+f+"?t="+Date.now(),{cache:"no-store"})).json() }catch(e){ return null } };
+  keptData={inbox:await g("inbox.json")||[],cust:await g("cust.json")||[],chat:await g("chat.json")||{}}; setTimeout(()=>keptData=null,60000); return keptData }
+const mergeEv=(a,b)=>{ const m=new Map(); [...a,...b].forEach(e=>m.set(e.id,e)); return [...m.values()].sort((x,y)=>x.time-y.time) };
+/* remember the owner on the owner's own phone (the key can't be read out of the browser) */
+function idb(){ return new Promise(r=>{ try{ const q=indexedDB.open("dubra",1); q.onupgradeneeded=()=>q.result.createObjectStore("k"); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null) }catch(e){ r(null) } }) }
+async function idbPut(k,v){ const d=await idb(); if(!d) return; d.transaction("k","readwrite").objectStore("k").put(v,k) }
+async function idbGet(k){ const d=await idb(); if(!d) return null; return new Promise(r=>{ const q=d.transaction("k").objectStore("k").get(k); q.onsuccess=()=>r(q.result||null); q.onerror=()=>r(null) }) }
+async function rememberOwner(){ try{ await idbPut("sign",ownerKey); await idbPut("dh",ownerDH) }catch(e){} }
+async function restoreOwner(){ try{ const a=await idbGet("sign"), b=await idbGet("dh"); if(a&&b){ ownerKey=a; ownerDH=b; return true } }catch(e){} return false }
+async function forgetOwner(){ try{ await idbPut("sign",null); await idbPut("dh",null) }catch(e){} ownerKey=ownerDH=null }
+
+/* ===================== customer → shop chat ===================== */
+let myThread=ls("db_thread",null), myKey=null, chatEvents=[], chatES=null;
+const fmtHM=t=>{ const d=new Date(t*1000); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0") };
+async function openChat(){
+  $("#chatTitle").textContent=CFG.name; $("#chatOv").classList.add("on"); $("#chatIn").placeholder=T("msgPh");
+  if(myThread){ myKey=await aesKey(b64d(myThread.k)); await loadThread(myThread.th,myKey,"c") } else drawBubbles([],"c");
+  $("#chatSend").onclick=sendCustomer;
+}
+async function loadThread(th,key,me){
+  const k=await kept(); chatEvents=mergeEv((k.chat[th]||[]),await pollTopic(th)); await drawThread(key,me);
+  try{ chatES&&chatES.close(); chatES=new EventSource(`${NTFY}/${th}/sse`); chatES.onmessage=async e=>{ const ev=JSON.parse(e.data); if(!chatEvents.some(x=>x.id===ev.id)){ chatEvents.push(ev); await drawThread(key,me) } } }catch(e){}
+}
+async function drawThread(key,me){ const out=[]; for(const ev of chatEvents){ try{ const o=JSON.parse(ev.message); const d=await aesDec(key,o); out.push({f:o.f,t:d.t,time:ev.time}) }catch(e){} } drawBubbles(out,me);
+  if(me==="c"&&myThread){ lss("db_chat_seen",chatEvents.length); chatBadge() } }
+function drawBubbles(list,me){ const b=$("#chatBody");
+  b.innerHTML=(me==="c"?`<div class="bub them">${esc(T("chatHi"))}</div>`+(!myThread?`<input class="fld" id="myName" placeholder="${esc(T("yourName"))}" value="${esc(ls("db_myname",""))}" style="background:var(--card2)" oninput="lss('db_myname',this.value.trim())">`:""):"")+list.map(m=>`<div class="bub ${m.f===me?"me":"them"}">${esc(m.t)}<small>${fmtHM(m.time)}</small></div>`).join("");
+  b.scrollTop=b.scrollHeight }
+async function sendCustomer(){
+  const t=$("#chatIn").value.trim(); if(!t) return; const btn=$("#chatSend"); btn.disabled=true;
+  try{ if(!myThread){ const raw=crypto.getRandomValues(new Uint8Array(32)); myThread={th:"dubra-t-"+rnd(12),k:b64e(raw)}; lss("db_thread",myThread); myKey=await aesKey(raw);
+        await pubTo(TOPIC+"-in",Object.assign({th:myThread.th},await sealForOwner({k:myThread.k,n:ls("db_myname",""),ts:Date.now()}))); await loadThread(myThread.th,myKey,"c") }
+    await pubTo(myThread.th,Object.assign({f:"c"},await aesEnc(myKey,{t}))); $("#chatIn").value="";
+    chatEvents=mergeEv(chatEvents,await pollTopic(myThread.th)); await drawThread(myKey,"c") }catch(e){ toast("✕") }
+  btn.disabled=false }
+async function chatBadge(){ const b=$("#chatBdg"); if(!b||!myThread) return; const seen=ls("db_chat_seen",0); b.hidden=true;
+  try{ const k=await kept(); const all=mergeEv(k.chat[myThread.th]||[],await pollTopic(myThread.th)); const n=all.length-seen; if(n>0&&all.some((e,i)=>i>=seen&&/"f":"o"/.test(e.message))){ b.hidden=false; b.textContent=n } }catch(e){} }
+
+/* ===================== owner inbox ===================== */
+async function ownerThreads(){
+  const k=await kept(); const notes=mergeEv(k.inbox,await pollTopic(TOPIC+"-in")); const map=new Map();
+  for(const ev of notes){ try{ const o=JSON.parse(ev.message); const d=await openSealed(o); if(!map.has(o.th)) map.set(o.th,{th:o.th,k:d.k,n:d.n||"",time:ev.time}) }catch(e){} }
+  const list=[...map.values()];
+  for(const t of list){ const evs=mergeEv(k.chat[t.th]||[],await pollTopic(t.th)); t.count=evs.length; t.last=evs.length?evs[evs.length-1].time:t.time; t.lastF=evs.length?(JSON.parse(evs[evs.length-1].message).f):"c" }
+  return list.sort((a,b)=>b.last-a.last) }
+async function paneInbox(){
+  $("#op").innerHTML='<div class="empty"><div class="spin" style="margin:auto;color:var(--acc)"></div></div>';
+  const list=await ownerThreads(), seen=ls("db_owner_seen",{});
+  $("#op").innerHTML=!list.length?`<div class="empty">${T("noMsg")}</div>`:list.map((t,i)=>`<div class="cust" data-i="${i}"><span class="ic">💬</span><span class="grow"><div class="t">${esc(t.n||("موشتەری "+t.th.slice(-4)))}</div><div class="s">${ago(t.last*1000)}</div></span>${(t.count>(seen[t.th]||0))&&t.lastF==="c"?'<b class="badge" style="position:static">•</b>':""}</div>`).join("");
+  document.querySelectorAll("#op .cust").forEach(c=>c.onclick=async()=>{ const t=list[c.dataset.i]; const key=await aesKey(b64d(t.k));
+    const s2=ls("db_owner_seen",{}); s2[t.th]=t.count; lss("db_owner_seen",s2);
+    $("#chatTitle").textContent=t.n||("موشتەری "+t.th.slice(-4)); $("#chatOv").classList.add("on"); $("#chatIn").placeholder=T("msgPh"); await loadThread(t.th,key,"o");
+    $("#chatSend").onclick=async()=>{ const x=$("#chatIn").value.trim(); if(!x) return; try{ await pubTo(t.th,Object.assign({f:"o"},await aesEnc(key,{t:x}))); $("#chatIn").value=""; chatEvents=mergeEv(chatEvents,await pollTopic(t.th)); await drawThread(key,"o") }catch(e){ toast("✕") } } });
+}
+
+/* ===================== customer registration (adding needs the code) ===================== */
+function openReg(){ $("#regOv").classList.add("on"); drawReg() }
+function drawReg(){
+  $("#reg").innerHTML=`<div class="card"><div class="lbl">${T("fullName")}</div><input class="fld" id="rgN"><div class="lbl">${T("tel")}</div><input class="fld" id="rgP" type="tel" style="direction:ltr" placeholder="07xx xxx xxxx">
+    <button class="btn gold full" style="margin-top:12px" id="rgAdd">＋ ${T("add")}</button></div>
+    <button class="btn g full" id="rgList">👥 ${T("list")}</button><div id="rgOut" style="margin-top:10px"></div>`;
+  $("#rgAdd").onclick=()=>{ const n=$("#rgN").value.trim(), ph=$("#rgP").value.trim(); if(!n||!ph) return toast(T("need"));
+    withCode(async()=>{ try{ await pubTo(TOPIC+"-cu",await sealForOwner({id:rnd(8),n,p:ph,ts:Date.now()})); toast(T("added")); $("#rgN").value=""; $("#rgP").value=""; keptData=null; if($("#rgOut").innerHTML) showCustomers() }catch(e){ toast("✕") } }) };
+  $("#rgList").onclick=()=>withCode(showCustomers);
+}
+async function withCode(go){
+  if(ownerKey&&ownerDH) return go();
+  askPayCode(null, async pin=>{ const k=await unlockOwner(pin); if(!k) return false; ownerKey=k.sign; ownerDH=k.dh; rememberOwner(); setTimeout(go,50); return true });
+}
+async function showCustomers(){
+  $("#rgOut").innerHTML='<div class="empty"><div class="spin" style="margin:auto;color:var(--acc)"></div></div>';
+  const k=await kept(); const evs=mergeEv(k.cust,await pollTopic(TOPIC+"-cu")); const m=new Map();
+  for(const ev of evs){ try{ const d=await openSealed(JSON.parse(ev.message)); if(d.del) m.delete(d.del); else m.set(d.id,d) }catch(e){} }
+  const list=[...m.values()].sort((a,b)=>b.ts-a.ts);
+  $("#rgOut").innerHTML=`<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="rgQ"></div><div class="s" style="margin:0 6px 8px">👥 ${list.length}</div><div id="rgL"></div>`;
+  const draw=()=>{ const q=($("#rgQ").value||"").toLowerCase(); $("#rgL").innerHTML=list.filter(c=>!q||(c.n+" "+c.p).toLowerCase().includes(q)).map(c=>`<div class="cust"><span class="ic">👤</span><span class="grow"><div class="t">${esc(c.n)}</div><div class="s" style="direction:ltr;text-align:start">${esc(c.p)}</div></span>
+    <a class="ib" href="tel:${esc(c.p)}">📞</a><a class="ib" href="https://wa.me/${esc(c.p.replace(/\D/g,"").replace(/^0/,"964"))}">💬</a><button class="ib" data-del="${esc(c.id)}">🗑</button></div>`).join("");
+    document.querySelectorAll("#rgL [data-del]").forEach(b=>b.onclick=async()=>{ if(!confirm(T("del")+"?")) return; await pubTo(TOPIC+"-cu",await sealForOwner({del:b.dataset.del,ts:Date.now()})); keptData=null; showCustomers() }) };
+  $("#rgQ").placeholder=T("search"); $("#rgQ").oninput=draw; draw();
 }
 
 /* ===================== app download / update / share ===================== */
@@ -568,12 +685,13 @@ function ownerPin(){ let pin="";
   const draw=()=>{ $("#od").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
   document.querySelectorAll("#owner .pad button").forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
     if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return; $("#od").innerHTML='<div class="spin" style="color:var(--acc)"></div>';
-      ownerKey=await unlockOwner(pin); if(ownerKey) return renderOwner(); pin=""; draw(); $("#od").classList.add("bad"); setTimeout(()=>$("#od").classList.remove("bad"),400); toast(T("wrong")); return }
+      const kk=await unlockOwner(pin); if(kk){ ownerKey=kk.sign; ownerDH=kk.dh; rememberOwner(); return renderOwner() } pin=""; draw(); $("#od").classList.add("bad"); setTimeout(()=>$("#od").classList.remove("bad"),400); toast(T("wrong")); return }
     else if(pin.length<8) pin+=k; draw() }) }
 function renderOwner(){
-  $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button></div><div id="op"></div>`;
+  $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button><button data-o="inbox">💬 نامەکان</button></div><div id="op"></div>
+    <button class="btn full" style="color:#fca5a5;margin-top:16px" onclick="forgetOwner().then(()=>closeOv('ownOv'))">${T("forget")}</button>`;
   document.querySelectorAll("#owner .seg button").forEach(b=>{ b.classList.toggle("on",b.dataset.o===ownTab); b.onclick=()=>{ ownTab=b.dataset.o; renderOwner() } });
-  ({new:paneNew,mine:paneMine,edit:paneEdit})[ownTab]();
+  ({new:paneNew,mine:paneMine,edit:paneEdit,inbox:paneInbox})[ownTab]();
 }
 const chips=(id,opts,cur)=>`<div class="chips" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" class="${k===cur?"on":""}">${l}</button>`).join("")}</div>`;
 function bindChips(id,set){ document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{ set(b.dataset.v); document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b)) }) }
@@ -652,7 +770,7 @@ function paneEdit(){
 /* ===================== start ===================== */
 applyCfg(); applyLang(); renderAll();
 setTimeout(()=>$("#splash").classList.add("out"),2300);
-loadAll(); checkApp();
+loadAll(); checkApp(); restoreOwner(); setTimeout(chatBadge,3000); setInterval(chatBadge,60000);
 if(APP && A("canPopUp")===false && !ls("db_perm",0)) setTimeout(()=>$("#permm").classList.add("on"),4500);
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim();
   if(v&&v!==SITE_VERSION&&sessionStorage.getItem("dbv")!==v){ sessionStorage.setItem("dbv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
