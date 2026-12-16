@@ -99,7 +99,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 .editing .tile .x{display:grid}
 @keyframes popin{from{transform:scale(.3);opacity:0}}
 .seg{display:flex;background:var(--card);border-radius:16px;padding:4px;margin:16px 0 12px}
-.seg button{flex:1;padding:9px;border-radius:12px;color:var(--mut);font-size:13px;transition:.25s}
+.seg button{flex:1;padding:9px 4px;border-radius:12px;color:var(--mut);font-size:13px;transition:.25s}
 .seg button.on{background:var(--red);color:#fff;font-weight:700}
 .hist{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid #ffffff0d}
 .hist .fav{width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;overflow:hidden;flex:none}
@@ -189,13 +189,24 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     <section class="page" id="p-sites">
       <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="q" placeholder="گەڕان یان ناونیشانی ماڵپەڕ…" onkeydown="if(event.key=='Enter')browse(this.value)"></div>
-      <div class="seg"><button class="on" id="sg-tiles" onclick="seg('tiles')">ماڵپەڕەکان</button><button id="sg-hist" onclick="seg('hist')">🕘 مێژوو</button></div>
+      <div class="seg"><button class="on" id="sg-tiles" onclick="seg('tiles')">ماڵپەڕەکان</button><button id="sg-story" onclick="seg('story')">📸 ستۆری</button><button id="sg-hist" onclick="seg('hist')">🕘 مێژوو</button></div>
       <div id="tilesBox">
         <div class="tiles" id="tiles"></div>
         <div class="row" style="margin-top:18px">
           <button class="btn g" style="flex:1" onclick="addSite()">＋ زیادکردنی ماڵپەڕ</button>
           <button class="btn g" onclick="toggleEdit()" id="editBtn">✎</button>
         </div>
+      </div>
+      <div id="storyBox" style="display:none">
+        <div class="card" style="line-height:1.9;font-size:14px">
+          <div class="t" style="margin-bottom:6px">چۆن ستۆری دابەزێنم؟</div>
+          <div><b style="color:var(--red)">١.</b> یەکێک لەمانەی خوارەوە بکەرەوە</div>
+          <div><b style="color:var(--red)">٢.</b> یەکجار <b>چوونەژوورەوە (Login)</b> بکە — لە ئەپەکەدا دەمێنێت</div>
+          <div><b style="color:var(--red)">٣.</b> ستۆرییەکە بکەرەوە و <b>لێی بدە</b></div>
+          <div><b style="color:var(--red)">٤.</b> کە پرسیاری «دایبەزێنم؟» کرد، <b>بەڵێ</b> — یان دوگمەی ⬇ ی سوور دابگرە</div>
+          <div class="s" style="margin-top:6px">💡 بۆ وێنەی ستۆری: پەنجە لەسەر وێنەکە ڕابگرە.</div>
+        </div>
+        <div class="tiles" id="stiles"></div>
       </div>
       <div id="histBox" style="display:none">
         <div class="search" style="margin-bottom:6px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -262,7 +273,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "1";
+const SITE_VERSION = "2";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -364,8 +375,16 @@ function delSite(n){ const mine=ls("fg_sites",[]); if(mine.some(s=>s[0]===n)) ls
 function toggleEdit(){ const b=$("#tilesBox"); b.classList.toggle("editing"); $("#editBtn").textContent=b.classList.contains("editing")?"✓":"✎";
   if(!b.classList.contains("editing") && ls("fg_hidden",[]).length && confirm("ماڵپەڕە سڕاوەکانی بنەڕەت بگەڕێنمەوە؟")){ lss("fg_hidden",[]); renderTiles() } }
 let segNow="tiles";
-function seg(s){ segNow=s; $("#sg-tiles").classList.toggle("on",s==="tiles"); $("#sg-hist").classList.toggle("on",s==="hist");
-  $("#tilesBox").style.display=s==="tiles"?"":"none"; $("#histBox").style.display=s==="hist"?"":"none"; if(s==="hist") renderHist() }
+function seg(s){ segNow=s; ["tiles","story","hist"].forEach(k=>{ $("#sg-"+k).classList.toggle("on",s===k); $("#"+k+"Box").style.display=s===k?"":"none" });
+  if(s==="hist") renderHist(); if(s==="story") renderStories() }
+const STORIES=[["Instagram","https://www.instagram.com/","#F58529","#DD2A7B","◎"],["Facebook","https://m.facebook.com/stories/","#1877F2","#0B4FB3","f"],
+ ["Snapchat","https://www.snapchat.com/discover","#FFFC00","#E6C700","👻"],["TikTok","https://www.tiktok.com/","#25F4EE","#FE2C55","♪"],
+ ["Threads","https://www.threads.net/","#333","#000","@"],["X","https://x.com/","#333","#000","𝕏"],["Telegram","https://web.telegram.org/k/","#2AABEE","#1A6E9C","✈"],["VK","https://m.vk.com/","#0077FF","#0047A0","VK"]];
+function renderStories(){
+  $("#stiles").innerHTML = STORIES.map((s,i)=>`<div class="tile" style="animation-delay:${i*35}ms" data-u="${esc(s[1])}"><b style="background:linear-gradient(135deg,${s[2]},${s[3]});position:relative">${esc(s[4])}
+    <i style="position:absolute;inset:-4px;border-radius:24px;border:2.5px solid var(--red)"></i></b><span>${esc(s[0])}</span></div>`).join("");
+  document.querySelectorAll("#stiles .tile").forEach(t=>t.onclick=()=>browse(t.dataset.u));
+}
 function dayName(t){ const d=new Date(t), n=new Date(); const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
   if(t>=a) return "ئەمڕۆ"; if(t>=a-864e5) return "دوێنێ"; return d.toLocaleDateString("en-GB") }
 function renderHist(){
