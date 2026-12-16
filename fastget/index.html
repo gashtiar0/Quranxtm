@@ -348,7 +348,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "17";
+const SITE_VERSION = "18";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -490,7 +490,7 @@ function renderHist(){
 }
 function clearHist(){ if(confirm("هەموو مێژووی ماڵپەڕەکان بسڕدرێتەوە؟")){ A("historyClear"); toast("✓ سڕایەوە") } }
 
-function renderResume(){
+function renderResume(){ $("#resume").innerHTML=""; return;
   let b={}; try{ b=JSON.parse(A("browserState")||"{}") }catch(e){}
   if(!b.open||!b.url){ $("#resume").innerHTML=""; return }
   let host=""; try{ host=new URL(b.url).hostname }catch(e){}
