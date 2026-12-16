@@ -79,6 +79,26 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ab-w span:nth-child(3),.ab-w span:nth-child(5){color:#FEBD11}
 .ab-list{margin-top:34px;font-size:13px;color:#fffc;line-height:2.1}
 .ab-list div{animation:up .6s both}
+.pbadge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+#pfull{position:fixed;inset:0;z-index:108;display:none;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  background:radial-gradient(circle at 50% 0%,#4a0f1c,#0E0F14 65%)}
+#pfull.on{display:flex;animation:pfin .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pfin{from{opacity:0;transform:scale(.9)}}
+.pf-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pf-flag{width:54px;height:36px;border-radius:9px;overflow:hidden;box-shadow:0 4px 16px #000a}
+.pf-card{flex:1;overflow-y:auto;background:var(--card);border-radius:26px;border:1px solid #E8344E55;user-select:text}
+.pf-card img{width:100%;max-height:420px;object-fit:contain;background:#000;display:block}
+.pf-card h2{font-size:22px;color:#FEBD11;padding:18px 18px 0}
+.pf-card p{font-size:18px;line-height:1.9;padding:10px 18px 18px;white-space:pre-wrap;word-break:break-word}
+.pcard{background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px;border-inline-start:3px solid transparent}
+.pcard.unread{border-color:var(--red)}
+.pcard img{width:100%;border-radius:14px;margin-top:10px;max-height:240px;object-fit:cover}
+.pcard p{white-space:pre-wrap;line-height:1.8;margin-top:6px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.fld{width:100%;background:var(--card2);border:0;outline:0;border-radius:14px;padding:14px;color:#fff;margin:6px 0;font:inherit}
+textarea.fld{min-height:130px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{padding:8px 12px;border-radius:12px;background:var(--card2);font-size:13px}
+.chips button.on{background:var(--red);font-weight:700}
 @keyframes reveal{0%{opacity:0;transform:scale(1.35);filter:blur(14px) brightness(.4)}60%{opacity:1;filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}100%{opacity:1;transform:scale(1.04);filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}}
 @keyframes glow{from{opacity:.2;transform:translate(-50%,-50%) scale(.85)}to{opacity:.9;transform:translate(-50%,-50%) scale(1.1)}}
 @keyframes letter{from{opacity:0;transform:translateY(40px) rotate(-12deg) scale(.5)}to{opacity:1;transform:none}}
@@ -237,6 +257,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     <div class="mini"><svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ED2024"/><rect y="13.33" width="30" height="6.67" fill="#278E43"/><path fill="#FEBD11" d="M14.82 7.61L15.00 5.40L15.18 7.61Z M15.53 7.66L16.36 5.60L15.88 7.77Z M16.20 7.92L17.59 6.20L16.50 8.12Z M16.76 8.37L18.60 7.13L16.98 8.65Z M17.16 8.96L19.28 8.32L17.29 9.29Z M17.37 9.64L19.59 9.66L17.40 10.00Z M17.37 10.36L19.48 11.02L17.29 10.71Z M17.16 11.04L18.98 12.30L16.98 11.35Z M16.76 11.63L18.13 13.37L16.50 11.88Z M16.20 12.08L17.00 14.14L15.88 12.23Z M15.53 12.34L15.69 14.55L15.18 12.39Z M14.82 12.39L14.31 14.55L14.47 12.34Z M14.12 12.23L13.00 14.14L13.80 12.08Z M13.50 11.88L11.87 13.37L13.24 11.63Z M13.02 11.35L11.02 12.30L12.84 11.04Z M12.71 10.71L10.52 11.02L12.63 10.36Z M12.60 10.00L10.41 9.66L12.63 9.64Z M12.71 9.29L10.72 8.32L12.84 8.96Z M13.02 8.65L11.40 7.13L13.24 8.37Z M13.50 8.12L12.41 6.20L13.80 7.92Z M14.12 7.77L13.64 5.60L14.47 7.66Z"/><circle cx="15" cy="10" r="2.6" fill="#FEBD11"/></svg></div>
     <div style="flex:1"><h2 style="direction:ltr;text-align:right"><span class="hatwrap">K</span>urdfast</h2><small>داگری خێرا · بێ ڕیکلام · بێبەرامبەر</small></div>
     <button class="ib" onclick="openAbout()" title="دەربارەی ئێمە" style="color:#FEBD11;font-size:20px">✨</button>
+    <button class="ib" onclick="openPosts()" style="position:relative;color:var(--txt)"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><b id="pbadge" class="pbadge" hidden></b></button>
   </header>
   <main>
     <!-- ================= home -->
@@ -315,6 +336,11 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
       <h4>ماڵپەڕەکان</h4>
       <div class="set" onclick="clearHist()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
         <div class="grow"><div class="t">سڕینەوەی مێژوو</div><div class="s">هەموو ئەو ماڵپەڕانەی سەردانت کردوون</div></div></div>
+      <h4>پۆست</h4>
+      <div class="set" onclick="openPosts()"><div class="ic">📣</div><div class="grow"><div class="t">پۆستەکان</div><div class="s">هەموو ئەو پۆستانەی نێردراون</div></div><svg viewBox="0 0 24 24" style="color:var(--mut)"><path d="m15 18-6-6 6-6"/></svg></div>
+      <div class="set" style="display:block" id="liveRow"><div class="item" onclick="toggleLive()"><div class="ic">🔔</div><div class="grow"><div class="t">پیشاندانی پۆست پڕ بە شاشە</div><div class="s">کاتێک پۆستێک دێت، یەکسەر لەسەر شاشە دەردەکەوێت</div></div><div class="sw" id="liveSw"></div></div>
+        <div id="popPerm"></div></div>
+      <div class="set" onclick="openOwner()"><div class="ic">👤</div><div class="grow"><div class="t">پرۆفایلی خاوەن</div><div class="s">تەنها بە کۆد دەکرێتەوە</div></div><svg viewBox="0 0 24 24" style="color:var(--mut)"><path d="m15 18-6-6 6-6"/></svg></div>
       <h4>ئەپ</h4>
       <div class="set" id="appUpd" onclick="appUpdate()"><div class="ic">📲</div>
         <div class="grow"><div class="t">نوێکردنەوە و دابەزاندنی ئەپ</div><div class="s" id="appUpdS">پشکنین…</div></div><div id="appUpdB"></div></div>
@@ -401,10 +427,20 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     </div>
   </div>
 </div>
+<div id="pfull">
+  <div class="pf-head"><div class="pf-flag"></div><div class="grow"><div class="t" style="font-size:18px">Kurdfast</div><div class="s" id="pfTime"></div></div></div>
+  <div class="pf-card" id="pfBody"></div>
+  <button class="btn" id="pfLink" style="background:#fff;color:var(--red);width:100%;height:54px;margin-top:12px" hidden></button>
+  <button class="btn r" id="pfOk" style="width:100%;height:58px;margin-top:10px;font-size:19px">✓ تێگەیشتم</button>
+</div>
+<div class="ov" id="postsOv"><button class="ib close" onclick="closePosts()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div style="padding:16px 16px 6px 60px;font-size:22px;font-weight:700">📣 پۆستەکان</div><div id="postsList" style="flex:1;overflow-y:auto;padding:8px 14px 24px"></div></div>
+<div class="ov" id="ownerOv"><button class="ib close" onclick="closeOwner()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div id="ownerBody" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div></div>
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "23";
+const SITE_VERSION = "24";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -416,11 +452,14 @@ const size = b => b<=0?"—":b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":b
 const FG = window.FG = { cbs:{}, n:0,
   _cb(id, o){ const f=this.cbs[id]; delete this.cbs[id]; f && f(o) },
   onShared(t){ tab("home"); $("#link").value=t; find() },
-  onResume(){ FG.kick&&FG.kick(); if(cur==="sites") renderResume(); if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
+  onResume(){ FG.kick&&FG.kick(); try{ refreshLive() }catch(e){} if(cur==="sites") renderResume(); if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
   tab(t){ $("#vault").classList.remove("on"); tab(t) },
   back(){
     if ($("#addm").classList.contains("on")) { $("#addm").classList.remove("on"); return true }
     if ($("#askv").classList.contains("on")) { $("#askN").click(); return true }
+    if ($("#pfull").classList.contains("on")) { $("#pfOk").click(); return true }
+    if ($("#ownerOv").classList.contains("on")) { closeOwner(); return true }
+    if ($("#postsOv").classList.contains("on")) { closePosts(); return true }
     if ($("#about").classList.contains("on")) { closeAbout(); return true }
     if ($("#sharem").classList.contains("on")) { $("#sharem").classList.remove("on"); return true }
     if ($("#impm").classList.contains("on")) { $("#impm").classList.remove("on"); return true }
@@ -816,9 +855,193 @@ function renderImport(){
 }
 FG.onImport=(k,n)=>{ const p=$("#impP"); if(p) p.textContent=(k+1)+"/"+n };
 
+
+/* =================== posts (signed by the owner, shown full screen) =================== */
+const TOPIC="kurdfast-9bd4fca25ac166142c7354d7", NTFY="https://ntfy.sh";
+const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQIDRCp7YhKohqtNfTKgeaSycgrU4QDLBMtrOIh2aqUQ+Abt45SJZO4JBazPZjeu3zbBxkac8Ppv5VzcslRG5mw==";
+const LOCKED_KEY="GsX1qGkIV49SLSVX+Sw0kw==.+MdfFMIbqOz0/OCB.E+u0C1GR73TcJqE3j7vsvVwOVxWgaiNIdkfzoQvdmMd4yi61dxjA8QlRd52E1ufQ0wPQIWPLHPC5GEVpjNazEYUqAdXzyc3nN1bCYXXARI/0dMIadLVmWeiaXjEmEA0UaiqAdXodtwWhNBoxd/b10hfvvEoIaife01/AHwtrQkNSlh4SrfnFqRVO3J9SGFjK9NA9+0351yFNPP5hA8T+ISX7zZ+sJRq1CV5facqAaKI5ISXmpeBoJ9slABwY5iEJ5Qie9vz8ra0=";   // the owner's signing key, opens only with the owner code
+const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)), b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const hexs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha256=async d=>hexs(await crypto.subtle.digest("SHA-256",typeof d==="string"?new TextEncoder().encode(d):d));
+function derToRaw(der){ let i=2; if(der[1]&0x80) i+=der[1]&0x7f; const rl=der[i+1]; let r=der.slice(i+2,i+2+rl); i+=2+rl; const sl=der[i+1]; let q=der.slice(i+2,i+2+sl);
+  const fix=x=>{ while(x.length>32&&x[0]===0) x=x.slice(1); const o=new Uint8Array(32); o.set(x,32-x.length); return o }; const out=new Uint8Array(64); out.set(fix(r),0); out.set(fix(q),32); return out }
+function rawToDer(raw){ const enc=x=>{ let i=0; while(i<x.length-1&&x[i]===0) i++; x=x.slice(i); if(x[0]&0x80) x=Uint8Array.of(0,...x); return Uint8Array.of(2,x.length,...x) };
+  const r=enc(raw.slice(0,32)), q=enc(raw.slice(32)); return Uint8Array.of(0x30,r.length+q.length,...r,...q) }
+const payload=o=>new TextEncoder().encode(["ts","k","t","b","l","snd","h"].map(k=>o[k]==null?"":String(o[k])).join("\n"));
+let pubK, ownerKey=null;
+async function verifyMsg(m){ try{ const o=JSON.parse(m); pubK ||= await crypto.subtle.importKey("spki",b64d(PUBKEY),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pubK,derToRaw(b64d(o.s)),payload(o)) ? o : null }catch(e){ return null } }
+async function unlockOwner(pin){ try{ const [salt,iv,ct]=LOCKED_KEY.split(".").map(b64d);
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pk=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},k,ct));
+  return await crypto.subtle.importKey("pkcs8",b64d(pk),{name:"ECDSA",namedCurve:"P-256"},false,["sign"]) }catch(e){ return null } }
+async function signMsg(o){ const raw=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},ownerKey,payload(o))); o.s=b64e(rawToDer(raw)); return o }
+async function publish(o,blob,name){ const r = blob
+  ? await fetch(`${NTFY}/${TOPIC}?message=${encodeURIComponent(JSON.stringify(o))}&filename=${encodeURIComponent(name)}`,{method:"PUT",body:blob})
+  : await fetch(NTFY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:TOPIC,message:JSON.stringify(o)})});
+  if(!r.ok) throw new Error("HTTP "+r.status) }
+
+let posts=ls("fg_posts",[]);
+const readSet=()=>new Set(ls("fg_read",[]));
+function markRead(id){ const r=readSet(); r.add(id); lss("fg_read",[...r].slice(-300)); pbadge() }
+function pbadge(){ const r=readSet(), n=posts.filter(p=>!r.has(p.id)).length, b=$("#pbadge"); if(b){ b.hidden=!n; b.textContent=n>9?"9+":n } }
+const fixLink=l=>{ l=(l||"").trim(); return !l?"":/^[a-z][a-z0-9+.-]*:/i.test(l)?l:"https://"+l };
+const isVid=l=>/youtu|tiktok|vimeo|fb\.watch|facebook\.com\/.*video|instagram\.com\/(reel|tv)|\.mp4/i.test(l||"");
+const fmtT=t=>{ const d=new Date(t), z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} · ${z(d.getHours())}:${z(d.getMinutes())}` };
+
+async function handlePost(ev, fresh){
+  if(!ev || ev.event && ev.event!=="message") return;
+  const o=await verifyMsg(ev.message); if(!o) return;          // only the owner's posts count
+  if(o.k==="del"){ posts=posts.filter(p=>p.id!==o.h); lss("fg_posts",posts); lss("fg_deleted",ls("fg_deleted",[]).concat([o.h]).slice(-200)); renderPostsList(); pbadge(); return }
+  if(o.k==="sound"){ const att=ev.attachment&&ev.attachment.url; if(!att) return;
+    try{ const bl=await (await fetch(att)).blob(); if(await sha256(await bl.arrayBuffer())!==o.h) return;
+      const url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(bl) }); lss("fg_ownsound",{id:ev.id,url}) }catch(e){} return }
+  if(o.k==="edit"){ const p=posts.find(p=>p.id===o.h); if(p&&Number(o.ts)>(p.edited||0)){ p.title=o.t||""; p.body=o.b||""; p.link=o.l||""; p.edited=Number(o.ts); lss("fg_posts",posts); renderPostsList() } return }
+  if(o.k!=="post" || posts.some(p=>p.id===ev.id) || ls("fg_deleted",[]).includes(ev.id)) return;
+  let img=""; const att=ev.attachment&&ev.attachment.url;
+  if(o.h&&att){ try{ const buf=await (await fetch(att)).arrayBuffer(); if(await sha256(buf)===o.h) img=att }catch(e){} }
+  const p={id:ev.id,time:Number(o.ts)||ev.time*1000,title:o.t||"",body:o.b||"",link:o.l||"",sound:o.snd||"",img};
+  posts=[p,...posts].sort((a,b)=>b.time-a.time).slice(0,100); lss("fg_posts",posts); renderPostsList(); pbadge();
+  if(fresh && liveOn() && !readSet().has(p.id)) showPost(p,true);
+}
+let pfShown=null;
+function showPost(p,fresh,test){
+  if(pfShown===p.id && $("#pfull").classList.contains("on")) return; pfShown=p.id;
+  $("#pfull .pf-flag").innerHTML=document.querySelector("header .mini").innerHTML;
+  $("#pfTime").textContent=(test?"🧪 تاقیکردنەوە — تەنها تۆ دەیبینیت · ":"پۆستی نوێ · ")+fmtT(p.time);
+  $("#pfBody").innerHTML=(p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:"")+(p.title?`<h2>${esc(p.title)}</h2>`:"")+(p.body?`<p>${esc(p.body)}</p>`:"");
+  const lb=$("#pfLink"); lb.hidden=!p.link; lb.textContent=isVid(p.link)?"▶ سەیرکردنی ڤیدیۆکە":"🔗 کردنەوەی لینکەکە";
+  lb.onclick=()=>{ A("stopSound"); stopOwn(); location.href=fixLink(p.link) };
+  $("#pfOk").onclick=()=>{ A("stopSound"); stopOwn(); $("#pfull").classList.remove("on"); if(!test) markRead(p.id); renderPostsList() };
+  $("#pfull").classList.add("on");
+  if(fresh && p.sound){ if(p.sound==="custom"){ const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else A("playSound","alarm") } else A("playSound",p.sound) }
+}
+async function loadPosts(){
+  try{ const txt=await (await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=all`)).text();
+    for(const line of txt.split("\n")) if(line.trim()){ try{ await handlePost(JSON.parse(line),false) }catch(e){} } }catch(e){}
+  renderPostsList(); pbadge();
+  // a post that came while the app was closed: show the newest unread one (last 3 days)
+  const r=readSet(), un=posts.find(p=>!r.has(p.id) && Date.now()-p.time<3*864e5);
+  if(un && liveOn()) showPost(un,false);
+  try{ const es=new EventSource(`${NTFY}/${TOPIC}/sse`); es.onmessage=e=>{ try{ handlePost(JSON.parse(e.data),true) }catch(x){} } }catch(e){}
+}
+FG.onPost=ev=>{ try{ handlePost(typeof ev==="string"?JSON.parse(ev):ev,true).then(()=>{ const id=(typeof ev==="string"?JSON.parse(ev):ev).id, p=posts.find(x=>x.id===id); if(p&&!readSet().has(p.id)) showPost(p,false) }) }catch(e){} };
+const liveOn=()=>APP&&A("isLive")!=null ? !!A("isLive") : ls("fg_live",true);
+function toggleLive(){ const v=!liveOn(); if(APP&&A("isLive")!=null) A("setLive",v); lss("fg_live",v); refreshLive() }
+function refreshLive(){ const sw=$("#liveSw"); if(sw) sw.classList.toggle("on",liveOn());
+  const pp=$("#popPerm"); if(!pp) return;
+  pp.innerHTML = APP && A("canPopUp")===false && liveOn() ? '<button class="btn r" style="width:100%;margin-top:10px;height:44px" onclick="A(\'askPopUp\')">⚠️ ڕێگەدان بە «پیشاندان لەسەر ئەپەکانی تر»</button>' : "" }
+
+function openPosts(){ renderPostsList(); $("#postsOv").classList.add("on") }
+function closePosts(){ $("#postsOv").classList.remove("on") }
+function renderPostsList(){
+  const el=$("#postsList"); if(!el) return; const r=readSet();
+  el.innerHTML = !posts.length ? '<div class="empty"><div style="font-size:56px">📣</div><div>هێشتا هیچ پۆستێک نییە</div></div>' :
+    posts.map(p=>`<div class="pcard ${r.has(p.id)?"":"unread"}" data-pid="${esc(p.id)}"><div class="s">${fmtT(p.time)} ${r.has(p.id)?"":'<b style="color:var(--red)">· نوێ</b>'}</div>
+      ${p.title?`<div class="t" style="color:#FEBD11;margin-top:4px">${esc(p.title)}</div>`:""}${p.body?`<p>${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:""}</div>`).join("");
+  el.querySelectorAll("[data-pid]").forEach(c=>c.onclick=()=>{ const p=posts.find(x=>x.id===c.dataset.pid); if(p) showPost(p,false) });
+}
+
+/* ---------- owner profile (code 3601) ---------- */
+let ownerTab="new", draftImg=null, sound="alarm";
+const SOUNDS=[["alarm","⏰ ئەلارم"],["ring","📞 زەنگ"],["notif","🔔 ئاگاداری"],["custom","🎵 دەنگی خۆم"],["","🔇 بێ دەنگ"]];
+let ownSound=null;   // {blob,name} — audio only, taken from an MP3 or MP4 the owner picks
+/* keep only the sound: decode MP3/MP4/any audio, first 30 s, mono 16 kHz WAV */
+async function toSoundWav(file){
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const buf=await ac.decodeAudioData(await file.arrayBuffer()); ac.close&&ac.close();
+  const rate=16000, len=Math.min(buf.duration,30), n=Math.floor(len*rate);
+  const off=new OfflineAudioContext(1,n,rate); const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start(0);
+  const out=(await off.startRendering()).getChannelData(0);
+  const dv=new DataView(new ArrayBuffer(44+n*2)); const w=(o,t)=>{ for(let i=0;i<t.length;i++) dv.setUint8(o+i,t.charCodeAt(i)) };
+  w(0,"RIFF"); dv.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true); dv.setUint32(28,rate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,"data"); dv.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){ const v=Math.max(-1,Math.min(1,out[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true) }
+  return new Blob([dv],{type:"audio/wav"});
+}
+let previewAudio=null;
+function playOwn(url){ try{ previewAudio&&previewAudio.pause(); previewAudio=new Audio(url); previewAudio.play().catch(()=>{}); setTimeout(()=>{ try{ previewAudio.pause() }catch(e){} },30000) }catch(e){} }
+function stopOwn(){ try{ previewAudio&&previewAudio.pause() }catch(e){} }
+function openOwner(){ $("#ownerOv").classList.add("on"); ownerKey ? renderOwner() : ownerPin() }
+function closeOwner(){ $("#ownerOv").classList.remove("on") }
+function ownerPin(){
+  let pin=""; const b=$("#ownerBody");
+  b.innerHTML=`<div class="vb"><div class="lock grad"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><h3>پرۆفایلی خاوەن</h3><div class="s">کۆدەکە بنووسە</div>
+    <div class="dots" id="odots"></div><div class="pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("")}</div><div style="height:30px"></div></div>`;
+  const draw=()=>{ $("#odots").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
+  b.querySelectorAll(".pad button").forEach(x=>x.onclick=async()=>{ const k=x.dataset.k;
+    if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return; $("#odots").innerHTML='<div class="spin" style="color:var(--red)"></div>';
+      ownerKey=await unlockOwner(pin); if(ownerKey){ renderOwner(); return } pin=""; draw(); const d=$("#odots"); d.classList.add("bad"); setTimeout(()=>d.classList.remove("bad"),400); toast("کۆدەکە هەڵەیە"); return }
+    else if(pin.length<8) pin+=k; draw() });
+}
+function renderOwner(){
+  const b=$("#ownerBody");
+  b.innerHTML=`<div style="padding:16px 16px 6px 60px;font-size:22px;font-weight:700">👤 پرۆفایلی خاوەن</div>
+    <div class="seg" style="margin:6px 16px"><button id="oNew" class="${ownerTab==="new"?"on":""}">📝 پۆستی نوێ</button><button id="oMine" class="${ownerTab==="mine"?"on":""}">🗂 پۆستەکانم</button></div>
+    <div id="oPane" style="flex:1;overflow-y:auto;padding:6px 16px 30px"></div>`;
+  $("#oNew").onclick=()=>{ ownerTab="new"; renderOwner() }; $("#oMine").onclick=()=>{ ownerTab="mine"; renderOwner() };
+  ownerTab==="new" ? paneNew() : paneMine();
+}
+function paneNew(){
+  $("#oPane").innerHTML=`<input class="fld" id="oTitle" placeholder="سەردێڕ (ئارەزوومەندانە)">
+    <textarea class="fld" id="oBody" placeholder="دەقی پۆستەکە…"></textarea>
+    <input class="fld" id="oLink" placeholder="لینک (ئارەزوومەندانە) — دەبێتە دوگمە" style="direction:ltr">
+    <div id="oImgBox"></div>
+    <div class="s" style="margin-top:10px">دەنگ کاتێک پۆستەکە دێت</div><div class="chips" id="oSnd"></div><div id="oOwn"></div>
+    <div class="row" style="margin-top:14px"><button class="btn g" id="oTest">🧪 تاقیکردنەوە</button><button class="btn r" style="flex:1" id="oSend">➤ ناردن بۆ هەمووان</button></div>`;
+  const own=()=>{ const el=$("#oOwn"); if(sound!=="custom"){ el.innerHTML=""; return }
+    el.innerHTML = ownSound ? `<div class="set" style="background:var(--card2);margin-top:6px"><div class="ic">🎵</div><div class="grow"><div class="t" style="font-size:14px">${esc(ownSound.name)}</div><div class="s">تەنها دەنگەکە · ${size(ownSound.blob.size)}</div></div>
+        <button class="ib" id="oPlay" style="color:var(--red)">▶</button><button class="ib" id="oPick">↺</button></div>`
+      : `<button class="btn g" style="width:100%;margin-top:6px" id="oPick">🎵 هەڵبژاردنی MP3 یان MP4 — تەنها دەنگەکەی</button>`;
+    $("#oPick").onclick=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="audio/*,video/*,.mp3,.mp4,.m4a"; i.onchange=async()=>{ const f=i.files[0]; if(!f) return;
+      el.innerHTML='<div class="s" style="padding:10px">⏳ جیاکردنەوەی دەنگەکە…</div>';
+      try{ ownSound={blob:await toSoundWav(f), name:f.name.replace(/\.[^.]+$/,"")}; toast("✓ دەنگەکە ئامادەیە (تا ٣٠ چرکە)") }catch(e){ ownSound=null; toast("ئەم فایلە دەنگی لێ دەرنەهات") } own() }; i.click() };
+    if(ownSound) $("#oPlay").onclick=()=>playOwn(URL.createObjectURL(ownSound.blob)) };
+  const snd=()=>{ $("#oSnd").innerHTML=SOUNDS.map(([k,l])=>`<button data-s="${k}" class="${sound===k?"on":""}">${l}</button>`).join(""); $("#oSnd").querySelectorAll("button").forEach(x=>x.onclick=()=>{ sound=x.dataset.s; snd(); own() }) }; snd(); own();
+  const img=()=>{ $("#oImgBox").innerHTML=draftImg?`<div style="position:relative;margin-top:6px"><img src="${URL.createObjectURL(draftImg)}" style="width:100%;border-radius:14px"><button class="ib" id="oImgX" style="position:absolute;top:6px;left:6px;background:#000a;color:#fff">✕</button></div>`
+      :`<button class="btn g" style="width:100%;margin-top:6px" id="oImg">🖼 زیادکردنی وێنە</button>`;
+    if(draftImg) $("#oImgX").onclick=()=>{ draftImg=null; img() };
+    else $("#oImg").onclick=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="image/*"; i.onchange=async()=>{ if(i.files[0]){ draftImg=await toJpeg(i.files[0]); img() } }; i.click() } }; img();
+  const read=()=>({t:$("#oTitle").value.trim(), b:$("#oBody").value.trim(), l:fixLink($("#oLink").value)});
+  $("#oTest").onclick=()=>{ const d=read(); if(!d.t&&!d.b&&!draftImg) return toast("سەرەتا شتێک بنووسە");
+    if(sound==="custom"&&!ownSound) return toast("سەرەتا MP3 یان MP4 هەڵبژێرە");
+    showPost({id:"test",time:Date.now(),title:d.t,body:d.b,link:d.l,sound:sound==="custom"?"":sound,img:draftImg?URL.createObjectURL(draftImg):""},true,true);
+    if(sound==="custom") playOwn(URL.createObjectURL(ownSound.blob)) };
+  $("#oSend").onclick=async()=>{ const d=read(); if(!d.t&&!d.b&&!draftImg) return toast("سەرەتا شتێک بنووسە");
+    const btn=$("#oSend"); btn.disabled=true; btn.innerHTML='<div class="spin"></div>';
+    if(sound==="custom"&&!ownSound){ btn.disabled=false; btn.textContent="➤ ناردن بۆ هەمووان"; return toast("سەرەتا MP3 یان MP4 هەڵبژێرە") }
+    try{ if(sound==="custom"){ const sb=await ownSound.blob.arrayBuffer();
+        await publish(await signMsg({k:"sound",ts:String(Date.now()),t:ownSound.name,b:"",l:"",snd:"",h:await sha256(sb)}),ownSound.blob,"sound.wav") }
+      const h=draftImg?await sha256(await draftImg.arrayBuffer()):"";
+      const o=await signMsg({k:"post",ts:String(Date.now()),t:d.t,b:d.b,l:d.l,snd:sound,h});
+      await publish(o,draftImg,"image.jpg"); draftImg=null; toast("✓ نێردرا بۆ هەمووان"); paneNew() }
+    catch(e){ toast("نەنێردرا — ئینتەرنێت بپشکنە") }
+    btn.disabled=false; btn.textContent="➤ ناردن بۆ هەمووان" };
+}
+function paneMine(){
+  let editing=null;
+  const draw=()=>{ $("#oPane").innerHTML = !posts.length ? '<div class="empty">هێشتا هیچ پۆستێکت نەناردووە</div>' : posts.map(p=> editing===p.id ? `
+      <div class="pcard"><input class="fld" id="eT" value="${esc(p.title)}" placeholder="سەردێڕ"><textarea class="fld" id="eB">${esc(p.body)}</textarea><input class="fld" id="eL" value="${esc(p.link)}" style="direction:ltr" placeholder="لینک">
+        <div class="row"><button class="btn r" style="flex:1" id="eSave">پاشەکەوتکردن</button><button class="btn g" id="eX">پاشگەزبوونەوە</button></div></div>` : `
+      <div class="pcard"><div class="s">${fmtT(p.time)}${p.edited?" · دەستکاریکراو":""}</div>${p.title?`<div class="t" style="color:#FEBD11">${esc(p.title)}</div>`:""}${p.body?`<p>${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}">`:""}
+        <div class="acts"><button data-e="${esc(p.id)}">✎ دەستکاری</button><span class="sp"></span><button data-d="${esc(p.id)}" style="color:#FFB4B4">🗑 سڕینەوە</button></div></div>`).join("");
+    $("#oPane").querySelectorAll("[data-e]").forEach(x=>x.onclick=()=>{ editing=x.dataset.e; draw() });
+    $("#oPane").querySelectorAll("[data-d]").forEach(x=>x.onclick=async()=>{ if(!confirm("ئەم پۆستە لای هەمووان بسڕدرێتەوە؟")) return;
+      try{ await publish(await signMsg({k:"del",ts:String(Date.now()),t:"",b:"",l:"",snd:"",h:x.dataset.d}),null,"");
+        posts=posts.filter(p=>p.id!==x.dataset.d); lss("fg_posts",posts); toast("✓ سڕایەوە"); draw(); pbadge() }catch(e){ toast("نەکرا — ئینتەرنێت بپشکنە") } });
+    if(editing){ $("#eX").onclick=()=>{ editing=null; draw() };
+      $("#eSave").onclick=async()=>{ try{ const o=await signMsg({k:"edit",ts:String(Date.now()),t:$("#eT").value.trim(),b:$("#eB").value.trim(),l:fixLink($("#eL").value),snd:"",h:editing});
+        await publish(o,null,""); const p=posts.find(x=>x.id===editing); Object.assign(p,{title:o.t,body:o.b,link:o.l,edited:Number(o.ts)}); lss("fg_posts",posts); editing=null; toast("✓ گۆڕدرا"); draw() }catch(e){ toast("نەکرا") } } } };
+  draw();
+}
+function toJpeg(file){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const m=Math.max(im.width,im.height), k=m>1280?1280/m:1;
+  const c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height); c.toBlob(b=>res(b),"image/jpeg",.82) };
+  im.onerror=()=>res(null); im.src=URL.createObjectURL(file) }) }
+
 /* ---------- start */
 if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" id="dlApk" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
-renderTiles(); watch(); checkApp().then(()=>{ if(!APP&&latest&&$("#dlApk")) $("#dlApk").href=latest.url });
+renderTiles(); watch(); loadPosts(); refreshLive(); checkApp().then(()=>{ if(!APP&&latest&&$("#dlApk")) $("#dlApk").href=latest.url });
 setTimeout(()=>{ const t=A("sharedText"); if(t){ $("#link").value=t; find() } }, 300);
 // stay fresh: reload when a new version of this site is published
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim(); if(v && v!==SITE_VERSION && sessionStorage.getItem("fgv")!==v){ sessionStorage.setItem("fgv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
