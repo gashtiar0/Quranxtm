@@ -440,7 +440,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "24";
+const SITE_VERSION = "25";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -915,18 +915,20 @@ function showPost(p,fresh,test){
   lb.onclick=()=>{ A("stopSound"); stopOwn(); location.href=fixLink(p.link) };
   $("#pfOk").onclick=()=>{ A("stopSound"); stopOwn(); $("#pfull").classList.remove("on"); if(!test) markRead(p.id); renderPostsList() };
   $("#pfull").classList.add("on");
-  if(fresh && p.sound){ if(p.sound==="custom"){ const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else A("playSound","alarm") } else A("playSound",p.sound) }
+  const nativePlays = BV()>=5 && liveOn() && !test;   // the app's own listener already rings
+  if(fresh && p.sound && !nativePlays){ if(p.sound==="custom"){ const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else A("playSound","alarm") } else A("playSound",p.sound) }
 }
 async function loadPosts(){
   try{ const txt=await (await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=all`)).text();
     for(const line of txt.split("\n")) if(line.trim()){ try{ await handlePost(JSON.parse(line),false) }catch(e){} } }catch(e){}
   renderPostsList(); pbadge();
+  const pend=A("pendingPost"); if(pend) FG.onPost(pend);
   // a post that came while the app was closed: show the newest unread one (last 3 days)
   const r=readSet(), un=posts.find(p=>!r.has(p.id) && Date.now()-p.time<3*864e5);
   if(un && liveOn()) showPost(un,false);
   try{ const es=new EventSource(`${NTFY}/${TOPIC}/sse`); es.onmessage=e=>{ try{ handlePost(JSON.parse(e.data),true) }catch(x){} } }catch(e){}
 }
-FG.onPost=ev=>{ try{ handlePost(typeof ev==="string"?JSON.parse(ev):ev,true).then(()=>{ const id=(typeof ev==="string"?JSON.parse(ev):ev).id, p=posts.find(x=>x.id===id); if(p&&!readSet().has(p.id)) showPost(p,false) }) }catch(e){} };
+FG.onPost=ev=>{ try{ handlePost(typeof ev==="string"?JSON.parse(ev):ev,false).then(()=>{ const id=(typeof ev==="string"?JSON.parse(ev):ev).id, p=posts.find(x=>x.id===id); if(p&&!readSet().has(p.id)) showPost(p,false) }) }catch(e){} };
 const liveOn=()=>APP&&A("isLive")!=null ? !!A("isLive") : ls("fg_live",true);
 function toggleLive(){ const v=!liveOn(); if(APP&&A("isLive")!=null) A("setLive",v); lss("fg_live",v); refreshLive() }
 function refreshLive(){ const sw=$("#liveSw"); if(sw) sw.classList.toggle("on",liveOn());
