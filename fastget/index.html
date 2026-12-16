@@ -274,7 +274,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
       </div>
       <div class="set" style="display:block">
         <div class="item"><div class="ic">🔒</div><div class="grow"><div class="t">شوێنی داگرتن</div><div class="s">پاش هەر داگرتنێک پرسیار بکات یان نا</div></div></div>
-        <div class="qs" id="dest"><button data-d="ask">بپرسە</button><button data-d="normal">ئاسایی</button><button data-d="vault">ڤاوڵت</button></div>
+        <div class="qs" id="dest"><button data-d="ask">بپرسە</button><button data-d="normal">هەمیشە ئاسایی</button></div>
       </div>
       <div class="set" onclick="toggleWifi()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".5"/></svg></div>
         <div class="grow"><div class="t">تەنها بە Wi‑Fi</div><div class="s">بۆ ئەوەی ئینتەرنێتی مۆبایلەکەت تەواو نەبێت</div></div><div class="sw" id="wifi"></div></div>
@@ -335,7 +335,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
       <div class="grow"><div class="t" style="font-size:17px">لە کوێ دابنرێت؟</div><div class="s" id="askvName" style="-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden"></div></div></div>
     <div class="opt" id="askN"><span style="font-size:22px">📂</span><span class="grow"><b>ئاسایی</b><div class="s">لە Download/FastGet و گەلەری دەردەکەوێت</div></span></div>
     <div class="opt" id="askV" style="outline:2px solid var(--red)"><span style="font-size:22px">🔒</span><span class="grow"><b>ڤاوڵتی نهێنی</b><div class="s">کە تەواو بوو، خۆی دەچێتە ناو ڤاوڵت و دەشاردرێتەوە</div></span></div>
-    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mut)"><input type="checkbox" id="askRem" style="width:18px;height:18px;accent-color:var(--red)"> هەمیشە ئەمە بکە (لە ڕێکخستن دەگۆڕدرێت)</label>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mut)"><input type="checkbox" id="askRem" style="width:18px;height:18px;accent-color:var(--red)"> چیتر مەپرسە، هەمیشە ئاسایی بێت</label>
   </div>
 </div>
 <div class="modal" id="sharem" onclick="if(event.target==this)this.classList.remove('on')">
@@ -348,7 +348,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "16";
+const SITE_VERSION = "17";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -405,7 +405,7 @@ async function find(){
   }
   if(r.type==="video"){
     let q = JSON.parse(A("getSettings")||"{}").quality || "ask"; if(q==="ask") q="best";
-    let hide = ls("fg_dest","ask")==="vault";
+    let hide = false;
     const d = r.duration>0 ? Math.floor(r.duration/60)+":"+String(r.duration%60).padStart(2,"0") : "";
     const QL=[["best","🎬 1080p"],["480","📱 480p"],["audio","🎵 MP3"]];
     $("#result").innerHTML = `<div class="card">
@@ -665,6 +665,7 @@ function renderVault(){
 
 /* ---------- ask "normal or vault?" for every new download (from here or from the browser) */
 let nextDest=null;
+if(ls("fg_dest","ask")==="vault") lss("fg_dest","ask");
 const known=new Set(ls("fg_known",[])), toVault=new Set(ls("fg_tovault",[])); let askQ=[], asking=false, watchT=null;
 function saveSets(){ lss("fg_known",[...known].slice(-500)); lss("fg_tovault",[...toVault]) }
 function watch(){
@@ -684,9 +685,9 @@ function watch(){
 function nextAsk(){
   if(asking||!askQ.length) return; const x=askQ.shift();
   const pref=ls("fg_dest","ask");
-  if(pref==="vault"){ toVault.add(x.key); saveSets(); return nextAsk() } if(pref==="normal") return nextAsk();
+  if(pref==="normal") return nextAsk();
   asking=true; $("#askvName").textContent=x.title; $("#askRem").checked=false; $("#askv").classList.add("on");
-  const done=v=>{ $("#askv").classList.remove("on"); asking=false; if(v) toVault.add(x.key); if($("#askRem").checked){ lss("fg_dest", v?"vault":"normal"); refreshSettings() }
+  const done=v=>{ $("#askv").classList.remove("on"); asking=false; if(v) toVault.add(x.key); if($("#askRem").checked && !v){ lss("fg_dest","normal"); refreshSettings() }
     saveSets(); if(v) toast("🔒 کە تەواو بوو دەچێتە ناو ڤاوڵت"); setTimeout(nextAsk,300) };
   $("#askN").onclick=()=>done(false); $("#askV").onclick=()=>done(true);
 }
