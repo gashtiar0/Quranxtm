@@ -281,7 +281,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="5";
+const SITE_VERSION="6";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -541,13 +541,16 @@ function copyPay(n){ doCopy(n) }
 function doCopy(n){ const done=()=>toast(T("payOk")+" · "+n);
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done,()=>fallbackCopy(n,done)); else fallbackCopy(n,done) }
 function fallbackCopy(n,done){ const t=document.createElement("textarea"); t.value=n; t.style.cssText="position:fixed;opacity:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy") }catch(e){} t.remove(); done() }
-function askPayCode(ok,check){ let pin=""; const m=$("#paym"); m.classList.add("on");
+function askPayCode(ok,check){ let pin="", busy=false; const m=$("#paym"); m.classList.add("on");
   $("#ppad").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("");
   const draw=()=>{ $("#pd").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
   m.onclick=e=>{ if(e.target===m) m.classList.remove("on") };
   $("#ppad").querySelectorAll("button").forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
+    if(busy) return;
     if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return;
-      if(check ? await check(pin) : await sha256("pay:"+pin)===PAY_HASH){ m.classList.remove("on"); if(!check) ok() } else { pin=""; draw(); $("#pd").classList.add("bad"); setTimeout(()=>$("#pd").classList.remove("bad"),400); toast(T("wrong")) } return }
+      busy=true; $("#pd").innerHTML='<div class="spin" style="color:var(--acc);width:28px;height:28px"></div>';
+      const good = check ? await check(pin) : await sha256("pay:"+pin)===PAY_HASH; busy=false;
+      if(good){ m.classList.remove("on"); if(!check) ok() } else { pin=""; draw(); $("#pd").classList.add("bad"); setTimeout(()=>$("#pd").classList.remove("bad"),400); toast(T("wrong")) } return }
     else if(pin.length<8) pin+=k; draw() });
 }
 
@@ -631,8 +634,13 @@ function drawReg(){
   $("#reg").innerHTML=`<div class="card"><div class="lbl">${T("fullName")}</div><input class="fld" id="rgN"><div class="lbl">${T("tel")}</div><input class="fld" id="rgP" type="tel" style="direction:ltr" placeholder="07xx xxx xxxx">
     <button class="btn gold full" style="margin-top:12px" id="rgAdd">＋ ${T("add")}</button></div>
     <button class="btn g full" id="rgList">👥 ${T("list")}</button><div id="rgOut" style="margin-top:10px"></div>`;
-  $("#rgAdd").onclick=()=>{ const n=$("#rgN").value.trim(), ph=$("#rgP").value.trim(); if(!n||!ph) return toast(T("need"));
-    withCode(async()=>{ try{ await pubTo(TOPIC+"-cu",await sealForOwner({id:rnd(8),n,p:ph,ts:Date.now()})); toast(T("added")); $("#rgN").value=""; $("#rgP").value=""; keptData=null; if($("#rgOut").innerHTML) showCustomers() }catch(e){ toast("✕") } }) };
+  $("#rgAdd").onclick=()=>{ const n=$("#rgN").value.trim(), ph=$("#rgP").value.trim();
+    if(!n){ $("#rgN").focus(); return toast(T("need")) } if(!ph){ $("#rgP").focus(); return toast(T("need")) }
+    withCode(async()=>{ const b=$("#rgAdd"); b.disabled=true; b.innerHTML='<div class="spin"></div>';
+      try{ await pubTo(TOPIC+"-cu",await sealForOwner({id:rnd(8),n,p:ph,ts:Date.now()}));
+        $("#rgN").value=""; $("#rgP").value=""; keptData=null; toast(T("added")+" — "+n); await showCustomers() }
+      catch(e){ toast("✕ "+(e&&e.message||"ئینتەرنێت بپشکنە")) }
+      b.disabled=false; b.textContent="＋ "+T("add") }) };
   $("#rgList").onclick=()=>withCode(showCustomers);
 }
 async function withCode(go){
