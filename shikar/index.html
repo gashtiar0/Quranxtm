@@ -61,6 +61,7 @@ h3.sec{margin:4px 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btn2{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}
 .btn2.hi{background:linear-gradient(135deg,var(--a1),#5B8CFF);border:0}
+#zipBtn{flex:1 1 100%;padding:16px;font-size:16px;background:linear-gradient(135deg,#10B981,#22D3EE);color:#04201a}
 .note{font-size:12px;color:var(--muted);line-height:1.7}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .dlg.on{display:flex}
@@ -131,6 +132,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
       <button class="btn2" id="mdBtn">📄 داگرتن وەک .md</button>
       <button class="btn2" id="moreBtn">➕ بەردەوام بە</button>
     </div>
+    <div class="note" id="zipHelp" hidden style="margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px">
+      📦 ZIP ـەکە هەموو کۆدەکان + فایلی <b>build.yml</b> ی تێدایە. بیبە بۆ GitHub (ریپۆیەکی نوێ ← Upload files) و GitHub خۆی دەیکات بە <b>APK / EXE / ماڵپەڕ</b> — لە بەشی <b>Releases</b> دایبگرە. ڕێنمایی تەواو لە ناو ZIP ـەکەدایە.</div>
   </div>
 </div>
 
@@ -515,7 +518,8 @@ Rules:
 - Never copy proprietary or decompiled code, assets, keys or secrets; write your own clean implementation that behaves the same. Do not help bypass licensing, DRM, payments, logins or security.
 - Use Markdown with clear headings and emoji.
 ${want.has("explain") ? `- PART 1 — شیکردنەوە: summary; technologies & architecture; screens/pages; main features and how each one likely works; data, network & storage; libraries and why they are used.` : ""}
-${want.has("code") ? `- PART 2 — دروستکردنەوە: build it with ${target}. First the project tree, then EVERY file needed for a complete working project. Before each file write a line exactly like:  ### 📄 path/to/file.ext  and then the full file in one fenced code block with a language tag. Never use "..." or "rest of code"; write whole files. Finish with numbered steps to run/build it (commands included).` : ""}`;
+${want.has("code") ? `- PART 2 — دروستکردنەوە: build it with ${target}. First the project tree, then EVERY file needed for a complete working project. Before each file write a line exactly like:  ### 📄 path/to/file.ext  and then the full file in one fenced code block with a language tag. Never use "..." or "rest of code"; write whole files. Finish with numbered steps to run/build it (commands included).
+- Also include the file  ### 📄 .github/workflows/build.yml  — a GitHub Actions workflow that builds the project automatically on every push and publishes the result as a GitHub Release (APK for Android/Flutter, EXE for desktop) or deploys a website to GitHub Pages. For Flutter, run "flutter create . --platforms=android" first if the android folder is missing.` : ""}`;
 }
 
 let lastHistory = [], fullText = "", lastSystem = "";
@@ -544,6 +548,9 @@ async function runAI(userMsg, web, cont) {
   await ask(key, model, lastSystem, userMsg, onText, web, cont ? lastHistory : []);
   lastHistory = [...(cont ? lastHistory : []), {role: "user", content: userMsg}, {role: "assistant", content: fullText.slice(before.length)}];
   render(true); $("#outBar").hidden = false;
+  const n = filesFromAnswer().length;
+  $("#zipBtn").textContent = n ? `⬇ داگرتنی هەموو کۆدەکان وەک ZIP (${n} فایل)` : "⬇ هەموو فایلەکان وەک ZIP";
+  $("#zipHelp").hidden = !n;
 }
 
 function factsText(R) {
@@ -612,6 +619,115 @@ function detectWebTech(h) {
 }
 
 // ---------------------------------------------------------------- output tools
+const REL = `      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.\${{ github.run_number }}
+          name: v1.0.\${{ github.run_number }}
+          files: OUT
+          make_latest: true`;
+const CI = {
+  flutter: `name: Build APK
+on: { push: { branches: [main, master] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: '[ -d android ] || flutter create . --platforms=android'
+      - run: flutter pub get
+      - run: flutter build apk --release
+${REL.replace("OUT", "build/app/outputs/flutter-apk/app-release.apk")}
+`,
+  android: `name: Build APK
+on: { push: { branches: [main, master] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - run: gradle assembleDebug --no-daemon
+${REL.replace("OUT", "app/build/outputs/apk/debug/*.apk")}
+`,
+  web: `name: Website
+on: { push: { branches: [main, master] }, workflow_dispatch: {} }
+permissions: { contents: read, pages: write, id-token: write }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: if [ -f package.json ]; then npm install && npm run build; fi
+      - run: if [ -d dist ]; then echo DIR=dist >> $GITHUB_ENV; elif [ -d build ]; then echo DIR=build >> $GITHUB_ENV; else echo DIR=. >> $GITHUB_ENV; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: \${{ env.DIR }}
+      - uses: actions/deploy-pages@v4
+`,
+  electron: `name: Build EXE
+on: { push: { branches: [main, master] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx electron-builder --win portable --publish never
+${REL.replace("OUT", "dist/*.exe")}
+`,
+  python: `name: Build EXE
+on: { push: { branches: [main, master] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: if (Test-Path requirements.txt) { pip install -r requirements.txt }; pip install pyinstaller
+      - run: pyinstaller --onefile --noconsole (Get-ChildItem -Filter main.py -Recurse | Select-Object -First 1).FullName
+${REL.replace("OUT", "dist/*.exe")}
+`
+};
+function ciFor(files) {
+  const n = files.map(f => f[0]);
+  if (n.some(x => /^\.github\/workflows\//.test(x))) return null;
+  const has = re => n.some(x => re.test(x));
+  const pj = (files.find(f => /(^|\/)package\.json$/.test(f[0])) || [])[1] || "";
+  if (has(/(^|\/)pubspec\.yaml$/)) return CI.flutter;
+  if (has(/build\.gradle(\.kts)?$/)) return CI.android;
+  if (/electron/.test(pj)) return CI.electron;
+  if (has(/\.py$/)) return CI.python;
+  if (pj || has(/index\.html$/)) return CI.web;
+  return null;
+}
+const GUIDE = `# چۆن بیکەیت بە ئەپ لە GitHub
+
+1. لە github.com ← **New repository** ← ناوێک بنووسە ← **Create repository**.
+2. **uploading an existing file** دابگرە ← هەموو فایلەکانی ناو ئەم ZIP ـە (دوای کردنەوەی) ڕابکێشە ئەوێ ← **Commit changes**.
+   - ئاگاداربە بوخچەی \`.github\` یش دابنێیت (لە مۆبایل لەوانەیە شاراوە بێت).
+3. بچۆ بۆ **Actions** — GitHub خۆی دەست دەکات بە دروستکردن (چەند خولەکێک).
+4. کە سەوز بوو ✅ ← بچۆ بۆ **Releases** و فایلی APK / EXE دابگرە.
+   - بۆ ماڵپەڕ: **Settings ← Pages ← Source: GitHub Actions**، پاشان لینکەکەت دەبێت.
+5. ئەگەر سوور بوو ❌، کرتە لەسەر هەڵەکە بکە و دەقی هەڵەکە کۆپی بکە و بیدە بە شیکەرەوە بۆ چاککردنی.
+`;
 function filesFromAnswer() {
   const files = []; const re = /###\s*📄\s*`?([^\n`]+?)`?\s*\n+```[^\n]*\n([\s\S]*?)```/g; let m;
   while ((m = re.exec(fullText))) files.push([m[1].trim().replace(/^\/+/, ""), m[2]]);
@@ -619,7 +735,9 @@ function filesFromAnswer() {
 }
 $("#zipBtn").onclick = async () => {
   const files = filesFromAnswer(); if (!files.length) { toast("هیچ فایلێکی کۆد لە وەڵامەکەدا نییە"); return; }
-  const z = new JSZip(); files.forEach(([n, c]) => z.file(n, c)); z.file("README-شیکردنەوە.md", fullText);
+  const z = new JSZip(); files.forEach(([n, c]) => z.file(n, c));
+  const ci = ciFor(files); if (ci) z.file(".github/workflows/build.yml", ci);
+  z.file("چۆن-بیکەم-بە-ئەپ.md", GUIDE); z.file("شیکردنەوە.md", fullText);
   const blob = await z.generateAsync({type: "blob"}); const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "project.zip"; a.click(); toast(`✓ ${files.length} فایل`);
 };
