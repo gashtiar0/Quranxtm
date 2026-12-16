@@ -348,7 +348,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "18";
+const SITE_VERSION = "19";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -411,11 +411,11 @@ async function find(){
     $("#result").innerHTML = `<div class="card">
       ${r.thumb?`<img src="${esc(r.thumb)}" style="width:100%;border-radius:14px;margin-bottom:10px;max-height:220px;object-fit:cover" onerror="this.remove()">`:""}
       <div class="t">${esc(r.title)}</div><div class="s" style="margin-bottom:12px">${d}</div>
-      <div class="s" style="margin:0 4px 6px">١. کوالیتی</div>
+      <div class="s" style="margin:0 4px 6px">کوالیتی</div>
       <div class="qs" id="rq" style="margin-top:0">${QL.map(([k,l])=>`<button data-q="${k}">${l}</button>`).join("")}</div>
-      <div class="s" style="margin:14px 4px 6px">٢. شاردنەوە</div>
+      <div class="s" style="margin:14px 4px 6px">شاردنەوە</div>
       <div class="qs" id="rh" style="margin-top:0"><button data-h="0">📂 نا، ئاسایی</button><button data-h="1">🔒 بەڵێ، بیشارەوە</button></div>
-      <button class="btn r" id="rgo" style="width:100%;margin-top:16px;height:54px;font-size:17px">⬇ ٣. دابەزێنە</button>
+      <button class="btn r" id="rgo" style="width:100%;margin-top:16px;height:54px;font-size:17px">⬇ دابەزێنە</button>
     </div>`;
     const draw=()=>{ document.querySelectorAll("#rq button").forEach(b=>b.classList.toggle("on",b.dataset.q===q));
       document.querySelectorAll("#rh button").forEach(b=>b.classList.toggle("on",(b.dataset.h==="1")===hide)) };
