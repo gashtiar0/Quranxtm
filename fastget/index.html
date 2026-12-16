@@ -226,6 +226,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     <section class="page" id="p-sites">
       <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="q" placeholder="گەڕان یان ناونیشانی ماڵپەڕ…" onkeydown="if(event.key=='Enter')browse(this.value)"></div>
+      <div id="resume"></div>
       <div class="seg"><button class="on" id="sg-tiles" onclick="seg('tiles')">ماڵپەڕەکان</button><button id="sg-story" onclick="seg('story')">📸 ستۆری</button><button id="sg-hist" onclick="seg('hist')">🕘 مێژوو</button></div>
       <div id="tilesBox">
         <div class="tiles" id="tiles"></div>
@@ -334,7 +335,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "7";
+const SITE_VERSION = "8";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -346,7 +347,8 @@ const size = b => b<=0?"—":b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":b
 const FG = window.FG = { cbs:{}, n:0,
   _cb(id, o){ const f=this.cbs[id]; delete this.cbs[id]; f && f(o) },
   onShared(t){ tab("home"); $("#link").value=t; find() },
-  onResume(){ FG.kick&&FG.kick(); if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
+  onResume(){ FG.kick&&FG.kick(); if(cur==="sites") renderResume(); if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
+  tab(t){ $("#vault").classList.remove("on"); tab(t) },
   back(){
     if ($("#addm").classList.contains("on")) { $("#addm").classList.remove("on"); return true }
     if ($("#askv").classList.contains("on")) { $("#askN").click(); return true }
@@ -364,7 +366,7 @@ let cur="home";
 function tab(t){
   cur=t; document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on", p.id==="p-"+t));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
-  if(t==="list") renderList(); if(t==="sites") renderTiles(); if(t==="set") refreshSettings();
+  if(t==="list") renderList(); if(t==="sites"){ renderTiles(); renderResume() } if(t==="set") refreshSettings();
 }
 
 /* ---------- home */
@@ -464,6 +466,16 @@ function renderHist(){
   document.querySelectorAll("#hist .hist").forEach(r=>r.onclick=e=>{ const t=e.target.closest("[data-t]"); if(t){ A("historyRemove",t.dataset.t); renderHist(); return } browse(r.dataset.u) });
 }
 function clearHist(){ if(confirm("هەموو مێژووی ماڵپەڕەکان بسڕدرێتەوە؟")){ A("historyClear"); toast("✓ سڕایەوە") } }
+
+function renderResume(){
+  let b={}; try{ b=JSON.parse(A("browserState")||"{}") }catch(e){}
+  if(!b.open||!b.url){ $("#resume").innerHTML=""; return }
+  let host=""; try{ host=new URL(b.url).hostname }catch(e){}
+  $("#resume").innerHTML=`<div class="card item" onclick="A('resumeBrowser')" style="background:linear-gradient(135deg,var(--card),#2a1018)">
+    <div class="ic"><img src="https://www.google.com/s2/favicons?sz=64&domain=${esc(host)}" style="width:22px;height:22px" onerror="this.replaceWith('🌐')"></div>
+    <div class="grow"><div class="t" style="font-size:14px;-webkit-line-clamp:1">↩ بەردەوامبە: ${esc(b.title||host)}</div><div class="s" style="direction:ltr;text-align:right">${esc(host)}</div></div>
+    <svg viewBox="0 0 24 24" style="color:var(--red)"><path d="m15 18-6-6 6-6"/></svg></div>`;
+}
 
 /* ---------- downloads list */
 let listTimer=null;
