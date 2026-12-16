@@ -236,6 +236,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
   <header id="hdr">
     <div class="mini"><svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ED2024"/><rect y="13.33" width="30" height="6.67" fill="#278E43"/><path fill="#FEBD11" d="M14.82 7.61L15.00 5.40L15.18 7.61Z M15.53 7.66L16.36 5.60L15.88 7.77Z M16.20 7.92L17.59 6.20L16.50 8.12Z M16.76 8.37L18.60 7.13L16.98 8.65Z M17.16 8.96L19.28 8.32L17.29 9.29Z M17.37 9.64L19.59 9.66L17.40 10.00Z M17.37 10.36L19.48 11.02L17.29 10.71Z M17.16 11.04L18.98 12.30L16.98 11.35Z M16.76 11.63L18.13 13.37L16.50 11.88Z M16.20 12.08L17.00 14.14L15.88 12.23Z M15.53 12.34L15.69 14.55L15.18 12.39Z M14.82 12.39L14.31 14.55L14.47 12.34Z M14.12 12.23L13.00 14.14L13.80 12.08Z M13.50 11.88L11.87 13.37L13.24 11.63Z M13.02 11.35L11.02 12.30L12.84 11.04Z M12.71 10.71L10.52 11.02L12.63 10.36Z M12.60 10.00L10.41 9.66L12.63 9.64Z M12.71 9.29L10.72 8.32L12.84 8.96Z M13.02 8.65L11.40 7.13L13.24 8.37Z M13.50 8.12L12.41 6.20L13.80 7.92Z M14.12 7.77L13.64 5.60L14.47 7.66Z"/><circle cx="15" cy="10" r="2.6" fill="#FEBD11"/></svg></div>
     <div style="flex:1"><h2 style="direction:ltr;text-align:right"><span class="hatwrap">K</span>urdfast</h2><small>داگری خێرا · بێ ڕیکلام · بێبەرامبەر</small></div>
+    <button class="ib" onclick="openAbout()" title="دەربارەی ئێمە" style="color:#FEBD11;font-size:20px">✨</button>
   </header>
   <main>
     <!-- ================= home -->
@@ -322,7 +323,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
       <div id="eng" style="display:none"></div><div id="engSp" style="display:none"></div>
       <h4>دەربارە</h4>
       <div class="set" onclick="openAbout()"><div class="ic">✨</div>
-        <div class="grow"><div class="t">دەربارەی ئێمە</div><div class="s">تیمی پڕۆفیسۆر</div></div><svg viewBox="0 0 24 24" style="color:var(--mut)"><path d="m15 18-6-6 6-6"/></svg></div>
+        <div class="grow"><div class="t">دەربارەی ئێمە</div><div class="s" style="color:#FEBD11">تیمی پڕۆفیسۆر · خزمەتێک بۆ خوا و مێژوو</div></div><svg viewBox="0 0 24 24" style="color:var(--mut)"><path d="m15 18-6-6 6-6"/></svg></div>
       <div class="s" id="ver" style="text-align:center;margin-top:8px"></div>
     </section>
   </main>
@@ -403,7 +404,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "22";
+const SITE_VERSION = "23";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
