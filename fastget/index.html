@@ -270,10 +270,20 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     <div class="row"><button class="btn r" style="flex:1" onclick="saveSite()">زیادکردن</button><button class="btn g" onclick="$('#addm').classList.remove('on')">پاشگەزبوونەوە</button></div>
   </div>
 </div>
+<div class="modal" id="impm" onclick="if(event.target==this)this.classList.remove('on')">
+  <div class="sheet">
+    <div class="t" style="font-size:18px;margin-bottom:4px">هێنانی فایل بۆ ڤاوڵت</div>
+    <div class="s" style="margin-bottom:8px">فایلەکان لە گەلەری و ئەپەکانی تر دەشاردرێنەوە.</div>
+    <div class="opt" onclick="impFolder('snaptube/download')"><span style="font-size:22px">🔴</span><span class="grow"><b>لە Snaptube</b><div class="s">هەموو ئەو شتانەی پێشتر بە Snaptube داتگرتوون</div></span></div>
+    <div class="opt" onclick="impFolder('Download')"><span style="font-size:22px">📁</span><span class="grow"><b>لە هەر بوخچەیەک</b><div class="s">بوخچەیەک هەڵبژێرە و فایلەکانی ببینە</div></span></div>
+    <div class="opt" onclick="impFiles()"><span style="font-size:22px">🖼</span><span class="grow"><b>هەڵبژاردنی فایل</b><div class="s">وێنە، ڤیدیۆ، دەنگ یان هەر فایلێک</div></span></div>
+    <div class="s" style="margin-top:12px">💡 ئەگەر لە ناو «Private» ی Snaptube دان، سەرەتا لە Snaptube دەریانبهێنە (Unhide)، چونکە ئەو بەشە داخراوە بۆ هەموو ئەپێکی تر.</div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "2";
+const SITE_VERSION = "3";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -288,6 +298,7 @@ const FG = window.FG = { cbs:{}, n:0,
   onResume(){ if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
   back(){
     if ($("#addm").classList.contains("on")) { $("#addm").classList.remove("on"); return true }
+    if ($("#impm").classList.contains("on")) { $("#impm").classList.remove("on"); return true }
     if ($("#vault").classList.contains("on")) { closeVault(); return true }
     if (cur !== "home") { tab("home"); return true }
     return false
@@ -504,7 +515,8 @@ function renderVault(){
   let F=[]; try{ F=JSON.parse(A("vaultFiles")||"[]") }catch(e){}
   $("#vbody").innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:14px 16px 8px 60px">
       <div class="grow"><div style="font-size:22px;font-weight:700">🔓 ڤاوڵت</div><div class="s">${F.length} فایل · شاراوە لە گەلەری و ئەپەکانی تر</div></div>
-      <button class="btn g" onclick="closeVault()">${LOCK} قوفڵ</button></div>
+      <button class="btn r" style="height:42px;padding:0 12px" onclick="importMenu()">＋ هێنان</button>
+      <button class="btn g" style="height:42px;padding:0 12px" onclick="closeVault()">${LOCK}</button></div>
     <div style="flex:1;overflow-y:auto;padding:8px 14px 24px">${!F.length?`<div class="empty"><div style="font-size:60px">🙈</div><div class="t" style="color:#fff">ڤاوڵت بەتاڵە</div><div>لە «داگیراوەکان» دوگمەی «شاردنەوە» دابگرە بۆ هێنانی فایل بۆ ئێرە.</div></div>`:
     F.map((f,i)=>`<div class="card" style="animation-delay:${i*30}ms"><div class="item" data-o="${esc(f.name)}"><div class="ic">${icon(f.mime,f.name)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${size(f.size)}</div></div></div>
       <div class="acts"><button data-o="${esc(f.name)}"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>کردنەوە</button>
@@ -515,6 +527,38 @@ function renderVault(){
     else if(t.dataset.u){ if(A("vaultUnhide",t.dataset.u)){ toast("گەڕێندرایەوە بۆ Download/FastGet"); renderVault() } }
     else if(t.dataset.d && confirm("بە یەکجاری بسڕدرێتەوە؟")){ A("vaultDelete",t.dataset.d); renderVault() } };
 }
+
+/* ---------- import into vault */
+const BV = () => +(A("bridgeVersion")||0);
+function importMenu(){ if(BV()<2) return toast("ئەپەکە نوێ بکەرەوە بۆ ئەم بەشە"); $("#impm").classList.add("on") }
+let impList=[], impSel=new Set(), impMove=true;
+async function impFolder(hint){
+  $("#impm").classList.remove("on");
+  const r=await call("pickFolder",hint); if(!r.uri) return;
+  $("#vbody").innerHTML='<div class="empty"><div class="spin" style="margin:auto;color:var(--red);width:40px;height:40px"></div><div style="margin-top:12px">خوێندنەوەی بوخچەکە…</div></div>';
+  impList=await call("listFolder",r.uri); impSel=new Set(impList.map(f=>f.uri)); renderImport();
+}
+async function impFiles(){ $("#impm").classList.remove("on"); const r=await call("pickFiles","*/*"); if(!r||!r.length) return; impList=r; impSel=new Set(r.map(f=>f.uri)); renderImport() }
+function renderImport(){
+  const all=impSel.size===impList.length;
+  $("#vbody").innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:14px 16px 8px 60px">
+      <div class="grow"><div style="font-size:20px;font-weight:700">هێنان بۆ ڤاوڵت</div><div class="s">${impSel.size} لە ${impList.length} هەڵبژێردراوە</div></div>
+      <button class="btn g" style="height:40px" id="impAll">${all?"هیچ":"هەمووی"}</button></div>
+    <div style="flex:1;overflow-y:auto;padding:4px 14px">${!impList.length?'<div class="empty">ئەم بوخچەیە بەتاڵە</div>':impList.map((f,i)=>`
+      <div class="card item" data-i="${i}" style="animation-delay:${Math.min(i,15)*25}ms;${impSel.has(f.uri)?"outline:2px solid var(--red)":""}">
+        <div class="ic">${impSel.has(f.uri)?"✓":icon(f.mime,f.name)}</div><div class="grow"><div class="t" style="font-size:14px">${esc(f.name)}</div><div class="s">${size(f.size)}</div></div></div>`).join("")}</div>
+    <div style="padding:12px 16px 18px;background:var(--card)">
+      <div class="set" style="background:var(--card2);margin-bottom:10px" id="mvRow"><div class="grow"><div class="t" style="font-size:14px">لە شوێنی خۆی بیسڕەوە</div><div class="s">تەنها لە ڤاوڵتدا دەمێنێت</div></div><div class="sw ${impMove?"on":""}"></div></div>
+      <div class="row" style="margin:0"><button class="btn r" style="flex:1" id="impGo">🔒 هێنان (${impSel.size})</button><button class="btn g" onclick="renderVault()">پاشگەزبوونەوە</button></div></div>`;
+  $("#impAll").onclick=()=>{ impSel = all?new Set():new Set(impList.map(f=>f.uri)); renderImport() };
+  $("#mvRow").onclick=()=>{ impMove=!impMove; renderImport() };
+  document.querySelectorAll("#vbody [data-i]").forEach(el=>el.onclick=()=>{ const u=impList[el.dataset.i].uri; impSel.has(u)?impSel.delete(u):impSel.add(u); renderImport() });
+  $("#impGo").onclick=async()=>{ if(!impSel.size) return; const n=impSel.size;
+    $("#impGo").innerHTML='<div class="spin"></div> <span id="impP">0/'+n+'</span>';
+    const r=await call("importToVault", JSON.stringify([...impSel]), impMove);
+    toast("🔒 "+r.ok+" فایل خرایە ناو ڤاوڵت"+(r.fail?" · "+r.fail+" نەکرا":"")); renderVault() };
+}
+FG.onImport=(k,n)=>{ const p=$("#impP"); if(p) p.textContent=(k+1)+"/"+n };
 
 /* ---------- start */
 if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی داگری خێرا</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
