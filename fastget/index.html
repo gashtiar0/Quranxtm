@@ -270,6 +270,10 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
           <div class="grow"><div class="t">کوالیتی بنەڕەت</div><div class="s">بۆ ڤیدیۆی فەیسبووک، تیکتۆک، یوتیوب…</div></div></div>
         <div class="qs" id="qs"><button data-q="ask">بپرسە</button><button data-q="best">باشترین</button><button data-q="480">480p</button><button data-q="audio">MP3</button></div>
       </div>
+      <div class="set" style="display:block">
+        <div class="item"><div class="ic">🔒</div><div class="grow"><div class="t">شوێنی داگرتن</div><div class="s">پاش هەر داگرتنێک پرسیار بکات یان نا</div></div></div>
+        <div class="qs" id="dest"><button data-d="ask">بپرسە</button><button data-d="normal">ئاسایی</button><button data-d="vault">ڤاوڵت</button></div>
+      </div>
       <div class="set" onclick="toggleWifi()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".5"/></svg></div>
         <div class="grow"><div class="t">تەنها بە Wi‑Fi</div><div class="s">بۆ ئەوەی ئینتەرنێتی مۆبایلەکەت تەواو نەبێت</div></div><div class="sw" id="wifi"></div></div>
       <div class="set" onclick="A('openDownloads')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
@@ -317,10 +321,19 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     <div class="s" style="margin-top:12px">💡 ئەگەر لە ناو «Private» ی Snaptube دان، سەرەتا لە Snaptube دەریانبهێنە (Unhide)، چونکە ئەو بەشە داخراوە بۆ هەموو ئەپێکی تر.</div>
   </div>
 </div>
+<div class="modal" id="askv">
+  <div class="sheet">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><div class="ic" style="font-size:24px">⬇</div>
+      <div class="grow"><div class="t" style="font-size:17px">لە کوێ دابنرێت؟</div><div class="s" id="askvName" style="-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden"></div></div></div>
+    <div class="opt" id="askN"><span style="font-size:22px">📂</span><span class="grow"><b>ئاسایی</b><div class="s">لە Download/FastGet و گەلەری دەردەکەوێت</div></span></div>
+    <div class="opt" id="askV" style="outline:2px solid var(--red)"><span style="font-size:22px">🔒</span><span class="grow"><b>ڤاوڵتی نهێنی</b><div class="s">کە تەواو بوو، خۆی دەچێتە ناو ڤاوڵت و دەشاردرێتەوە</div></span></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mut)"><input type="checkbox" id="askRem" style="width:18px;height:18px;accent-color:var(--red)"> هەمیشە ئەمە بکە (لە ڕێکخستن دەگۆڕدرێت)</label>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "5";
+const SITE_VERSION = "6";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -332,9 +345,10 @@ const size = b => b<=0?"—":b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":b
 const FG = window.FG = { cbs:{}, n:0,
   _cb(id, o){ const f=this.cbs[id]; delete this.cbs[id]; f && f(o) },
   onShared(t){ tab("home"); $("#link").value=t; find() },
-  onResume(){ if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
+  onResume(){ FG.kick&&FG.kick(); if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
   back(){
     if ($("#addm").classList.contains("on")) { $("#addm").classList.remove("on"); return true }
+    if ($("#askv").classList.contains("on")) { $("#askN").click(); return true }
     if ($("#impm").classList.contains("on")) { $("#impm").classList.remove("on"); return true }
     if ($("#vault").classList.contains("on")) { closeVault(); return true }
     if (cur !== "home") { tab("home"); return true }
@@ -387,10 +401,10 @@ async function find(){
     $("#result").innerHTML = `<div class="s" style="margin:4px">${r.files.length} شت دۆزرایەوە — کرتە لەسەر ئەوە بکە کە دەتەوێت:</div>` +
       r.files.map((f,i)=>`<div class="card item" data-i="${i}"><div class="ic">${icon(f.mime,f.name)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${esc(f.mime||"فایل")} · ${size(f.size)}</div></div><svg viewBox="0 0 24 24" style="color:var(--grn)"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></div>`).join("");
     document.querySelectorAll("#result [data-i]").forEach(el=>el.onclick=()=>{ const f=r.files[el.dataset.i];
-      if(A("startFile", f.url, f.name, f.mime||"", String(f.size))){ toast("⬇ دەستی پێکرد"); tab("list") } else toast("دەستی پێ نەکرد") });
+      if(A("startFile", f.url, f.name, f.mime||"", String(f.size))){ toast("⬇ دەستی پێکرد"); FG.kick(); tab("list") } else toast("دەستی پێ نەکرد") });
   }
 }
-function startV(u,k,t){ A("startVideo",u,k,t||"ڤیدیۆ"); toast("⬇ دەستی پێکرد"); $("#result").innerHTML=""; $("#tips").style.display=""; tab("list") }
+function startV(u,k,t){ A("startVideo",u,k,t||"ڤیدیۆ"); FG.kick(); toast("⬇ دەستی پێکرد"); $("#result").innerHTML=""; $("#tips").style.display=""; tab("list") }
 function icon(m,n){ m=m||""; n=(n||"").toLowerCase();
   if(m.startsWith("video")||/\.(mp4|webm|mkv|mov|3gp|m4v)$/.test(n)) return "🎬";
   if(m.startsWith("audio")||/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/.test(n)) return "🎵";
@@ -464,7 +478,7 @@ function renderList(){
       const line = x.line ? x.line : done ? "✓ تەواو · "+size(x.size) : x.status==="run" ? (x.size>0?size(x.done)+" / "+size(x.size):"چاوەڕێیە…") : x.status==="paused" ? "ڕاگیراوە — چاوەڕێی ئینتەرنێت" : x.status==="gone" ? "سڕاوەتەوە" : "❌ سەرنەکەوت";
       return `<div class="card" data-key="${x.key}" style="${keep[x.key]?"animation:none":""}">
         <div class="item" ${done?`onclick="A('open','${x.key}')"`:""}><div class="ic" style="${done?"color:var(--grn)":""}">${em}</div>
-        <div class="grow"><div class="t">${esc(x.title)}</div><div class="s ${done?"ok":fail?"err":""}">${esc(line)}</div></div></div>
+        <div class="grow"><div class="t">${toVault.has(x.key)?"🔒 ":""}${esc(x.title)}</div><div class="s ${done?"ok":fail?"err":""}">${esc(line)}</div></div></div>
         ${run?`<div class="bar ${x.progress>0?"":"ind"}"><i style="width:${Math.round(x.progress*100)}%"></i></div>`:""}
         <div class="acts">
           ${done?`<button onclick="A('open','${x.key}')"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>کردنەوە</button>
@@ -484,7 +498,8 @@ function refreshSettings(){
   if(!APP){ $("#eng").textContent="ئەپەکە دابەزێنە بۆ داگرتن"; return }
   const s=JSON.parse(A("getSettings")||"{}");
   document.querySelectorAll("#qs button").forEach(b=>{ b.classList.toggle("on", b.dataset.q===s.quality); b.onclick=()=>{ A("setQuality",b.dataset.q); refreshSettings() } });
-  $("#wifi").classList.toggle("on", !!s.wifi); $("#eng").textContent="yt-dlp "+(s.engine||"…")+" · بۆ ئەوەی هەمیشە ئیش بکات";
+  $("#wifi").classList.toggle("on", !!s.wifi);
+  document.querySelectorAll("#dest button").forEach(b=>{ b.classList.toggle("on", b.dataset.d===ls("fg_dest","ask")); b.onclick=()=>{ lss("fg_dest",b.dataset.d); refreshSettings() } }); $("#eng").textContent="yt-dlp "+(s.engine||"…")+" · بۆ ئەوەی هەمیشە ئیش بکات";
   const v=JSON.parse(A("vaultState")||"{}"); $("#vsub").textContent = v.hasPin ? v.count+" فایلی شاراوە · بە وشەی نهێنی" : "فایلەکانت بشارەوە بە وشەی نهێنی و گیمەیڵ";
   $("#ver").textContent="ئەپ "+(A("appVersion")||"")+" · سایت "+SITE_VERSION;
 }
@@ -565,6 +580,32 @@ function renderVault(){
     else if(t.dataset.d && confirm("بە یەکجاری بسڕدرێتەوە؟")){ A("vaultDelete",t.dataset.d); renderVault() } };
 }
 
+/* ---------- ask "normal or vault?" for every new download (from here or from the browser) */
+const known=new Set(ls("fg_known",[])), toVault=new Set(ls("fg_tovault",[])); let askQ=[], asking=false, watchT=null;
+function saveSets(){ lss("fg_known",[...known].slice(-500)); lss("fg_tovault",[...toVault]) }
+function watch(){
+  clearTimeout(watchT); if(!APP) return;
+  let L=[]; try{ L=JSON.parse(A("list")||"[]") }catch(e){}
+  const first=!ls("fg_known_init",false);
+  L.forEach(x=>{ if(!known.has(x.key)){ known.add(x.key); if(!first && x.status!=="gone") askQ.push(x) } });
+  if(first) lss("fg_known_init",true);
+  // move finished ones into the vault
+  L.forEach(x=>{ if(toVault.has(x.key) && x.status==="done"){ if(A("hide",x.key)){ toVault.delete(x.key); toast("🔒 «"+x.title.slice(0,30)+"» خرایە ناو ڤاوڵت"); if(cur==="list") renderList() } }
+                 if(toVault.has(x.key) && (x.status==="gone")) toVault.delete(x.key) });
+  saveSets(); nextAsk();
+  watchT=setTimeout(watch, L.some(x=>x.status==="run")||toVault.size?1500:3000);
+}
+function nextAsk(){
+  if(asking||!askQ.length) return; const x=askQ.shift();
+  const pref=ls("fg_dest","ask");
+  if(pref==="vault"){ toVault.add(x.key); saveSets(); return nextAsk() } if(pref==="normal") return nextAsk();
+  asking=true; $("#askvName").textContent=x.title; $("#askRem").checked=false; $("#askv").classList.add("on");
+  const done=v=>{ $("#askv").classList.remove("on"); asking=false; if(v) toVault.add(x.key); if($("#askRem").checked){ lss("fg_dest", v?"vault":"normal"); refreshSettings() }
+    saveSets(); if(v) toast("🔒 کە تەواو بوو دەچێتە ناو ڤاوڵت"); setTimeout(nextAsk,300) };
+  $("#askN").onclick=()=>done(false); $("#askV").onclick=()=>done(true);
+}
+FG.kick=()=>setTimeout(watch,700);
+
 /* ---------- import into vault */
 const BV = () => +(A("bridgeVersion")||0);
 function importMenu(){ if(BV()<2) return toast("ئەپەکە نوێ بکەرەوە بۆ ئەم بەشە"); $("#impm").classList.add("on") }
@@ -599,7 +640,7 @@ FG.onImport=(k,n)=>{ const p=$("#impP"); if(p) p.textContent=(k+1)+"/"+n };
 
 /* ---------- start */
 if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
-renderTiles();
+renderTiles(); watch();
 setTimeout(()=>{ const t=A("sharedText"); if(t){ $("#link").value=t; find() } }, 300);
 // stay fresh: reload when a new version of this site is published
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim(); if(v && v!==SITE_VERSION && sessionStorage.getItem("fgv")!==v){ sessionStorage.setItem("fgv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
