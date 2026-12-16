@@ -1237,20 +1237,6 @@ $("#shareSite").onclick = () => { const u = location.href.split("#")[0];
 window.addEventListener("popstate", () => { if ($("#drawer").classList.contains("on")) closeDrawer(); });
 
 renderPosts(); badge(); loadPosts();
-// first open inside the app: ask once for the full-screen post permission
-try { if (BRIDGE && BRIDGE.canPopUp && !BRIDGE.canPopUp() && !store.get("permAsked", false)) setTimeout(() => {
-  const m = document.createElement("div"); m.id = "permAsk";
-  m.style.cssText = "position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:flex-end";
-  m.innerHTML = `<div style="background:#14204a;width:100%;border-radius:26px 26px 0 0;padding:22px 18px 28px;text-align:center;color:#fff">
-    <div style="font-size:46px">📣</div><div style="font-size:19px;font-weight:700;margin-top:6px">ڕێگە بدە پۆستەکان پڕ بە شاشە بێن</div>
-    <div style="opacity:.8;margin:8px 0 16px;line-height:1.8">بۆ ئەوەی هەر پۆستێکی نوێ یەکسەر لەسەر شاشەکەت دەربکەوێت — تەنانەت کاتێک ئەپەکە داخراوە — ڕێگەی «پیشاندان لەسەر ئەپەکانی تر» بدە.</div>
-    <button id="permYes" style="width:100%;height:52px;border:0;border-radius:16px;background:#d4af37;color:#0b1430;font:inherit;font-weight:700;font-size:17px">ڕێگەدان</button>
-    <button id="permNo" style="width:100%;border:0;background:none;color:#d4af37;font:inherit;padding:14px">دواتر</button></div>`;
-  document.body.appendChild(m);
-  const done = () => { store.set("permAsked", true); m.remove(); };
-  m.querySelector("#permYes").onclick = () => { BRIDGE.askPopUp(); done(); };
-  m.querySelector("#permNo").onclick = done;
-}, 4000); } catch {}
 // welcome animation, then fade away
 (() => {
   const sp = $("#splash");
@@ -1260,7 +1246,7 @@ try { if (BRIDGE && BRIDGE.canPopUp && !BRIDGE.canPopUp() && !store.get("permAsk
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797426893";
+const SITE_VERSION = "1797427010";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
