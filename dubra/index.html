@@ -231,6 +231,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="dimmer" onclick="closeDrawer()"></div>
 <aside id="drawer">
   <div class="dhead grad"><div class="hl" id="dLogo">📱</div><div style="font-size:22px;font-weight:900;margin-top:12px" id="dName">دووبرا</div><div class="s" style="color:#ffffffbb" id="dTag"></div></div>
+  <button class="ditem" style="margin-top:10px;background:#ffffff0a" onclick="closeDrawer();openSelf()"><span class="ic" style="background:var(--acc);color:#1a1300">📝</span><span class="grow" style="text-align:start"><b data-t="selfReg"></b><div class="s" id="meLine"></div></span></button>
   <button class="dlcard" onclick="closeDrawer();appDownload()">
     <span class="dlic">📲<b id="dlDot" hidden></b></span>
     <span class="grow" style="text-align:start"><b data-t="download" style="font-size:15px"></b><div class="s" id="dlS2" style="color:#1a1300cc"></div></span>
@@ -242,7 +243,6 @@ textarea.fld{min-height:120px;resize:vertical}
   <button class="ditem" onclick="closeDrawer();openNotes()"><span class="ic">🔔</span><span data-t="notes"></span></button>
   <button class="ditem" onclick="closeDrawer();tab('contact')"><span class="ic">📞</span><span data-t="contact"></span></button>
   <button class="ditem" onclick="closeDrawer();openChat()"><span class="ic">💬</span><span data-t="chat"></span><b class="badge" id="chatBdg" hidden style="position:static;margin-inline-start:auto"></b></button>
-  <button class="ditem" onclick="closeDrawer();openReg()"><span class="ic">📝</span><span data-t="reg"></span></button>
   <button class="ditem" onclick="closeDrawer();openPay()"><span class="ic" style="font-weight:900;color:#22c55e">$</span><span data-t="pay"></span></button>
   <button class="ditem" onclick="closeDrawer();openSettings()"><span class="ic">⚙️</span><span data-t="settings"></span></button>
 <div id="dlS" hidden></div>
@@ -281,7 +281,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="7";
+const SITE_VERSION="8";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -296,28 +296,28 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 
 /* ===================== languages ===================== */
 const L={
-ckb:{name:"کوردی",chat:"نامە ناردن",reg:"تۆمارکردنی موشتەری",msgPh:"نامەکەت بنووسە…",yourName:"ناوت (ئارەزوومەندانە)",chatHi:"سڵاو! پرسیارەکەت بنووسە، بە زووترین کات وەڵامت دەدەینەوە.",fullName:"ناوی سیانی",tel:"ژمارەی تەلەفۆن",add:"زیادکردن",list:"لیستی موشتەرییەکان",added:"✓ تۆمار کرا",inbox:"نامەکان",noMsg:"هیچ نامەیەک نییە",need:"ناو و ژمارە بنووسە",del:"سڕینەوە",forget:"دەرچوون لەم مۆبایلە",pay:"هەژماری بانکی $",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
+ckb:{name:"کوردی",selfReg:"خۆتۆمارکردن",regDone:"تۆمار کرایت ✓",startChat:"دەستپێکردنی چات",editMe:"دەستکاریکردن",custs:"موشتەرییەکان",viaWa:"بە واتسئەپ بنێرە",chat:"نامە ناردن",reg:"تۆمارکردنی موشتەری",msgPh:"نامەکەت بنووسە…",yourName:"ناوت (ئارەزوومەندانە)",chatHi:"سڵاو! پرسیارەکەت بنووسە، بە زووترین کات وەڵامت دەدەینەوە.",fullName:"ناوی سیانی",tel:"ژمارەی تەلەفۆن",add:"زیادکردن",list:"لیستی موشتەرییەکان",added:"✓ تۆمار کرا",inbox:"نامەکان",noMsg:"هیچ نامەیەک نییە",need:"ناو و ژمارە بنووسە",del:"سڕینەوە",forget:"دەرچوون لەم مۆبایلە",pay:"هەژماری بانکی $",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
  call:"پەیوەندی",location:"شوێن",search:"گەڕان لە بەرهەمەکان…",latest:"نوێترین بەرهەم و پۆستەکان",askwa:"پرسیار لە واتسئەپ",open:"کردنەوەی لینک",watch:"سەیرکردنی ڤیدیۆ",
  ok:"✓ تێگەیشتم",newpost:"پۆستی نوێ",empty:"هێشتا هیچ پۆستێک نییە",nores:"هیچ نەدۆزرایەوە",phone:"ژمارەی مۆبایل",address:"ناونیشان",hours:"کاتی کارکردن",map:"بینین لەسەر نەخشە",
  social:"تۆڕە کۆمەڵایەتییەکان",live:"پۆستی نوێ پڕ بە شاشە دەربکەوێت",liveS:"کاتێک پۆستێک دێت، یەکسەر دەیبینیت",perm:"ڕێگەدان بە «پیشاندان لەسەر ئەپەکانی تر»",
  permT:"ڕێگە بدە پۆستەکان پڕ بە شاشە بێن",permB:"بۆ ئەوەی هەر بەرهەم و پۆستێکی نوێ یەکسەر لەسەر شاشەکەت دەربکەوێت — تەنانەت کاتێک ئەپەکە داخراوە.",allow:"ڕێگەدان",later:"دواتر",
  upd:"وەشانی نوێ هەیە",latestv:"نوێترین وەشانە",getapp:"ئەپی دووبرا دابەزێنە",code:"کۆدەکە بنووسە",wrong:"کۆدەکە هەڵەیە",sent:"✓ نێردرا",saved:"✓ پاشەکەوت کرا",
  copied:"✓ کۆپی کرا",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپەکەیان دابەزێنە:",price:"نرخ",now:"ئێستا",min:"خولەک لەمەوبەر",hr:"کاتژمێر لەمەوبەر",day:"ڕۆژ لەمەوبەر",welcome:"بەخێربێن بۆ"},
-kmr:{name:"بادینی",chat:"نامە هنارتن",reg:"تۆمارکرنا کڕیاری",msgPh:"نامەیا خۆ بنڤیسە…",yourName:"ناڤێ تە (ئارەزوومەندانە)",chatHi:"سلاڤ! پسیارا خۆ بنڤیسە، ب زووترین دەم دێ بەرسڤا تە دەین.",fullName:"ناڤێ سیانی",tel:"ژمارا تەلەفونێ",add:"زێدەکرن",list:"لیستا کڕیاران",added:"✓ هاتە تۆمارکرن",inbox:"نامە",noMsg:"چ نامە نینن",need:"ناڤ و ژمارێ بنڤیسە",del:"ژێبرن",forget:"دەرکەفتن ژ ڤی مۆبایلی",pay:"هەژمارا بانکی $",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
+kmr:{name:"بادینی",selfReg:"خۆ تۆمارکرن",regDone:"تو هاتی تۆمارکرن ✓",startChat:"دەستپێکرنا چاتێ",editMe:"گوهۆڕین",custs:"کڕیار",viaWa:"ب واتسئەپێ بهنێرە",chat:"نامە هنارتن",reg:"تۆمارکرنا کڕیاری",msgPh:"نامەیا خۆ بنڤیسە…",yourName:"ناڤێ تە (ئارەزوومەندانە)",chatHi:"سلاڤ! پسیارا خۆ بنڤیسە، ب زووترین دەم دێ بەرسڤا تە دەین.",fullName:"ناڤێ سیانی",tel:"ژمارا تەلەفونێ",add:"زێدەکرن",list:"لیستا کڕیاران",added:"✓ هاتە تۆمارکرن",inbox:"نامە",noMsg:"چ نامە نینن",need:"ناڤ و ژمارێ بنڤیسە",del:"ژێبرن",forget:"دەرکەفتن ژ ڤی مۆبایلی",pay:"هەژمارا بانکی $",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
  call:"تەلەفون",location:"جه",search:"لێگەڕیان د بەرهەمان دا…",latest:"نووترین بەرهەم و پوست",askwa:"پسیار ل واتسئەپێ",open:"لینکێ ڤەکە",watch:"ڤیدیۆیێ ببینە",
  ok:"✓ من تێگەهشت",newpost:"پوستەکا نوو",empty:"هێشتا چ پوست نینن",nores:"چ نەهاتە دیتن",phone:"ژمارا مۆبایلێ",address:"ناڤ و نیشان",hours:"دەمێ کارکرنێ",map:"ل سەر نەخشێ ببینە",
  social:"تۆڕێن جڤاکی",live:"پوستا نوو ب هەمی شاشێ دیار ببیت",liveS:"دەمێ پوستەک دهێت، دەستبەجێ دێ بینی",perm:"دەستووری بدە «دیارکرن ل سەر ئەپێن دی»",
  permT:"دەستووری بدە پوست ب هەمی شاشێ بهێن",permB:"دا هەر بەرهەم و پوستەکا نوو دەستبەجێ ل سەر شاشا تە دیار ببیت — هەتا ئەگەر ئەپ گرتی بیت ژی.",allow:"دەستووری بدە",later:"پاشی",
  upd:"ڤەشانەکا نوو هەیە",latestv:"نووترین ڤەشانە",getapp:"ئەپێ دووبرا داگرە",code:"کۆدی بنڤیسە",wrong:"کۆد خەلەتە",sent:"✓ هاتە هنارتن",saved:"✓ هاتە پاراستن",
  copied:"✓ هاتە کۆپیکرن",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپێ وان داگرە:",price:"بها",now:"نهۆ",min:"خولەک بەری نوکە",hr:"دەمژمێر بەری نوکە",day:"رۆژ بەری نوکە",welcome:"ب خێر بێن بۆ"},
-ar:{name:"العربية",chat:"مراسلة",reg:"تسجيل زبون",msgPh:"اكتب رسالتك…",yourName:"اسمك (اختياري)",chatHi:"مرحباً! اكتب سؤالك وسنرد عليك بأسرع وقت.",fullName:"الاسم الثلاثي",tel:"رقم الهاتف",add:"إضافة",list:"قائمة الزبائن",added:"✓ تم التسجيل",inbox:"الرسائل",noMsg:"لا توجد رسائل",need:"اكتب الاسم والرقم",del:"حذف",forget:"خروج من هذا الجهاز",pay:"الحسابات البنكية $",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
+ar:{name:"العربية",selfReg:"التسجيل",regDone:"تم تسجيلك ✓",startChat:"ابدأ المحادثة",editMe:"تعديل",custs:"الزبائن",viaWa:"أرسل عبر واتساب",chat:"مراسلة",reg:"تسجيل زبون",msgPh:"اكتب رسالتك…",yourName:"اسمك (اختياري)",chatHi:"مرحباً! اكتب سؤالك وسنرد عليك بأسرع وقت.",fullName:"الاسم الثلاثي",tel:"رقم الهاتف",add:"إضافة",list:"قائمة الزبائن",added:"✓ تم التسجيل",inbox:"الرسائل",noMsg:"لا توجد رسائل",need:"اكتب الاسم والرقم",del:"حذف",forget:"خروج من هذا الجهاز",pay:"الحسابات البنكية $",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
  call:"اتصال",location:"الموقع",search:"ابحث في المنتجات…",latest:"أحدث المنتجات والمنشورات",askwa:"اسأل عبر واتساب",open:"فتح الرابط",watch:"مشاهدة الفيديو",
  ok:"✓ فهمت",newpost:"منشور جديد",empty:"لا توجد منشورات بعد",nores:"لا توجد نتائج",phone:"رقم الهاتف",address:"العنوان",hours:"أوقات العمل",map:"عرض على الخريطة",
  social:"مواقع التواصل",live:"عرض المنشور الجديد بملء الشاشة",liveS:"عند وصول منشور جديد تراه فوراً",perm:"السماح بـ «الظهور فوق التطبيقات الأخرى»",
  permT:"اسمح بظهور المنشورات بملء الشاشة",permB:"ليظهر كل منتج ومنشور جديد على شاشتك فوراً — حتى عندما يكون التطبيق مغلقاً.",allow:"سماح",later:"لاحقاً",
  upd:"يوجد إصدار جديد",latestv:"أحدث إصدار",getapp:"حمّل تطبيق دووبرا",code:"اكتب الرمز",wrong:"الرمز خاطئ",sent:"✓ تم الإرسال",saved:"✓ تم الحفظ",
  copied:"✓ تم النسخ",shareTxt:"📱 دووبرا — موبايلات وإلكترونيات. حمّل تطبيقهم:",price:"السعر",now:"الآن",min:"دقيقة مضت",hr:"ساعة مضت",day:"يوم مضى",welcome:"أهلاً بكم في"},
-en:{name:"English",chat:"Message us",reg:"Register a customer",msgPh:"Type your message…",yourName:"Your name (optional)",chatHi:"Hi! Write your question and we'll reply as soon as we can.",fullName:"Full name (three parts)",tel:"Phone number",add:"Add",list:"Customer list",added:"✓ Registered",inbox:"Messages",noMsg:"No messages",need:"Enter name and number",del:"Delete",forget:"Sign out on this phone",pay:"Bank accounts $",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
+en:{name:"English",selfReg:"Sign up",regDone:"You are registered ✓",startChat:"Start chatting",editMe:"Edit",custs:"Customers",viaWa:"Send via WhatsApp",chat:"Message us",reg:"Register a customer",msgPh:"Type your message…",yourName:"Your name (optional)",chatHi:"Hi! Write your question and we'll reply as soon as we can.",fullName:"Full name (three parts)",tel:"Phone number",add:"Add",list:"Customer list",added:"✓ Registered",inbox:"Messages",noMsg:"No messages",need:"Enter name and number",del:"Delete",forget:"Sign out on this phone",pay:"Bank accounts $",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
  call:"Call",location:"Location",search:"Search products…",latest:"Latest products & posts",askwa:"Ask on WhatsApp",open:"Open link",watch:"Watch video",
  ok:"✓ Got it",newpost:"New post",empty:"No posts yet",nores:"Nothing found",phone:"Phone",address:"Address",hours:"Opening hours",map:"View on map",
  social:"Social media",live:"Show new posts full screen",liveS:"New posts appear the moment they arrive",perm:"Allow «display over other apps»",
@@ -574,7 +574,7 @@ async function openSealed(o){
 async function pubTo(topic,obj){ await postPlain(topic,JSON.stringify(obj)) }
 async function postPlain(topic,text){
   let last;
-  for(let i=0;i<3;i++){ try{ const r=await fetch(`${NTFY}/${topic}`,{method:"POST",body:text}); if(r.ok) return; last=new Error("HTTP "+r.status) }catch(e){ last=e } await new Promise(z=>setTimeout(z,800*(i+1))) }
+  for(let i=0;i<4;i++){ try{ const r=await fetch(`${NTFY}/${topic}`,{method:i%2?"POST":"PUT",body:text}); if(r.ok) return; last=new Error("HTTP "+r.status) }catch(e){ last=e } await new Promise(z=>setTimeout(z,900*(i+1))) }
   throw last }
 async function pollTopic(t){ try{ return (await (await fetch(`${NTFY}/${t}/json?poll=1&since=all`)).text()).split("\n").filter(Boolean).map(l=>{ try{ return JSON.parse(l) }catch(e){ return null } }).filter(e=>e&&e.event==="message") }catch(e){ return [] } }
 let keptData=null;
@@ -604,12 +604,12 @@ async function loadThread(th,key,me){
 async function drawThread(key,me){ const out=[]; for(const ev of chatEvents){ try{ const o=JSON.parse(ev.message); const d=await aesDec(key,o); out.push({f:o.f,t:d.t,time:ev.time}) }catch(e){} } drawBubbles(out,me);
   if(me==="c"&&myThread){ lss("db_chat_seen",chatEvents.length); chatBadge() } }
 function drawBubbles(list,me){ const b=$("#chatBody");
-  b.innerHTML=(me==="c"?`<div class="bub them">${esc(T("chatHi"))}</div>`+(!myThread?`<input class="fld" id="myName" placeholder="${esc(T("yourName"))}" value="${esc(ls("db_myname",""))}" style="background:var(--card2)" oninput="lss('db_myname',this.value.trim())">`:""):"")+list.map(m=>`<div class="bub ${m.f===me?"me":"them"}">${esc(m.t)}<small>${fmtHM(m.time)}</small></div>`).join("");
+  b.innerHTML=(me==="c"?`<div class="bub them">${esc(T("chatHi"))}</div>`+(!myThread&&!me?`<input class="fld" id="myName" placeholder="${esc(T("yourName"))}" value="${esc(ls("db_myname",""))}" style="background:var(--card2)" oninput="lss('db_myname',this.value.trim())">`:""):"")+list.map(m=>`<div class="bub ${m.f===me?"me":"them"}">${esc(m.t)}<small>${fmtHM(m.time)}</small></div>`).join("");
   b.scrollTop=b.scrollHeight }
 async function sendCustomer(){
   const t=$("#chatIn").value.trim(); if(!t) return; const btn=$("#chatSend"); btn.disabled=true;
   try{ if(!myThread){ const raw=crypto.getRandomValues(new Uint8Array(32)); myThread={th:"dubra-t-"+rnd(12),k:b64e(raw)}; lss("db_thread",myThread); myKey=await aesKey(raw);
-        await pubTo(TOPIC+"-in",Object.assign({th:myThread.th},await sealForOwner({k:myThread.k,n:ls("db_myname",""),ts:Date.now()}))); await loadThread(myThread.th,myKey,"c") }
+        await pubTo(TOPIC+"-in",Object.assign({th:myThread.th},await sealForOwner({k:myThread.k,n:(me&&me.n)||ls("db_myname",""),p:(me&&me.p)||"",ts:Date.now()}))); await loadThread(myThread.th,myKey,"c") }
     await pubTo(myThread.th,Object.assign({f:"c"},await aesEnc(myKey,{t}))); $("#chatIn").value="";
     chatEvents=mergeEv(chatEvents,await pollTopic(myThread.th)); await drawThread(myKey,"c") }catch(e){ toast("✕") }
   btn.disabled=false }
@@ -633,7 +633,28 @@ async function paneInbox(){
     $("#chatSend").onclick=async()=>{ const x=$("#chatIn").value.trim(); if(!x) return; try{ await pubTo(t.th,Object.assign({f:"o"},await aesEnc(key,{t:x}))); $("#chatIn").value=""; chatEvents=mergeEv(chatEvents,await pollTopic(t.th)); await drawThread(key,"o") }catch(e){ toast("✕") } } });
 }
 
-/* ===================== customer registration (adding needs the code) ===================== */
+/* ===================== self sign-up: a customer registers once, the owner sees them (encrypted) ===================== */
+let me=ls("db_me",null);
+function meLine(){ const l=$("#meLine"); if(l) l.textContent=me?("👤 "+me.n):"" }
+function openSelf(){ $("#regOv").classList.add("on"); $("#regOv .ovh span").textContent=T("selfReg");
+  $("#reg").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">📝</div><div class="t" style="font-size:18px">${esc(CFG.name)}</div><div class="s">${T("selfReg")}</div></div>
+    <div class="card"><div class="lbl">${T("fullName")}</div><input class="fld" id="meN" value="${esc(me?me.n:"")}"><div class="lbl">${T("tel")}</div><input class="fld" id="meP" type="tel" style="direction:ltr" value="${esc(me?me.p:"")}" placeholder="07xx xxx xxxx">
+    <button class="btn gold full" style="margin-top:12px" id="meSave">${me?"✓ "+T("editMe"):"＋ "+T("selfReg")}</button></div>
+    <div id="meAfter"></div>`;
+  $("#meSave").onclick=async()=>{ const n=$("#meN").value.trim(), p=$("#meP").value.trim(); if(!n){ $("#meN").focus(); return toast(T("need")) } if(!p){ $("#meP").focus(); return toast(T("need")) }
+    const b=$("#meSave"); b.disabled=true; b.innerHTML='<div class="spin"></div>';
+    const rec={id:(me&&me.id)||rnd(8),n,p,ts:Date.now()};
+    try{ await pubTo(TOPIC+"-cu",await sealForOwner(rec)); me=rec; lss("db_me",me); lss("db_myname",n); meLine(); toast(T("regDone")); afterReg(true) }
+    catch(e){ afterReg(false,rec) }
+    b.disabled=false; b.textContent="✓ "+T("editMe") };
+  if(me) afterReg(true);
+}
+function afterReg(ok,rec){
+  $("#meAfter").innerHTML = ok ? `<div class="card" style="text-align:center"><div class="t" style="color:var(--grn)">${T("regDone")}</div><button class="btn gold full" style="margin-top:10px" onclick="closeOv('regOv');openChat()">💬 ${T("startChat")}</button></div>`
+    : `<div class="card" style="text-align:center"><div class="s" style="margin-bottom:10px">✕ نەنێردرا — ئینتەرنێت بپشکنە</div><a class="btn wa full" href="${esc(waLink("📝 "+T("selfReg")+"\n"+rec.n+"\n"+rec.p))}">💬 ${T("viaWa")}</a></div>`;
+}
+
+/* ===================== customer list (owner only) ===================== */
 function openReg(){ $("#regOv").classList.add("on"); drawReg() }
 function drawReg(){
   $("#reg").innerHTML=`<div class="card"><div class="lbl">${T("fullName")}</div><input class="fld" id="rgN"><div class="lbl">${T("tel")}</div><input class="fld" id="rgP" type="tel" style="direction:ltr" placeholder="07xx xxx xxxx">
@@ -701,10 +722,10 @@ function ownerPin(){ let pin="";
       const kk=await unlockOwner(pin); if(kk){ ownerKey=kk.sign; ownerDH=kk.dh; rememberOwner(); return renderOwner() } pin=""; draw(); $("#od").classList.add("bad"); setTimeout(()=>$("#od").classList.remove("bad"),400); toast(T("wrong")); return }
     else if(pin.length<8) pin+=k; draw() }) }
 function renderOwner(){
-  $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button><button data-o="inbox">💬 نامەکان</button></div><div id="op"></div>
+  $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button><button data-o="inbox">💬 نامەکان</button><button data-o="custs">👥 موشتەرییەکان</button></div><div id="op"></div>
     <button class="btn full" style="color:#fca5a5;margin-top:16px" onclick="forgetOwner().then(()=>closeOv('ownOv'))">${T("forget")}</button>`;
   document.querySelectorAll("#owner .seg button").forEach(b=>{ b.classList.toggle("on",b.dataset.o===ownTab); b.onclick=()=>{ ownTab=b.dataset.o; renderOwner() } });
-  ({new:paneNew,mine:paneMine,edit:paneEdit,inbox:paneInbox})[ownTab]();
+  ({new:paneNew,mine:paneMine,edit:paneEdit,inbox:paneInbox,custs:()=>{ $("#op").innerHTML='<div id="rgOut"></div>'; showCustomers() }})[ownTab]();
 }
 const chips=(id,opts,cur)=>`<div class="chips" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" class="${k===cur?"on":""}">${l}</button>`).join("")}</div>`;
 function bindChips(id,set){ document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{ set(b.dataset.v); document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b)) }) }
@@ -783,7 +804,7 @@ function paneEdit(){
 /* ===================== start ===================== */
 applyCfg(); applyLang(); renderAll();
 setTimeout(()=>$("#splash").classList.add("out"),2300);
-loadAll(); checkApp(); restoreOwner(); setTimeout(chatBadge,3000); setInterval(chatBadge,60000);
+loadAll(); checkApp(); restoreOwner(); meLine(); setTimeout(chatBadge,3000); setInterval(chatBadge,60000);
 if(APP && A("canPopUp")===false && !ls("db_perm",0)) setTimeout(()=>$("#permm").classList.add("on"),4500);
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim();
   if(v&&v!==SITE_VERSION&&sessionStorage.getItem("dbv")!==v){ sessionStorage.setItem("dbv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
