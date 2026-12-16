@@ -465,12 +465,15 @@ function playSound(kind) {
 }
 function openFull(id, fresh) {
   const p = posts.find(x => x.id === id); if (!p) return;
-  $("#fTime").textContent = "پۆستی نوێ · " + fmt(p.time);
+  showFull(p, fresh); markRead(id); renderPosts();
+}
+function showFull(p, fresh, test) {
+  $("#fTime").textContent = (test ? "🧪 تاقیکردنەوە — تەنها تۆ دەیبینیت · " : "پۆستی نوێ · ") + fmt(p.time);
   $("#fBody").innerHTML = (p.img ? `<img src="${esc(p.img)}" alt="" onerror="this.remove()">` : "") +
     (p.title ? `<h2 style="${alignCss(p)}">${esc(p.title)}</h2>` : "") + (p.body ? `<p style="${alignCss(p)}">${esc(p.body)}</p>` : "");
   const lb = $("#fLink"); lb.hidden = !p.link;
   lb.textContent = isVideo(p.link) ? "▶ سەیرکردنی ڤیدیۆکە" : "🔗 کردنەوەی لینکەکە"; lb.onclick = () => { stopSound(); window.open(fixLink(p.link), "_blank"); };
-  $("#full").classList.add("on"); markRead(id); renderPosts();
+  $("#full").classList.add("on");
   if (fresh) playSound(p.sound);
 }
 $("#fOk").onclick = () => { stopSound(); $("#full").classList.remove("on"); };
@@ -621,6 +624,7 @@ function renderOwner() {
       <div class="row" style="margin-top:8px"><button class="chip" id="oPlay">▶ گوێگرتن</button><button class="chip" id="oStop">■</button><button class="chip" id="oOwn" style="color:var(--gold)">🎵 دەنگی خۆم</button></div>
       <div class="muted" style="font-size:11px;margin-top:6px">«دەنگی خۆم»: فایلێکی دەنگی هەڵدەبژێریت و یەکجار بۆ هەمووان دەنێردرێت؛ پاشان هەر پۆستێک بەو دەنگە لێ دەدات.</div>
     </div>
+    <button class="btn" style="background:var(--cardhi);color:var(--text);border:1px dashed var(--gold);margin-bottom:10px;height:52px;font-size:16px" id="oTest">🧪 تێست — بزانە لای بەکارهێنەر چۆن دەردەکەوێت</button>
     <button class="btn gold" id="oSend">➤ ناردن بۆ هەمووان</button>
     <div style="height:18px"></div>
     <button class="tbtn m" style="width:100%" id="oExit">🔒 دەرچوون لە پرۆفایل</button>
@@ -632,6 +636,11 @@ function renderOwner() {
   $("#oOwn").onclick = () => pickFile("audio/*", sendOwnSound);
   $("#oExit").onclick = () => { store.set("ownerKey", ""); go("posts"); };
   $("#oSend").onclick = sendPost;
+  $("#oTest").onclick = () => {          // shown only here, nothing is sent
+    const t = $("#oTitle").value.trim(), b = $("#oBody").value.trim(), l = fixLink($("#oLink").value);
+    if (!t && !b && !draftImg) { toast("سەرەتا شتێک بنووسە"); return; }
+    showFull({time: Date.now(), title: t, body: b, link: l, sound, align: postAlign, img: draftImg ? URL.createObjectURL(draftImg) : ""}, true, true);
+  };
 }
 function renderSounds() {
   $("#oSounds").innerHTML = SOUNDS.map(([k, l]) => `<button class="chip ${sound === k ? "on" : ""}" data-snd="${k}">${l}</button>`).join("");
@@ -1237,7 +1246,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797373915";
+const SITE_VERSION = "1797408648";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
