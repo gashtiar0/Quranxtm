@@ -290,11 +290,12 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
       <h4>ماڵپەڕەکان</h4>
       <div class="set" onclick="clearHist()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
         <div class="grow"><div class="t">سڕینەوەی مێژوو</div><div class="s">هەموو ئەو ماڵپەڕانەی سەردانت کردوون</div></div></div>
-      <h4>نوێکردنەوە</h4>
-      <div class="set" id="appUpd" onclick="appUpdate()"><div class="ic">📲</div>
-        <div class="grow"><div class="t">نوێکردنەوەی ئەپ</div><div class="s" id="appUpdS">پشکنین…</div></div><div id="appUpdB"></div></div>
-      <div class="set" onclick="updEngine()"><div class="ic"><svg viewBox="0 0 24 24" style="fill:var(--red);stroke:none"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
-        <div class="grow"><div class="t">نوێکردنەوەی بزوێنەری داگرتن</div><div class="s" id="eng">yt-dlp</div></div><div id="engSp"></div></div>
+      <h4>ئەپ</h4>
+      <div class="set" onclick="appUpdate()"><div class="ic">📲</div>
+        <div class="grow"><div class="t">نوێکردنەوە و دابەزاندنی ئەپ</div><div class="s" id="appUpdS">پشکنین…</div></div><div id="appUpdB"></div></div>
+      <div class="set" onclick="shareApp()"><div class="ic">💌</div>
+        <div class="grow"><div class="t">ناردن بۆ هاوڕێیان</div><div class="s">Kurdfast بنێرە بۆ هاوڕێکانت</div></div><svg viewBox="0 0 24 24" style="color:var(--mut)"><path d="m15 18-6-6 6-6"/></svg></div>
+      <div id="eng" style="display:none"></div><div id="engSp" style="display:none"></div>
       <h4>دەربارە</h4>
       <div class="card" style="line-height:2;font-size:13px">✓ هیچ ڕیکلامێک نییە<br>✓ بێبەرامبەرە بۆ هەمیشە<br>✓ هیچ زانیارییەکت کۆ ناکاتەوە<br>✓ هەرگیز ناچارت ناکات نوێی بکەیتەوە<br><span class="s" id="ver"></span></div>
     </section>
@@ -342,10 +343,17 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mut)"><input type="checkbox" id="askRem" style="width:18px;height:18px;accent-color:var(--red)"> هەمیشە ئەمە بکە (لە ڕێکخستن دەگۆڕدرێت)</label>
   </div>
 </div>
+<div class="modal" id="sharem" onclick="if(event.target==this)this.classList.remove('on')">
+  <div class="sheet">
+    <div class="t" style="font-size:18px">ناردنی Kurdfast 💌</div>
+    <div class="s" style="margin-bottom:12px">هاوڕێکەت لینکەکە دەکاتەوە و ئەپەکە دادەبەزێنێت</div>
+    <div class="tiles" id="shareT"></div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "10";
+const SITE_VERSION = "11";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -362,6 +370,7 @@ const FG = window.FG = { cbs:{}, n:0,
   back(){
     if ($("#addm").classList.contains("on")) { $("#addm").classList.remove("on"); return true }
     if ($("#askv").classList.contains("on")) { $("#askN").click(); return true }
+    if ($("#sharem").classList.contains("on")) { $("#sharem").classList.remove("on"); return true }
     if ($("#impm").classList.contains("on")) { $("#impm").classList.remove("on"); return true }
     if ($("#vault").classList.contains("on")) { closeVault(); return true }
     if (cur !== "home") { tab("home"); return true }
@@ -544,17 +553,36 @@ async function checkApp(){
 const vnum=v=>(v||"0").split(".").map(Number).reduce((a,b)=>a*1000+b,0);
 function showUpd(){
   const mine=A("appVersion")||"";
-  if(!latest){ $("#appUpdS").textContent="ئەپ "+mine; return }
+  const eng=(JSON.parse(A("getSettings")||"{}").engine)||"";
+  if(!latest){ $("#appUpdS").textContent="ئەپ "+mine; $("#appUpdB").innerHTML=""; return }
   const nw=vnum(latest.v)>vnum(mine);
-  $("#appUpdS").innerHTML = nw ? `<b style="color:var(--grn)">وەشانی نوێ هەیە: ${esc(latest.v)}</b> · ئێستا ${esc(mine)}` : "✓ نوێترین وەشانە ("+esc(mine)+")";
+  $("#appUpdS").innerHTML = nw ? `<b style="color:var(--grn)">وەشانی نوێ هەیە: ${esc(latest.v)}</b> · ئێستا ${esc(mine)}` : "✓ نوێترین وەشانە · ئەپ "+esc(mine)+(eng?" · بزوێنەر "+esc(eng):"");
   $("#appUpdB").innerHTML = nw ? '<span class="btn r" style="height:34px;padding:0 12px;font-size:13px">نوێکردنەوە</span>' : "";
   const dot=document.querySelector('nav [data-t=set] span'); if(dot) dot.style.boxShadow = nw ? "inset 0 0 0 2px var(--grn)" : "";
 }
-function appUpdate(){
-  if(!latest) return checkApp();
+async function appUpdate(){
+  $("#appUpdB").innerHTML='<div class="spin" style="color:var(--red)"></div>';
+  if(APP) await call("updateEngine");     // keep the download engine fresh too
+  await checkApp();
+  if(!latest) return toast("پشکنین نەکرا — ئینتەرنێت بپشکنە");
   if(!(vnum(latest.v)>vnum(A("appVersion")||""))) return toast("✓ نوێترین وەشانت هەیە");
   toast("⬇ «بەڵێ» دابگرە، پاشان لە ئاگادارییەکە کرتە بکە بۆ دامەزراندن");
   location.href=latest.url;   // the app opens it in its browser, which asks to download; tap the notification to install
+}
+
+/* ---------- share the app */
+const SHARE_URL="https://gashtiar0.github.io/Quranxtm/fastget/";
+const SHARE_TXT="🇹🇯 Kurdfast — داگری خێرا\nڤیدیۆ و ستۆری لە فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب دابەزێنە — بێ ڕیکلام و بێبەرامبەر:\n"+SHARE_URL;
+function shareApp(){
+  const t=encodeURIComponent(SHARE_TXT), u=encodeURIComponent(SHARE_URL);
+  const opts=[["WhatsApp","https://wa.me/?text="+t,"#25D366","#128C7E","✆"],["Telegram","https://t.me/share/url?url="+u+"&text="+encodeURIComponent("🇹🇯 Kurdfast — داگری خێرا، بێ ڕیکلام"),"#2AABEE","#1A6E9C","✈"],
+    ["Viber","viber://forward?text="+t,"#7360F2","#4B3BB5","☏"],["Facebook","https://www.facebook.com/sharer/sharer.php?u="+u,"#1877F2","#0B4FB3","f"],
+    ["Messenger","fb-messenger://share?link="+u,"#00B2FF","#006AFF","✉"],["SMS","sms:?body="+t,"#34C759","#1E8E3E","💬"],["X","https://x.com/intent/post?text="+t,"#333","#000","𝕏"],["کۆپی","copy","#555","#333","⧉"]];
+  $("#shareT").innerHTML=opts.map((o,i)=>`<div class="tile" style="animation-delay:${i*35}ms" data-i="${i}"><b style="background:linear-gradient(135deg,${o[2]},${o[3]})">${o[4]}</b><span>${o[0]}</span></div>`).join("");
+  document.querySelectorAll("#shareT .tile").forEach(el=>el.onclick=()=>{ const o=opts[el.dataset.i]; $("#sharem").classList.remove("on");
+    if(o[1]==="copy"){ (navigator.clipboard?navigator.clipboard.writeText(SHARE_TXT):Promise.reject()).then(()=>toast("✓ کۆپی کرا"),()=>{ prompt("کۆپی بکە:",SHARE_URL) }); return }
+    if(/^https?:/.test(o[1])) location.href=o[1]; else { const a=document.createElement("a"); a.href=o[1]; a.click() } });
+  $("#sharem").classList.add("on");
 }
 
 /* ---------- vault */
@@ -699,8 +727,8 @@ function renderImport(){
 FG.onImport=(k,n)=>{ const p=$("#impP"); if(p) p.textContent=(k+1)+"/"+n };
 
 /* ---------- start */
-if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
-renderTiles(); watch(); if(APP) checkApp();
+if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" id="dlApk" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
+renderTiles(); watch(); checkApp().then(()=>{ if(!APP&&latest&&$("#dlApk")) $("#dlApk").href=latest.url });
 setTimeout(()=>{ const t=A("sharedText"); if(t){ $("#link").value=t; find() } }, 300);
 // stay fresh: reload when a new version of this site is published
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim(); if(v && v!==SITE_VERSION && sessionStorage.getItem("fgv")!==v){ sessionStorage.setItem("fgv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
