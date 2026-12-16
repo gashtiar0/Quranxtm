@@ -348,7 +348,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "14";
+const SITE_VERSION = "15";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -404,16 +404,25 @@ async function find(){
     $("#result").innerHTML='<div class="card err">'+esc(why)+'</div>'; return;
   }
   if(r.type==="video"){
-    const q = JSON.parse(A("getSettings")||"{}").quality || "ask";
-    if(q!=="ask"){ startV(r.url,q,r.title); return }
+    let q = JSON.parse(A("getSettings")||"{}").quality || "ask"; if(q==="ask") q="best";
+    let hide = ls("fg_dest","ask")==="vault";
     const d = r.duration>0 ? Math.floor(r.duration/60)+":"+String(r.duration%60).padStart(2,"0") : "";
+    const QL=[["best","🎬 1080p"],["480","📱 480p"],["audio","🎵 MP3"]];
     $("#result").innerHTML = `<div class="card">
       ${r.thumb?`<img src="${esc(r.thumb)}" style="width:100%;border-radius:14px;margin-bottom:10px;max-height:220px;object-fit:cover" onerror="this.remove()">`:""}
-      <div class="t">${esc(r.title)}</div><div class="s">${d}</div>
-      ${[["best","🎬","ڤیدیۆ — باشترین کوالیتی (تا 1080p)"],["480","📱","ڤیدیۆ — 480p (بچووک)"],["audio","🎵","تەنها دەنگ — MP3"]].map(([k,e,l])=>
-        `<div class="opt" data-k="${k}"><span style="font-size:20px">${e}</span><span class="grow">${l}</span><svg viewBox="0 0 24 24" style="color:var(--grn)"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></div>`).join("")}
+      <div class="t">${esc(r.title)}</div><div class="s" style="margin-bottom:12px">${d}</div>
+      <div class="s" style="margin:0 4px 6px">١. کوالیتی</div>
+      <div class="qs" id="rq" style="margin-top:0">${QL.map(([k,l])=>`<button data-q="${k}">${l}</button>`).join("")}</div>
+      <div class="s" style="margin:14px 4px 6px">٢. شاردنەوە</div>
+      <div class="qs" id="rh" style="margin-top:0"><button data-h="0">📂 نا، ئاسایی</button><button data-h="1">🔒 بەڵێ، بیشارەوە</button></div>
+      <button class="btn r" id="rgo" style="width:100%;margin-top:16px;height:54px;font-size:17px">⬇ ٣. دابەزێنە</button>
     </div>`;
-    document.querySelectorAll("#result .opt").forEach(o=>o.onclick=()=>startV(r.url,o.dataset.k,r.title));
+    const draw=()=>{ document.querySelectorAll("#rq button").forEach(b=>b.classList.toggle("on",b.dataset.q===q));
+      document.querySelectorAll("#rh button").forEach(b=>b.classList.toggle("on",(b.dataset.h==="1")===hide)) };
+    document.querySelectorAll("#rq button").forEach(b=>b.onclick=()=>{ q=b.dataset.q; draw() });
+    document.querySelectorAll("#rh button").forEach(b=>b.onclick=()=>{ hide=b.dataset.h==="1"; draw() });
+    $("#rgo").onclick=()=>{ nextDest = hide?"vault":"normal"; startV(r.url,q,r.title) };
+    draw();
   } else {
     $("#result").innerHTML = `<div class="s" style="margin:4px">${r.files.length} شت دۆزرایەوە — کرتە لەسەر ئەوە بکە کە دەتەوێت:</div>` +
       r.files.map((f,i)=>`<div class="card item" data-i="${i}"><div class="ic">${icon(f.mime,f.name)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${esc(f.mime||"فایل")} · ${size(f.size)}</div></div><svg viewBox="0 0 24 24" style="color:var(--grn)"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></div>`).join("");
@@ -655,13 +664,15 @@ function renderVault(){
 }
 
 /* ---------- ask "normal or vault?" for every new download (from here or from the browser) */
+let nextDest=null;
 const known=new Set(ls("fg_known",[])), toVault=new Set(ls("fg_tovault",[])); let askQ=[], asking=false, watchT=null;
 function saveSets(){ lss("fg_known",[...known].slice(-500)); lss("fg_tovault",[...toVault]) }
 function watch(){
   clearTimeout(watchT); if(!APP) return;
   let L=[]; try{ L=JSON.parse(A("list")||"[]") }catch(e){}
   const first=!ls("fg_known_init",false);
-  L.forEach(x=>{ if(!known.has(x.key)){ known.add(x.key); if(!first && x.status!=="gone") askQ.push(x) } });
+  L.forEach(x=>{ if(!known.has(x.key)){ known.add(x.key); if(first||x.status==="gone") return;
+    if(nextDest){ if(nextDest==="vault") toVault.add(x.key); nextDest=null } else askQ.push(x) } });
   if(first) lss("fg_known_init",true);
   // move finished ones into the vault
   L.forEach(x=>{ if(toVault.has(x.key) && x.status==="done"){ if(A("hide",x.key)){ toVault.delete(x.key); toast("🔒 «"+x.title.slice(0,30)+"» خرایە ناو ڤاوڵت"); if(cur==="list") renderList() } }
