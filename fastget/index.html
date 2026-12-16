@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/arabic-900.css">
 <style>
 :root{--bg:#0E0F14;--card:#181A22;--card2:#22252F;--red:#E8344E;--red2:#8B1E3F;--txt:#F2F3F7;--mut:#9297A8;--grn:#34D399;--r:20px}
+[hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--txt);font-family:Vazirmatn,"Noto Naskh Arabic",system-ui,sans-serif;height:100%;overflow:hidden;user-select:none}
 input{font:inherit;user-select:text}
@@ -99,6 +100,17 @@ textarea.fld{min-height:130px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chips button{padding:8px 12px;border-radius:12px;background:var(--card2);font-size:13px}
 .chips button.on{background:var(--red);font-weight:700}
+.aplayer{background:#000;border-radius:22px;padding:16px 18px 12px;margin-top:12px;direction:ltr;box-shadow:0 6px 24px #0008}
+.ap-bar input{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p,0%),#555 var(--p,0%));outline:0}
+.ap-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ffffff22}
+.ap-time{display:flex;justify-content:space-between;color:#aaa;font-size:11px;margin-top:4px}
+.ap-btns{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ap-btns button{width:44px;height:44px;display:grid;place-items:center;color:#fff;border-radius:50%}
+.ap-btns button:active{background:#ffffff1a}
+.ap-btns svg{width:26px;height:26px}
+.ap-btns .ap-main{width:58px;height:58px;background:#fff}
+.ap-btns .ap-main svg{width:28px;height:28px}
+#apHeart.on{fill:var(--red);stroke:var(--red)}
 @keyframes reveal{0%{opacity:0;transform:scale(1.35);filter:blur(14px) brightness(.4)}60%{opacity:1;filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}100%{opacity:1;transform:scale(1.04);filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}}
 @keyframes glow{from{opacity:.2;transform:translate(-50%,-50%) scale(.85)}to{opacity:.9;transform:translate(-50%,-50%) scale(1.1)}}
 @keyframes letter{from{opacity:0;transform:translateY(40px) rotate(-12deg) scale(.5)}to{opacity:1;transform:none}}
@@ -430,7 +442,16 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="pfull">
   <div class="pf-head"><div class="pf-flag"></div><div class="grow"><div class="t" style="font-size:18px">Kurdfast</div><div class="s" id="pfTime"></div></div></div>
   <div class="pf-card" id="pfBody"></div>
-  <button class="btn g" id="pfSnd" data-replay="1" style="width:100%;height:50px;margin-top:12px" hidden>🔊 گوێگرتن لە دەنگەکە</button>
+  <div class="aplayer" id="pfSnd" hidden>
+    <div class="ap-bar"><input type="range" id="apSeek" min="0" max="1000" value="0"><div class="ap-time"><span id="apCur">0:00</span><span id="apDur">0:00</span></div></div>
+    <div class="ap-btns">
+      <button id="apList" title="پۆستەکان"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button id="apBack" title="١٠ چرکە دواوە"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="apPlay" class="ap-main"><svg viewBox="0 0 24 24" id="apIco" style="fill:#000;stroke:none"><path d="M8 5v14l11-7z"/></svg></button>
+      <button id="apFwd" title="١٠ چرکە پێشەوە"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <button id="apLike" title="بەدڵم بوو"><svg viewBox="0 0 24 24" id="apHeart"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 6 3.5 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
+    </div>
+  </div>
   <button class="btn" id="pfLink" style="background:#fff;color:var(--red);width:100%;height:54px;margin-top:10px" hidden></button>
   <button class="btn r" id="pfOk" style="width:100%;height:58px;margin-top:10px;font-size:19px">✓ تێگەیشتم</button>
 </div>
@@ -441,7 +462,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "28";
+const SITE_VERSION = "29";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -914,7 +935,7 @@ function showPost(p,fresh,test){
   $("#pfull .pf-flag").innerHTML=document.querySelector("header .mini").innerHTML;
   $("#pfTime").textContent=(test?"🧪 تاقیکردنەوە — تەنها تۆ دەیبینیت · ":"پۆستی نوێ · ")+fmtT(p.time);
   $("#pfBody").innerHTML=(p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:"")+(p.title?`<h2 style="${alCss(p.align)}">${esc(p.title)}</h2>`:"")+(p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:"");
-  const sb=$("#pfSnd"); sb.hidden=!p.sound; replaying=!!(fresh&&p.sound); sb.textContent=replaying?"⏹ ڕاگرتنی دەنگ":"🔊 گوێگرتن لە دەنگەکە"; sb.onclick=()=>replaySound(p,sb);
+  setupPlayer(p);
   const lb=$("#pfLink"); lb.hidden=!p.link; lb.textContent=isVid(p.link)?"▶ سەیرکردنی ڤیدیۆکە":"🔗 کردنەوەی لینکەکە";
   lb.onclick=()=>{ A("stopSound"); stopOwn(); location.href=fixLink(p.link) };
   $("#pfOk").onclick=()=>{ stopAll(); $("#pfull").classList.remove("on"); if(!test) markRead(p.id); renderPostsList() };
@@ -945,8 +966,8 @@ function renderPostsList(){
   el.innerHTML = !posts.length ? '<div class="empty"><div style="font-size:56px">📣</div><div>هێشتا هیچ پۆستێک نییە</div></div>' :
     posts.map(p=>`<div class="pcard ${r.has(p.id)?"":"unread"}" data-pid="${esc(p.id)}"><div class="s">${fmtT(p.time)} ${r.has(p.id)?"":'<b style="color:var(--red)">· نوێ</b>'}</div>
       ${p.title?`<div class="t" style="color:#FEBD11;margin-top:4px;${alCss(p.align)}">${esc(p.title)}</div>`:""}${p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:""}
-      ${p.sound?`<div class="acts"><button data-replay="1" data-rs="${esc(p.id)}">🔊 گوێگرتن لە دەنگەکە</button></div>`:""}</div>`).join("");
-  el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const p=posts.find(x=>x.id===b.dataset.rs); if(p) replaySound(p,b) });
+      ${p.sound?`<div class="acts"><button data-rs="${esc(p.id)}">▶ گوێگرتن لە دەنگەکە</button></div>`:""}</div>`).join("");
+  el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const p=posts.find(x=>x.id===b.dataset.rs); if(!p) return; closePosts(); showPost(p,false); await setupPlayer(p); apEl.play().catch(()=>{}) });
   el.querySelectorAll("[data-pid]").forEach(c=>c.onclick=()=>{ const p=posts.find(x=>x.id===c.dataset.pid); if(p) showPost(p,false) });
 }
 
@@ -976,6 +997,39 @@ function postSound(kind){
   if(kind==="custom"){ if(BV()>=5) A("playSound","custom"); else { const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else tone("alarm") } return }
   if(BV()>=5) A("playSound",kind); else tone(kind);
 }
+/* ----- mini player: every post sound plays through one audio element, so it can be seeked ----- */
+const apEl=new Audio(); let apPost=null; const toneUrls={};
+function wavFromTone(kind){
+  if(toneUrls[kind]) return Promise.resolve(toneUrls[kind]);
+  const pat=kind==="notif"?[[880,.15],[1175,.25]]:kind==="ring"?[[740,.35],[0,.1],[740,.35],[0,.8]]:[[1046,.18],[0,.08],[1046,.18],[0,.08],[1046,.18],[0,.5]];
+  const reps=kind==="notif"?2:8, rate=22050, dur=pat.reduce((a,b)=>a+b[1],0)*reps+.2;
+  const off=new OfflineAudioContext(1,Math.ceil(dur*rate),rate); let t=.05;
+  for(let r=0;r<reps;r++) for(const [f,d] of pat){ if(f){ const o=off.createOscillator(), g=off.createGain(); o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.6,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(off.destination); o.start(t); o.stop(t+d) } t+=d }
+  return off.startRendering().then(b=>{ const d=b.getChannelData(0), n=d.length, dv=new DataView(new ArrayBuffer(44+n*2)); const w=(o,x)=>{ for(let i=0;i<x.length;i++) dv.setUint8(o+i,x.charCodeAt(i)) };
+    w(0,"RIFF"); dv.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,rate,true); dv.setUint32(28,rate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,"data"); dv.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++) dv.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*0x7fff,true);
+    return toneUrls[kind]=URL.createObjectURL(new Blob([dv],{type:"audio/wav"})) });
+}
+async function soundUrl(p){ const u=p.sid&&ls("fg_sounds",{})[p.sid]; if(p.sound==="custom"&&u) return u;
+  if(p.sound==="custom"){ const os=ls("fg_ownsound",null); if(os) return os.url } return wavFromTone(p.sound==="custom"?"alarm":(p.sound||"notif")) }
+const mmss=x=>!isFinite(x)?"0:00":Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
+function apIcon(){ $("#apIco").innerHTML = apEl.paused ? '<path d="M8 5v14l11-7z"/>' : '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' }
+function apSync(){ const d=apEl.duration||0, c=apEl.currentTime||0, sk=$("#apSeek"); if(!sk) return;
+  if(!sk.dragging) sk.value=d?Math.round(c/d*1000):0; sk.style.setProperty("--p",(sk.value/10)+"%"); $("#apCur").textContent=mmss(c); $("#apDur").textContent=mmss(d) }
+apEl.ontimeupdate=apSync; apEl.onloadedmetadata=apSync; apEl.onplay=apIcon; apEl.onpause=apIcon; apEl.onended=()=>{ apIcon(); apSync() };
+async function setupPlayer(p){
+  apEl.pause(); apPost=p; const box=$("#pfSnd"); box.hidden=!p.sound; if(!p.sound) return;
+  apEl.src=await soundUrl(p); apEl.load(); apSync(); apIcon();
+  const likes=new Set(ls("fg_likes",[])); $("#apHeart").classList.toggle("on",likes.has(p.id));
+  $("#apPlay").onclick=()=>{ A("stopSound"); stopOwn(); apEl.paused?apEl.play().catch(()=>{}):apEl.pause() };
+  $("#apBack").onclick=()=>{ apEl.currentTime=Math.max(0,apEl.currentTime-10); apSync() };
+  $("#apFwd").onclick=()=>{ apEl.currentTime=Math.min(apEl.duration||0,apEl.currentTime+10); apSync() };
+  $("#apList").onclick=()=>{ stopAll(); $("#pfull").classList.remove("on"); if(apPost.id!=="test") markRead(apPost.id); openPosts() };
+  $("#apLike").onclick=()=>{ const l=new Set(ls("fg_likes",[])); l.has(p.id)?l.delete(p.id):l.add(p.id); lss("fg_likes",[...l]); $("#apHeart").classList.toggle("on",l.has(p.id)); if(l.has(p.id)) toast("♥") };
+  const sk=$("#apSeek"); sk.oninput=()=>{ sk.dragging=true; sk.style.setProperty("--p",(sk.value/10)+"%"); $("#apCur").textContent=mmss((apEl.duration||0)*sk.value/1000) };
+  sk.onchange=()=>{ apEl.currentTime=(apEl.duration||0)*sk.value/1000; sk.dragging=false; apSync() };
+}
 let replaying=false;
 function replaySound(p,btn){
   if(replaying){ stopAll(); return }
@@ -984,7 +1038,7 @@ function replaySound(p,btn){
   if(p.sound==="custom"&&url) playOwn(url); else postSound(p.sound||"notif");
   clearTimeout(replaySound.t); replaySound.t=setTimeout(()=>stopAll(),30000);
 }
-function stopAll(){ replaying=false; stopOwn(); A("stopSound"); document.querySelectorAll("[data-replay]").forEach(b=>b.textContent="🔊 گوێگرتن لە دەنگەکە") }
+function stopAll(){ replaying=false; stopOwn(); A("stopSound"); try{ apEl.pause() }catch(e){} document.querySelectorAll("[data-replay]").forEach(b=>b.textContent="🔊 گوێگرتن لە دەنگەکە") }
 function tone(kind){
   stopOwn();
   try{ toneCtx=new (window.AudioContext||window.webkitAudioContext)();
