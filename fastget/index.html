@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0E0F14">
+<title>داگری خێرا</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/arabic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/arabic-700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/arabic-900.css">
+<style>
+:root{--bg:#0E0F14;--card:#181A22;--card2:#22252F;--red:#E8344E;--red2:#8B1E3F;--txt:#F2F3F7;--mut:#9297A8;--grn:#34D399;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:Vazirmatn,"Noto Naskh Arabic",system-ui,sans-serif;height:100%;overflow:hidden;user-select:none}
+input{font:inherit;user-select:text}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.grad{background:linear-gradient(135deg,var(--red),var(--red2))}
+/* ---------- splash */
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2a0d18,var(--bg) 60%);transition:opacity .5s,transform .5s}
+#splash.out{opacity:0;transform:scale(1.15);pointer-events:none}
+.logo{width:96px;height:96px;border-radius:30px;display:grid;place-items:center;animation:pop 1s cubic-bezier(.3,1.6,.5,1) both;box-shadow:0 0 60px #e8344e88}
+.logo svg{width:56px;height:56px;fill:#fff;stroke:none}
+#splash h1{font-weight:900;font-size:34px;margin-top:22px;animation:up .7s .35s both}
+#splash p{color:var(--mut);font-size:13px;animation:up .7s .5s both}
+.load{width:160px;height:4px;border-radius:4px;background:var(--card2);margin-top:28px;overflow:hidden}
+.load i{display:block;height:100%;background:linear-gradient(90deg,var(--red2),var(--red));animation:fill 1.3s .3s cubic-bezier(.4,0,.2,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+/* ---------- layout */
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+header .mini{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+header .mini svg{fill:#fff;stroke:none}
+header h2{font-size:21px;font-weight:700;line-height:1.2}
+header small{color:var(--mut);font-size:11px}
+.ib{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--mut)}
+.ib:active{background:var(--card)}
+main{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;padding:12px 16px 30px;display:none}
+.page.on{display:block;animation:fade .35s both}
+nav{display:flex;background:var(--card);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px}
+nav button span{width:58px;height:32px;border-radius:16px;display:grid;place-items:center;transition:.25s}
+nav button.on{color:var(--red);font-weight:700}
+nav button.on span{background:var(--red);color:#fff}
+/* ---------- pieces */
+.hero{border-radius:26px;padding:20px;margin-bottom:14px}
+.hero h3{font-size:20px;color:#fff}
+.hero p{color:#fffd;font-size:13px;margin:2px 0 14px}
+.field{display:flex;align-items:center;gap:8px;border:1.5px solid #fff8;background:#0002;border-radius:16px;padding:0 14px}
+.field input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;padding:14px 0;direction:ltr;text-align:left}
+.field input::placeholder{color:#fff9}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;font-weight:700;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.w{background:#fff;color:var(--red);flex:1}
+.btn.o{border:1.5px solid #fff;color:#fff}
+.btn.r{background:var(--red);color:#fff}
+.btn.g{background:var(--card2)}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:10px;animation:fade .35s both}
+.item{display:flex;align-items:center;gap:12px}
+.ic{width:46px;height:46px;border-radius:13px;background:var(--card2);display:grid;place-items:center;color:var(--red);flex:none;font-size:20px}
+.grow{flex:1;min-width:0}
+.t{font-weight:700;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.s{color:var(--mut);font-size:12px}
+.err{color:#FFB4B4}
+.ok{color:var(--grn)}
+.bar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red2),var(--red));border-radius:6px;transition:width .5s}
+.bar.ind i{width:35%!important;animation:slide 1.1s infinite linear}
+@keyframes slide{from{transform:translateX(120%)}to{transform:translateX(-300%)}}
+.acts{display:flex;gap:2px;margin-top:6px;flex-wrap:wrap}
+.acts button{display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:12px;font-size:13px}
+.acts button svg{width:18px;height:18px;color:var(--red)}
+.acts button:active{background:var(--card2)}
+.acts .sp{flex:1}
+.opt{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:14px;margin-top:8px}
+.opt:active{transform:scale(.98)}
+.tip{display:flex;align-items:center;gap:12px;font-size:13px}
+.tip svg{color:var(--red)}
+.spin{width:20px;height:20px;border:2.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
+/* sites */
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:0 14px;margin-bottom:14px;border:1.5px solid transparent}
+.search:focus-within{border-color:var(--red)}
+.search svg{color:var(--red)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--txt);padding:14px 0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;animation:popin .5s cubic-bezier(.3,1.5,.5,1) both;position:relative}
+.tile b{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;color:#fff;font-size:25px;font-weight:900;box-shadow:0 6px 18px #0006}
+.tile:active b{transform:scale(.9)}
+.tile .x{position:absolute;top:-6px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--card2);color:#fff;font-size:13px;display:none;place-items:center}
+.editing .tile .x{display:grid}
+@keyframes popin{from{transform:scale(.3);opacity:0}}
+.seg{display:flex;background:var(--card);border-radius:16px;padding:4px;margin:16px 0 12px}
+.seg button{flex:1;padding:9px;border-radius:12px;color:var(--mut);font-size:13px;transition:.25s}
+.seg button.on{background:var(--red);color:#fff;font-weight:700}
+.hist{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid #ffffff0d}
+.hist .fav{width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;overflow:hidden;flex:none}
+.hist .fav img{width:20px;height:20px}
+.hist .u{direction:ltr;text-align:right}
+.day{color:var(--mut);font-size:12px;margin:14px 6px 2px;font-weight:700}
+/* settings */
+.vcard{border-radius:24px;padding:20px;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#2B1030,#5A1530,var(--red));margin-bottom:6px}
+.vcard .ic{background:#fff2;color:#fff}
+.set{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:8px}
+.set .ic{width:40px;height:40px;background:#e8344e22}
+.qs{display:flex;gap:6px;margin-top:10px}
+.qs button{flex:1;padding:10px 0;border-radius:12px;background:var(--card2);font-size:13px;transition:.25s}
+.qs button.on{background:var(--red);font-weight:700}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--card2);position:relative;transition:.25s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s}
+.sw.on{background:var(--red)}
+.sw.on::after{right:23px}
+/* overlay (vault) */
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.ov.on{transform:none}
+.ov .close{position:absolute;top:12px;left:12px;z-index:2}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px;overflow-y:auto;animation:fade .35s both}
+.lock{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;margin-top:40px;animation:pulse 2.4s infinite}
+.lock svg{width:40px;height:40px;color:#fff}
+.vb h3{font-size:22px;margin-top:18px}
+.vb .s{text-align:center}
+.dots{display:flex;gap:14px;margin:26px 0}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--card2);transition:.2s cubic-bezier(.3,1.8,.5,1)}
+.dots i.f{background:var(--red);transform:scale(1.3)}
+.dots.bad{animation:shake .4s}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px 28px;margin-top:auto}
+.pad button{width:74px;height:74px;border-radius:50%;background:var(--card);font-size:26px;display:grid;place-items:center;transition:transform .1s}
+.pad button:active{transform:scale(.85);background:var(--card2)}
+.pad .go{background:var(--red)}
+.link{color:var(--red);padding:14px;font-size:14px}
+.code{font-family:monospace;font-size:26px;font-weight:700;background:var(--card);border-radius:16px;padding:16px 22px;margin:20px 0 8px;direction:ltr;letter-spacing:2px}
+.full{width:100%;max-width:420px}
+.ginput{width:100%;background:var(--card2);border:0;outline:0;border-radius:14px;padding:14px;color:#fff;direction:ltr;text-align:center;margin:8px 0}
+.empty{text-align:center;color:var(--mut);padding:60px 20px}
+.empty svg{width:64px;height:64px;margin-bottom:8px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,30px);background:#fff;color:#111;padding:10px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.3s;z-index:120;pointer-events:none;max-width:86%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:#000a;z-index:80;display:none;align-items:flex-end}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:20px 18px 28px;animation:up .3s both}
+.sheet input{width:100%;background:var(--card2);border:0;outline:0;border-radius:14px;padding:14px;color:#fff;margin:6px 0}
+.banner{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="logo grad"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+  <h1>داگری خێرا</h1>
+  <p>بێ ڕیکلام · بێبەرامبەر · خێرا</p>
+  <div class="load"><i></i></div>
+</div>
+
+<div id="app">
+  <header id="hdr">
+    <div class="mini grad"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+    <div style="flex:1"><h2>داگری خێرا</h2><small>بێ ڕیکلام · بێبەرامبەر</small></div>
+    <button class="ib" onclick="openVault()"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+  </header>
+  <main>
+    <!-- ================= home -->
+    <section class="page on" id="p-home">
+      <div id="webonly"></div>
+      <div class="hero grad">
+        <h3>لینکەکە دابنێ ⚡</h3>
+        <p>فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، X و هەزاران ماڵپەڕی تر.</p>
+        <div class="field"><input id="link" type="url" placeholder="https://…" onkeydown="if(event.key=='Enter')find()"><button onclick="$('#link').value='';$('#link').focus()" style="color:#fff9">✕</button></div>
+        <div class="row">
+          <button class="btn o" onclick="paste()"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste</button>
+          <button class="btn w" id="findBtn" onclick="find()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>دۆزینەوە</button>
+        </div>
+      </div>
+      <div id="result"></div>
+      <div id="tips">
+        <div class="card tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>لە تابی «ماڵپەڕەکان» بچۆ ناو هەر ماڵپەڕێک — هەر ڤیدیۆیەک دەربکەوێت، لێت دەپرسێت دایبەزێنێت یان نا.</div>
+        <div class="card tip"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>لە هەر ئەپێک لینکێک «Share» بکە بۆ «داگری خێرا».</div>
+        <div class="card tip"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>فایلە تایبەتەکانت لە ڤاوڵتی نهێنیدا بشارەوە.</div>
+      </div>
+    </section>
+
+    <!-- ================= sites -->
+    <section class="page" id="p-sites">
+      <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" placeholder="گەڕان یان ناونیشانی ماڵپەڕ…" onkeydown="if(event.key=='Enter')browse(this.value)"></div>
+      <div class="seg"><button class="on" id="sg-tiles" onclick="seg('tiles')">ماڵپەڕەکان</button><button id="sg-hist" onclick="seg('hist')">🕘 مێژوو</button></div>
+      <div id="tilesBox">
+        <div class="tiles" id="tiles"></div>
+        <div class="row" style="margin-top:18px">
+          <button class="btn g" style="flex:1" onclick="addSite()">＋ زیادکردنی ماڵپەڕ</button>
+          <button class="btn g" onclick="toggleEdit()" id="editBtn">✎</button>
+        </div>
+      </div>
+      <div id="histBox" style="display:none">
+        <div class="search" style="margin-bottom:6px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="hq" placeholder="گەڕان لە مێژوو…" oninput="renderHist()"></div>
+        <div id="hist"></div>
+      </div>
+    </section>
+
+    <!-- ================= downloads -->
+    <section class="page" id="p-list"><div id="list"></div></section>
+
+    <!-- ================= settings -->
+    <section class="page" id="p-set">
+      <div class="vcard" onclick="openVault()">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div class="grow"><div class="t" style="font-size:18px">ڤاوڵتی نهێنی</div><div class="s" style="color:#fffc" id="vsub">فایلەکانت بشارەوە بە وشەی نهێنی و گیمەیڵ</div></div>
+        <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      </div>
+      <h4>داگرتن</h4>
+      <div class="set" onclick="tab('list')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div class="grow"><div class="t">داگیراوەکان</div><div class="s">هەموو ئەو شتانەی داتگرتوون</div></div><svg viewBox="0 0 24 24" style="color:var(--mut)"><path d="m15 18-6-6 6-6"/></svg></div>
+      <div class="set" style="display:block">
+        <div class="item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10v4M8 12h2M10 10v4M14 10h2a2 2 0 0 1 0 4h-2z"/></svg></div>
+          <div class="grow"><div class="t">کوالیتی بنەڕەت</div><div class="s">بۆ ڤیدیۆی فەیسبووک، تیکتۆک، یوتیوب…</div></div></div>
+        <div class="qs" id="qs"><button data-q="ask">بپرسە</button><button data-q="best">باشترین</button><button data-q="480">480p</button><button data-q="audio">MP3</button></div>
+      </div>
+      <div class="set" onclick="toggleWifi()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".5"/></svg></div>
+        <div class="grow"><div class="t">تەنها بە Wi‑Fi</div><div class="s">بۆ ئەوەی ئینتەرنێتی مۆبایلەکەت تەواو نەبێت</div></div><div class="sw" id="wifi"></div></div>
+      <div class="set" onclick="A('openDownloads')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div class="grow"><div class="t">بوخچەی داگرتنەکان</div><div class="s" style="direction:ltr;text-align:right">Download/FastGet</div></div></div>
+      <h4>ماڵپەڕەکان</h4>
+      <div class="set" onclick="clearHist()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
+        <div class="grow"><div class="t">سڕینەوەی مێژوو</div><div class="s">هەموو ئەو ماڵپەڕانەی سەردانت کردوون</div></div></div>
+      <h4>بزوێنەر</h4>
+      <div class="set" onclick="updEngine()"><div class="ic"><svg viewBox="0 0 24 24" style="fill:var(--red);stroke:none"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <div class="grow"><div class="t">نوێکردنەوەی بزوێنەری داگرتن</div><div class="s" id="eng">yt-dlp</div></div><div id="engSp"></div></div>
+      <h4>دەربارە</h4>
+      <div class="card" style="line-height:2;font-size:13px">✓ هیچ ڕیکلامێک نییە<br>✓ بێبەرامبەرە بۆ هەمیشە<br>✓ هیچ زانیارییەکت کۆ ناکاتەوە<br>✓ هەرگیز ناچارت ناکات نوێی بکەیتەوە<br><span class="s" id="ver"></span></div>
+    </section>
+  </main>
+  <nav id="nav">
+    <button class="on" data-t="home" onclick="tab('home')"><span><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></span>داگرتن</button>
+    <button data-t="sites" onclick="tab('sites')"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>ماڵپەڕەکان</button>
+    <button data-t="list" onclick="tab('list')"><span><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>داگیراوەکان</button>
+    <button data-t="set" onclick="tab('set')"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>ڕێکخستن</button>
+  </nav>
+</div>
+
+<!-- ================= vault overlay -->
+<div class="ov" id="vault">
+  <button class="ib close" onclick="closeVault()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div id="vbody" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
+</div>
+
+<!-- ================= add-site sheet -->
+<div class="modal" id="addm" onclick="if(event.target==this)this.classList.remove('on')">
+  <div class="sheet">
+    <div class="t" style="font-size:18px;margin-bottom:8px">ماڵپەڕی نوێ</div>
+    <input id="an" placeholder="ناو (بۆ نموونە: ماڵپەڕەکەم)">
+    <input id="au" placeholder="https://…" style="direction:ltr">
+    <div class="row"><button class="btn r" style="flex:1" onclick="saveSite()">زیادکردن</button><button class="btn g" onclick="$('#addm').classList.remove('on')">پاشگەزبوونەوە</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SITE_VERSION = "1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const APP = typeof AndroidApp !== "undefined";
+function A(fn, ...a){ try{ return APP ? AndroidApp[fn](...a) : null }catch(e){ console.log(e); return null } }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2200) }
+const size = b => b<=0?"—":b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":b<1073741824?(b/1048576).toFixed(1)+" MB":(b/1073741824).toFixed(2)+" GB";
+
+/* ---------- bridge callbacks */
+const FG = window.FG = { cbs:{}, n:0,
+  _cb(id, o){ const f=this.cbs[id]; delete this.cbs[id]; f && f(o) },
+  onShared(t){ tab("home"); $("#link").value=t; find() },
+  onResume(){ if(cur==="list") renderList(); if(cur==="sites" && segNow==="hist") renderHist(); refreshSettings() },
+  back(){
+    if ($("#addm").classList.contains("on")) { $("#addm").classList.remove("on"); return true }
+    if ($("#vault").classList.contains("on")) { closeVault(); return true }
+    if (cur !== "home") { tab("home"); return true }
+    return false
+  }
+};
+function call(fn, ...a){ return new Promise(res => { const id="c"+(++FG.n); FG.cbs[id]=res; A(fn, ...a, id) }) }
+
+/* ---------- splash + tabs */
+setTimeout(()=>$("#splash").classList.add("out"), APP?1500:1200);
+let cur="home";
+function tab(t){
+  cur=t; document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on", p.id==="p-"+t));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  if(t==="list") renderList(); if(t==="sites") renderTiles(); if(t==="set") refreshSettings();
+}
+
+/* ---------- home */
+async function paste(){
+  let t = A("clipboard") || "";
+  if(!t && navigator.clipboard) try{ t = await navigator.clipboard.readText() }catch(e){}
+  if(!t) return toast("هیچ لینکێک کۆپی نەکراوە");
+  $("#link").value=t; find();
+}
+let busy=false;
+async function find(){
+  const v=$("#link").value.trim(); if(!v||busy) return;
+  if(!APP) return toast("بۆ داگرتن ئەپەکە دابەزێنە");
+  busy=true; $("#findBtn").innerHTML='<div class="spin"></div>'; $("#tips").style.display="none";
+  $("#result").innerHTML='<div class="card"><div class="item"><div class="ic"><div class="spin"></div></div><div class="grow"><div class="t">دۆزینەوە…</div><div class="s">چەند چرکەیەک — یەکەمجار کەمێک زیاتر</div></div></div></div>';
+  const r = await call("resolve", v);
+  busy=false; $("#findBtn").innerHTML='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>دۆزینەوە';
+  $("#link").value = r.url || v;
+  if(r.error){
+    const why = {drm:"ئەم ماڵپەڕە پارێزراوە (DRM) و ناتوانرێت دابگیرێت.", notfound:"ڤیدیۆکە نەدۆزرایەوە — دڵنیابە لینکەکە گشتییە (Public) و ئینتەرنێت هەیە.", nothing:"هیچ ڤیدیۆ، دەنگ یان فایلێک لەم لینکەدا نەدۆزرایەوە."}[r.error] || ("نەکرایەوە: "+r.error);
+    $("#result").innerHTML='<div class="card err">'+esc(why)+'</div>'; return;
+  }
+  if(r.type==="video"){
+    const q = JSON.parse(A("getSettings")||"{}").quality || "ask";
+    if(q!=="ask"){ startV(r.url,q,r.title); return }
+    const d = r.duration>0 ? Math.floor(r.duration/60)+":"+String(r.duration%60).padStart(2,"0") : "";
+    $("#result").innerHTML = `<div class="card">
+      ${r.thumb?`<img src="${esc(r.thumb)}" style="width:100%;border-radius:14px;margin-bottom:10px;max-height:220px;object-fit:cover" onerror="this.remove()">`:""}
+      <div class="t">${esc(r.title)}</div><div class="s">${d}</div>
+      ${[["best","🎬","ڤیدیۆ — باشترین کوالیتی (تا 1080p)"],["480","📱","ڤیدیۆ — 480p (بچووک)"],["audio","🎵","تەنها دەنگ — MP3"]].map(([k,e,l])=>
+        `<div class="opt" data-k="${k}"><span style="font-size:20px">${e}</span><span class="grow">${l}</span><svg viewBox="0 0 24 24" style="color:var(--grn)"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></div>`).join("")}
+    </div>`;
+    document.querySelectorAll("#result .opt").forEach(o=>o.onclick=()=>startV(r.url,o.dataset.k,r.title));
+  } else {
+    $("#result").innerHTML = `<div class="s" style="margin:4px">${r.files.length} شت دۆزرایەوە — کرتە لەسەر ئەوە بکە کە دەتەوێت:</div>` +
+      r.files.map((f,i)=>`<div class="card item" data-i="${i}"><div class="ic">${icon(f.mime,f.name)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${esc(f.mime||"فایل")} · ${size(f.size)}</div></div><svg viewBox="0 0 24 24" style="color:var(--grn)"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></div>`).join("");
+    document.querySelectorAll("#result [data-i]").forEach(el=>el.onclick=()=>{ const f=r.files[el.dataset.i];
+      if(A("startFile", f.url, f.name, f.mime||"", String(f.size))){ toast("⬇ دەستی پێکرد"); tab("list") } else toast("دەستی پێ نەکرد") });
+  }
+}
+function startV(u,k,t){ A("startVideo",u,k,t||"ڤیدیۆ"); toast("⬇ دەستی پێکرد"); $("#result").innerHTML=""; $("#tips").style.display=""; tab("list") }
+function icon(m,n){ m=m||""; n=(n||"").toLowerCase();
+  if(m.startsWith("video")||/\.(mp4|webm|mkv|mov|3gp|m4v)$/.test(n)) return "🎬";
+  if(m.startsWith("audio")||/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/.test(n)) return "🎵";
+  if(m.startsWith("image")) return "🖼"; if(m.includes("pdf")||n.endsWith(".pdf")) return "📕"; if(n.endsWith(".apk")) return "🤖"; return "📄" }
+
+/* ---------- sites */
+const SITES=[["Facebook","https://m.facebook.com/watch","#1877F2","#0B4FB3","f"],["Instagram","https://www.instagram.com/","#F58529","#DD2A7B","◎"],
+ ["TikTok","https://www.tiktok.com/","#25F4EE","#FE2C55","♪"],["YouTube","https://m.youtube.com/","#FF0000","#B00000","▶"],["X","https://x.com/","#333","#000","𝕏"],
+ ["Dailymotion","https://www.dailymotion.com/","#0066DC","#00317A","d"],["Vimeo","https://vimeo.com/","#1AB7EA","#0E6E8E","v"],["SoundCloud","https://m.soundcloud.com/","#FF7700","#CC3300","☁"],
+ ["Reddit","https://www.reddit.com/","#FF4500","#B33000","r"],["Pinterest","https://www.pinterest.com/","#E60023","#8C0015","P"],["Telegram","https://web.telegram.org/","#2AABEE","#1A6E9C","✈"],["Google","https://www.google.com/","#4285F4","#34A853","G"]];
+const PAL=[["#7C3AED","#4C1D95"],["#059669","#065F46"],["#EA580C","#9A3412"],["#0891B2","#155E75"],["#DB2777","#831843"],["#CA8A04","#713F12"]];
+const ls = (k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } };
+const lss = (k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} };
+function allSites(){ const hidden=ls("fg_hidden",[]); return SITES.filter(s=>!hidden.includes(s[0])).concat(ls("fg_sites",[])) }
+function renderTiles(){
+  $("#tiles").innerHTML = allSites().map((s,i)=>`<div class="tile" style="animation-delay:${i*35}ms" data-u="${esc(s[1])}" data-n="${esc(s[0])}">
+    <button class="x" data-del="${esc(s[0])}">✕</button><b style="background:linear-gradient(135deg,${s[2]},${s[3]})">${esc(s[4])}</b><span>${esc(s[0])}</span></div>`).join("");
+  document.querySelectorAll(".tile").forEach(t=>t.onclick=e=>{
+    if(e.target.dataset.del){ delSite(e.target.dataset.del); e.stopPropagation(); return }
+    if(!$("#tilesBox").classList.contains("editing")) browse(t.dataset.u) });
+}
+function browse(v){ v=(v||"").trim(); if(!v) return;
+  const u = /^https?:\/\//.test(v) ? v : (/\./.test(v)&&!/\s/.test(v)) ? "https://"+v : "https://www.google.com/search?q="+encodeURIComponent(v);
+  if(APP) A("browse",u); else window.open(u,"_blank") }
+function addSite(){ $("#an").value=""; $("#au").value=""; $("#addm").classList.add("on"); setTimeout(()=>$("#an").focus(),200) }
+function saveSite(){ const n=$("#an").value.trim(); let u=$("#au").value.trim(); if(!n||!u) return toast("ناو و لینک بنووسە");
+  if(!/^https?:\/\//.test(u)) u="https://"+u; const c=PAL[Math.floor(Math.random()*PAL.length)];
+  lss("fg_sites", ls("fg_sites",[]).concat([[n,u,c[0],c[1],n[0].toUpperCase()]])); $("#addm").classList.remove("on"); renderTiles(); toast("✓ زیادکرا") }
+function delSite(n){ const mine=ls("fg_sites",[]); if(mine.some(s=>s[0]===n)) lss("fg_sites", mine.filter(s=>s[0]!==n)); else lss("fg_hidden", ls("fg_hidden",[]).concat([n])); renderTiles() }
+function toggleEdit(){ const b=$("#tilesBox"); b.classList.toggle("editing"); $("#editBtn").textContent=b.classList.contains("editing")?"✓":"✎";
+  if(!b.classList.contains("editing") && ls("fg_hidden",[]).length && confirm("ماڵپەڕە سڕاوەکانی بنەڕەت بگەڕێنمەوە؟")){ lss("fg_hidden",[]); renderTiles() } }
+let segNow="tiles";
+function seg(s){ segNow=s; $("#sg-tiles").classList.toggle("on",s==="tiles"); $("#sg-hist").classList.toggle("on",s==="hist");
+  $("#tilesBox").style.display=s==="tiles"?"":"none"; $("#histBox").style.display=s==="hist"?"":"none"; if(s==="hist") renderHist() }
+function dayName(t){ const d=new Date(t), n=new Date(); const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  if(t>=a) return "ئەمڕۆ"; if(t>=a-864e5) return "دوێنێ"; return d.toLocaleDateString("en-GB") }
+function renderHist(){
+  const q=($("#hq").value||"").toLowerCase(); let h=[]; try{ h=JSON.parse(A("history")||"[]") }catch(e){}
+  h=h.filter(x=>!q||(x.title+" "+x.url).toLowerCase().includes(q));
+  if(!h.length){ $("#hist").innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><div>'+(q?"هیچ نەدۆزرایەوە":"مێژوو بەتاڵە")+'</div></div>'; return }
+  let last="", out="";
+  h.forEach(x=>{ const d=dayName(x.time); if(d!==last){ out+=`<div class="day">${d}</div>`; last=d }
+    let host=""; try{ host=new URL(x.url).hostname }catch(e){}
+    out+=`<div class="hist" data-u="${esc(x.url)}"><div class="fav"><img src="https://www.google.com/s2/favicons?sz=64&domain=${esc(host)}" onerror="this.remove()"></div>
+      <div class="grow"><div class="t" style="font-size:14px;-webkit-line-clamp:1">${esc(x.title)}</div><div class="s u">${esc(host)} · ${new Date(x.time).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div></div>
+      <button class="ib" data-t="${x.time}">✕</button></div>` });
+  $("#hist").innerHTML=out;
+  document.querySelectorAll("#hist .hist").forEach(r=>r.onclick=e=>{ const t=e.target.closest("[data-t]"); if(t){ A("historyRemove",t.dataset.t); renderHist(); return } browse(r.dataset.u) });
+}
+function clearHist(){ if(confirm("هەموو مێژووی ماڵپەڕەکان بسڕدرێتەوە؟")){ A("historyClear"); toast("✓ سڕایەوە") } }
+
+/* ---------- downloads list */
+let listTimer=null;
+function renderList(){
+  clearTimeout(listTimer); if(cur!=="list") return;
+  let L=[]; try{ L=JSON.parse(A("list")||"[]") }catch(e){}
+  if(!L.length){ $("#list").innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><path d="M12 13v8m-4-4 4 4 4-4"/><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/></svg><div>هێشتا هیچ شتێکت دانەگرتووە</div></div>' }
+  else {
+    const prev=$("#list"); const keep={}; prev.querySelectorAll("[data-key]").forEach(e=>keep[e.dataset.key]=1);
+    prev.innerHTML = L.map(x=>{
+      const done=x.status==="done", run=x.status==="run"||x.status==="paused", fail=x.status==="fail"||x.status==="gone";
+      const em = x.kind==="audio"?"🎵":x.kind==="file"?icon(x.mime,x.title):"🎬";
+      const line = x.line ? x.line : done ? "✓ تەواو · "+size(x.size) : x.status==="run" ? (x.size>0?size(x.done)+" / "+size(x.size):"چاوەڕێیە…") : x.status==="paused" ? "ڕاگیراوە — چاوەڕێی ئینتەرنێت" : x.status==="gone" ? "سڕاوەتەوە" : "❌ سەرنەکەوت";
+      return `<div class="card" data-key="${x.key}" style="${keep[x.key]?"animation:none":""}">
+        <div class="item" ${done?`onclick="A('open','${x.key}')"`:""}><div class="ic" style="${done?"color:var(--grn)":""}">${em}</div>
+        <div class="grow"><div class="t">${esc(x.title)}</div><div class="s ${done?"ok":fail?"err":""}">${esc(line)}</div></div></div>
+        ${run?`<div class="bar ${x.progress>0?"":"ind"}"><i style="width:${Math.round(x.progress*100)}%"></i></div>`:""}
+        <div class="acts">
+          ${done?`<button onclick="A('open','${x.key}')"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>کردنەوە</button>
+                  <button onclick="A('share','${x.key}')"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>ناردن</button>
+                  <button onclick="hideIt('${x.key}')"><svg viewBox="0 0 24 24"><path d="M10.7 5.1A10 10 0 0 1 22 12a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>شاردنەوە</button>`:""}
+          ${fail&&x.status!=="gone"?`<button onclick="A('retry','${x.key}');renderList()"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>دووبارە</button>`:""}
+          <span class="sp"></span>
+          <button onclick="A('remove','${x.key}');renderList()"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>${run?"هەڵوەشاندنەوە":"سڕینەوە"}</button>
+        </div></div>` }).join("");
+  }
+  const active=L.some(x=>x.status==="run"); listTimer=setTimeout(renderList, active?800:2500);
+}
+function hideIt(k){ if(A("hide",k)){ toast("🔒 خرایە ناو ڤاوڵت"); renderList() } else toast("نەکرا") }
+
+/* ---------- settings */
+function refreshSettings(){
+  if(!APP){ $("#eng").textContent="ئەپەکە دابەزێنە بۆ داگرتن"; return }
+  const s=JSON.parse(A("getSettings")||"{}");
+  document.querySelectorAll("#qs button").forEach(b=>{ b.classList.toggle("on", b.dataset.q===s.quality); b.onclick=()=>{ A("setQuality",b.dataset.q); refreshSettings() } });
+  $("#wifi").classList.toggle("on", !!s.wifi); $("#eng").textContent="yt-dlp "+(s.engine||"…")+" · بۆ ئەوەی هەمیشە ئیش بکات";
+  const v=JSON.parse(A("vaultState")||"{}"); $("#vsub").textContent = v.hasPin ? v.count+" فایلی شاراوە · بە وشەی نهێنی" : "فایلەکانت بشارەوە بە وشەی نهێنی و گیمەیڵ";
+  $("#ver").textContent="ئەپ "+(A("appVersion")||"")+" · سایت "+SITE_VERSION;
+}
+function toggleWifi(){ const on=!$("#wifi").classList.contains("on"); A("setWifi",on); refreshSettings() }
+async function updEngine(){ if(!APP) return; $("#engSp").innerHTML='<div class="spin" style="color:var(--red)"></div>'; const r=await call("updateEngine"); $("#engSp").innerHTML=""; toast("✓ yt-dlp "+(r.engine||"")); refreshSettings() }
+
+/* ---------- vault */
+const V = () => JSON.parse(A("vaultState")||"{}");
+function openVault(){ if(!APP) return toast("ڤاوڵت تەنها لە ناو ئەپەکەدا کار دەکات"); $("#vault").classList.add("on"); const v=V(); vstep(v.open?"files":v.hasPin?"locked":"setup") }
+function closeVault(){ A("vaultLock"); $("#vault").classList.remove("on"); refreshSettings() }
+let first="", resetting=false;
+const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function vstep(s){
+  const b=$("#vbody");
+  if(s==="setup") return pinpad(resetting?"وشەی نهێنی نوێ دابنێ":"وشەی نهێنی بۆ ڤاوڵت دابنێ","4 تا 8 ژمارە",null,p=>{ first=p; vstep("confirm"); return true });
+  if(s==="confirm") return pinpad("دووبارەی بکەوە","هەمان ژمارە",null,p=>{
+    if(p!==first){ toast("وەک یەک نین"); setTimeout(()=>vstep("setup"),500); return false }
+    A("vaultSetPin",p); if(resetting){ resetting=false; toast("✓ وشەی نهێنی گۆڕدرا"); vstep("files") } else vstep("mail"); return true });
+  if(s==="locked") return pinpad("ڤاوڵتی نهێنی","وشەی نهێنی بنووسە",()=>vstep("forgot"),p=>{ if(A("vaultUnlock",p)){ vstep("files"); return true } return false });
+  if(s==="mail"){
+    b.innerHTML=`<div class="vb"><div class="lock" style="background:var(--card);animation:none"><span style="font-size:40px;color:var(--red)">@</span></div>
+      <h3>گیمەیڵەکەت ببەستەوە</h3><div class="s" style="margin:6px 0 22px">ئەگەر وشەی نهێنیت بیرچوو، بە هەمان گیمەیڵ و قوفڵی مۆبایلەکەت دەیگەڕێنیتەوە.</div>
+      <button class="btn full" style="background:#fff;color:#111" id="gm"><b style="color:#4285F4;font-size:20px">G</b> <span id="gml">${esc(V().email||"هەڵبژاردنی گیمەیڵ")}</span></button>
+      <button class="btn r full" style="margin-top:14px" id="gnext">${V().email?"بەردەوامبە":"ئێستا نا، دواتر"}</button></div>`;
+    $("#gm").onclick=async()=>{ const r=await call("vaultPickEmail"); if(r.email){ $("#gml").textContent=r.email; $("#gnext").textContent="بەردەوامبە"; toast("✓ بەسترایەوە") } };
+    $("#gnext").onclick=()=>vstep("code"); return;
+  }
+  if(s==="code"){
+    const c=A("vaultNewRecovery");
+    b.innerHTML=`<div class="vb"><div style="font-size:56px;margin-top:40px">🔑</div><h3>کۆدی گەڕاندنەوە</h3>
+      <div class="s">ئەم کۆدە بنووسە یان وێنەی بگرە. تەنها ئەمجارە پیشان دەدرێت.</div><div class="code">${esc(c)}</div>
+      <button class="link" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(c)}');toast('کۆپی کرا')">کۆپیکردن</button>
+      <button class="btn r full" style="margin-top:10px" onclick="vstep('files')">نووسیم، بچۆ ژوورەوە</button></div>`; return;
+  }
+  if(s==="forgot"){
+    const v=V();
+    b.innerHTML=`<div class="vb" style="align-items:stretch"><h3 style="text-align:center;margin-top:40px">گەڕاندنەوەی وشەی نهێنی</h3>
+      <div class="s" style="margin-bottom:16px">فایلەکانت نافەوتێن — تەنها وشەی نهێنی نوێ دادەنێیت.</div>
+      ${v.email?`<div class="card"><div style="color:var(--red);font-weight:700">ڕێگای ١: گیمەیڵ</div><div class="s" style="text-align:right;direction:ltr">${esc(v.email.replace(/(?<=^.{2}).(?=[^@]*@)/g,"•"))}</div>
+        <button class="btn full" style="background:#fff;color:#111;margin-top:10px" id="fg"><b style="color:#4285F4">G</b> پشتڕاستکردنەوە بە گیمەیڵ</button></div>`:""}
+      <div class="card"><div style="color:var(--red);font-weight:700">${v.email?"ڕێگای ٢: ":""}کۆدی گەڕاندنەوە</div>
+        <input class="ginput" id="rc" placeholder="XXXX-XXXX-XXXX"><button class="btn r full" id="rcb">پشتڕاستکردنەوە</button></div>
+      <button class="link" onclick="vstep('locked')">گەڕانەوە</button></div>`;
+    if(v.email) $("#fg").onclick=async()=>{ const r=await call("vaultForgotEmail");
+      if(r.ok){ resetting=true; vstep("setup") } else if(r.why!=="cancel") toast({wrong:"ئەمە ئەو گیمەیڵە نییە کە بەستراوە",lock:"قوفڵی مۆبایل پشتڕاست نەکرایەوە"}[r.why]||"نەکرا") };
+    $("#rcb").onclick=()=>{ if(A("vaultRecover",$("#rc").value)){ resetting=true; vstep("setup") } else toast("کۆدەکە هەڵەیە") };
+    return;
+  }
+  if(s==="files") return renderVault();
+}
+function pinpad(title, sub, forgot, done){
+  let pin=""; const b=$("#vbody");
+  b.innerHTML=`<div class="vb"><div class="lock grad">${LOCK}</div><h3>${title}</h3><div class="s">${sub}</div>
+    <div class="dots" id="dots"></div>
+    <div class="pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("")}</div>
+    ${forgot?'<button class="link" id="fgt">وشەی نهێنیم بیرچووە؟</button>':'<div style="height:48px"></div>'}</div>`;
+  const draw=()=>{ $("#dots").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
+  b.querySelectorAll(".pad button").forEach(x=>x.onclick=()=>{ const k=x.dataset.k;
+    if(navigator.vibrate) navigator.vibrate(12);
+    if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return; if(!done(pin)){ const d=$("#dots"); if(d){ d.classList.remove("bad"); void d.offsetWidth; d.classList.add("bad") } pin="" } }
+    else if(pin.length<8) pin+=k; if($("#dots")) draw() });
+  if(forgot) $("#fgt").onclick=forgot;
+}
+function renderVault(){
+  let F=[]; try{ F=JSON.parse(A("vaultFiles")||"[]") }catch(e){}
+  $("#vbody").innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:14px 16px 8px 60px">
+      <div class="grow"><div style="font-size:22px;font-weight:700">🔓 ڤاوڵت</div><div class="s">${F.length} فایل · شاراوە لە گەلەری و ئەپەکانی تر</div></div>
+      <button class="btn g" onclick="closeVault()">${LOCK} قوفڵ</button></div>
+    <div style="flex:1;overflow-y:auto;padding:8px 14px 24px">${!F.length?`<div class="empty"><div style="font-size:60px">🙈</div><div class="t" style="color:#fff">ڤاوڵت بەتاڵە</div><div>لە «داگیراوەکان» دوگمەی «شاردنەوە» دابگرە بۆ هێنانی فایل بۆ ئێرە.</div></div>`:
+    F.map((f,i)=>`<div class="card" style="animation-delay:${i*30}ms"><div class="item" data-o="${esc(f.name)}"><div class="ic">${icon(f.mime,f.name)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${size(f.size)}</div></div></div>
+      <div class="acts"><button data-o="${esc(f.name)}"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>کردنەوە</button>
+      <button data-u="${esc(f.name)}"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>دەرخستن</button><span class="sp"></span>
+      <button data-d="${esc(f.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div></div>`).join("")}</div>`;
+  $("#vbody").onclick=e=>{ const t=e.target.closest("[data-o],[data-u],[data-d]"); if(!t) return;
+    if(t.dataset.o) A("vaultOpenFile",t.dataset.o);
+    else if(t.dataset.u){ if(A("vaultUnhide",t.dataset.u)){ toast("گەڕێندرایەوە بۆ Download/FastGet"); renderVault() } }
+    else if(t.dataset.d && confirm("بە یەکجاری بسڕدرێتەوە؟")){ A("vaultDelete",t.dataset.d); renderVault() } };
+}
+
+/* ---------- start */
+if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی داگری خێرا</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
+renderTiles();
+setTimeout(()=>{ const t=A("sharedText"); if(t){ $("#link").value=t; find() } }, 300);
+// stay fresh: reload when a new version of this site is published
+async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim(); if(v && v!==SITE_VERSION && sessionStorage.getItem("fgv")!==v){ sessionStorage.setItem("fgv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
+setInterval(checkUpdate, 60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate() });
+</script>
+</body>
+</html>
