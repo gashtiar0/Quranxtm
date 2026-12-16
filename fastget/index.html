@@ -110,7 +110,11 @@ textarea.fld{min-height:130px;resize:vertical}
 .ap-btns svg{width:26px;height:26px}
 .ap-btns .ap-main{width:58px;height:58px;background:#fff}
 .ap-btns .ap-main svg{width:28px;height:28px}
-#apHeart.on{fill:var(--red);stroke:var(--red)}
+.apHeart.on{fill:var(--red);stroke:var(--red)}
+.pcard .aplayer{margin-top:10px;padding:12px 14px 8px}
+.pcard .ap-btns button{width:40px;height:40px}.pcard .ap-btns .ap-main{width:50px;height:50px}
+.dlcard{display:flex;align-items:center;gap:12px;border-radius:22px;padding:16px;margin-bottom:6px;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 8px 24px #e8344e44}
+.dl-flag{width:48px;height:32px;border-radius:8px;overflow:hidden;flex:none}
 @keyframes reveal{0%{opacity:0;transform:scale(1.35);filter:blur(14px) brightness(.4)}60%{opacity:1;filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}100%{opacity:1;transform:scale(1.04);filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}}
 @keyframes glow{from{opacity:.2;transform:translate(-50%,-50%) scale(.85)}to{opacity:.9;transform:translate(-50%,-50%) scale(1.1)}}
 @keyframes letter{from{opacity:0;transform:translateY(40px) rotate(-12deg) scale(.5)}to{opacity:1;transform:none}}
@@ -327,6 +331,11 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 
     <!-- ================= settings -->
     <section class="page" id="p-set">
+      <div class="dlcard" onclick="appUpdate()">
+        <div class="dl-flag"></div>
+        <div class="grow"><div class="t" style="font-size:17px">📥 دابەزاندنی ئەپ</div><div class="s" id="dlS" style="color:#fffc">Kurdfast · بێ ڕیکلام · بێبەرامبەر</div></div>
+        <span class="btn" id="dlB" style="background:#fff;color:var(--red);height:40px;padding:0 14px;font-size:14px">دابەزاندن</span>
+      </div>
       <h4>داگرتن</h4>
       <div class="set" onclick="tab('list')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
         <div class="grow"><div class="t">داگیراوەکان</div><div class="s">هەموو ئەو شتانەی داتگرتوون</div></div><svg viewBox="0 0 24 24" style="color:var(--mut)"><path d="m15 18-6-6 6-6"/></svg></div>
@@ -442,16 +451,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="pfull">
   <div class="pf-head"><div class="pf-flag"></div><div class="grow"><div class="t" style="font-size:18px">Kurdfast</div><div class="s" id="pfTime"></div></div></div>
   <div class="pf-card" id="pfBody"></div>
-  <div class="aplayer" id="pfSnd" hidden>
-    <div class="ap-bar"><input type="range" id="apSeek" min="0" max="1000" value="0"><div class="ap-time"><span id="apCur">0:00</span><span id="apDur">0:00</span></div></div>
-    <div class="ap-btns">
-      <button id="apList" title="پۆستەکان"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <button id="apBack" title="١٠ چرکە دواوە"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-      <button id="apPlay" class="ap-main"><svg viewBox="0 0 24 24" id="apIco" style="fill:#000;stroke:none"><path d="M8 5v14l11-7z"/></svg></button>
-      <button id="apFwd" title="١٠ چرکە پێشەوە"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-      <button id="apLike" title="بەدڵم بوو"><svg viewBox="0 0 24 24" id="apHeart"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 6 3.5 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
-    </div>
-  </div>
+  <div id="pfSnd" hidden></div>
   <button class="btn" id="pfLink" style="background:#fff;color:var(--red);width:100%;height:54px;margin-top:10px" hidden></button>
   <button class="btn r" id="pfOk" style="width:100%;height:58px;margin-top:10px;font-size:19px">✓ تێگەیشتم</button>
 </div>
@@ -459,10 +459,19 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
   <div style="padding:16px 16px 6px 60px;font-size:22px;font-weight:700">📣 پۆستەکان</div><div id="postsList" style="flex:1;overflow-y:auto;padding:8px 14px 24px"></div></div>
 <div class="ov" id="ownerOv"><button class="ib close" onclick="closeOwner()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <div id="ownerBody" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div></div>
+<div class="modal" id="permm">
+  <div class="sheet" style="text-align:center">
+    <div style="font-size:48px">📣</div>
+    <div class="t" style="font-size:19px;margin-top:6px">ڕێگە بدە پۆستەکان پڕ بە شاشە بێن</div>
+    <div class="s" style="margin:8px 0 16px;line-height:1.8">بۆ ئەوەی هەر پۆستێکی نوێ یەکسەر لەسەر شاشەکەت دەربکەوێت — تەنانەت کاتێک ئەپەکە داخراوە — ڕێگەی «پیشاندان لەسەر ئەپەکانی تر» بدە.</div>
+    <button class="btn r" style="width:100%;height:52px" onclick="A('askPopUp');$('#permm').classList.remove('on');lss('fg_perm_asked',1)">ڕێگەدان</button>
+    <button class="link" style="width:100%" onclick="$('#permm').classList.remove('on');lss('fg_perm_asked',1)">دواتر</button>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "29";
+const SITE_VERSION = "31";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -676,6 +685,10 @@ async function checkApp(){
 const vnum=v=>(v||"0").split(".").map(Number).reduce((a,b)=>a*1000+b,0);
 function showUpd(){
   const mine=A("appVersion")||"";
+  try{ const df=$(".dl-flag"); if(df&&!df.innerHTML) df.innerHTML=document.querySelector("header .mini").innerHTML;
+    const nw=latest&&vnum(latest.v)>vnum(mine);
+    $("#dlS").textContent = !APP ? "Kurdfast · بێ ڕیکلام · بێبەرامبەر" : nw ? "وەشانی نوێ هەیە: "+latest.v : "✓ نوێترین وەشانت هەیە "+(mine?"("+mine+")":"");
+    $("#dlB").textContent = !APP ? "دابەزاندن" : nw ? "نوێکردنەوە" : "ناردن بۆ هاوڕێ" }catch(e){}
   const eng=(JSON.parse(A("getSettings")||"{}").engine)||"";
   if(!latest){ $("#appUpdS").textContent="ئەپ "+mine; $("#appUpdB").innerHTML=""; return }
   const nw=vnum(latest.v)>vnum(mine);
@@ -684,6 +697,8 @@ function showUpd(){
   const dot=document.querySelector('nav [data-t=set] span'); if(dot) dot.style.boxShadow = nw ? "inset 0 0 0 2px var(--grn)" : "";
 }
 async function appUpdate(){
+  if(!APP){ await checkApp(); if(latest) location.href=latest.url; return }
+  if(latest && !(vnum(latest.v)>vnum(A("appVersion")||""))){ shareApp(); return }
   $("#appUpdB").innerHTML='<div class="spin" style="color:var(--red)"></div>';
   if(APP) await call("updateEngine");     // keep the download engine fresh too
   await checkApp();
@@ -966,8 +981,8 @@ function renderPostsList(){
   el.innerHTML = !posts.length ? '<div class="empty"><div style="font-size:56px">📣</div><div>هێشتا هیچ پۆستێک نییە</div></div>' :
     posts.map(p=>`<div class="pcard ${r.has(p.id)?"":"unread"}" data-pid="${esc(p.id)}"><div class="s">${fmtT(p.time)} ${r.has(p.id)?"":'<b style="color:var(--red)">· نوێ</b>'}</div>
       ${p.title?`<div class="t" style="color:#FEBD11;margin-top:4px;${alCss(p.align)}">${esc(p.title)}</div>`:""}${p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:""}
-      ${p.sound?`<div class="acts"><button data-rs="${esc(p.id)}">▶ گوێگرتن لە دەنگەکە</button></div>`:""}</div>`).join("");
-  el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const p=posts.find(x=>x.id===b.dataset.rs); if(!p) return; closePosts(); showPost(p,false); await setupPlayer(p); apEl.play().catch(()=>{}) });
+      ${p.sound?`<div class="pl" data-pl="${esc(p.id)}"></div>`:""}</div>`).join("");
+  el.querySelectorAll("[data-pl]").forEach(b=>{ const p=posts.find(x=>x.id===b.dataset.pl); if(p) mountPlayer(b,p,{onList:()=>{}}); b.onclick=e=>e.stopPropagation() });
   el.querySelectorAll("[data-pid]").forEach(c=>c.onclick=()=>{ const p=posts.find(x=>x.id===c.dataset.pid); if(p) showPost(p,false) });
 }
 
@@ -1014,21 +1029,42 @@ function wavFromTone(kind){
 async function soundUrl(p){ const u=p.sid&&ls("fg_sounds",{})[p.sid]; if(p.sound==="custom"&&u) return u;
   if(p.sound==="custom"){ const os=ls("fg_ownsound",null); if(os) return os.url } return wavFromTone(p.sound==="custom"?"alarm":(p.sound||"notif")) }
 const mmss=x=>!isFinite(x)?"0:00":Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
-function apIcon(){ $("#apIco").innerHTML = apEl.paused ? '<path d="M8 5v14l11-7z"/>' : '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' }
-function apSync(){ const d=apEl.duration||0, c=apEl.currentTime||0, sk=$("#apSeek"); if(!sk) return;
-  if(!sk.dragging) sk.value=d?Math.round(c/d*1000):0; sk.style.setProperty("--p",(sk.value/10)+"%"); $("#apCur").textContent=mmss(c); $("#apDur").textContent=mmss(d) }
-apEl.ontimeupdate=apSync; apEl.onloadedmetadata=apSync; apEl.onplay=apIcon; apEl.onpause=apIcon; apEl.onended=()=>{ apIcon(); apSync() };
+const PLAYER_HTML=`<div class="aplayer"><div class="ap-bar"><input type="range" class="apSeek" min="0" max="1000" value="0"><div class="ap-time"><span class="apCur">0:00</span><span class="apDur">0:00</span></div></div>
+    <div class="ap-btns">
+      <button class="apList" title="پۆستەکان"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="apBack"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="apPlay ap-main"><svg viewBox="0 0 24 24" class="apIco" style="fill:#000;stroke:none"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="apFwd"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <button class="apLike"><svg viewBox="0 0 24 24" class="apHeart"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 6 3.5 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
+    </div></div>`;
+let apRoot=null;   // the player (full screen or a card) that owns the audio right now
+function apPaint(root){ if(!root) return; const mine=root===apRoot, d=mine?apEl.duration||0:0, c=mine?apEl.currentTime||0:0, sk=root.querySelector(".apSeek");
+  if(!sk.dragging) sk.value=d?Math.round(c/d*1000):0; sk.style.setProperty("--p",(sk.value/10)+"%");
+  root.querySelector(".apCur").textContent=mmss(c); if(mine) root.querySelector(".apDur").textContent=mmss(d);
+  root.querySelector(".apIco").innerHTML = mine&&!apEl.paused ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>' }
+const apAll=()=>apPaint(apRoot);
+apEl.ontimeupdate=apAll; apEl.onloadedmetadata=apAll; apEl.onplay=apAll; apEl.onpause=apAll; apEl.onended=apAll;
+/* put a player into el for post p */
+function mountPlayer(el,p,opts={}){
+  el.innerHTML=PLAYER_HTML; const root=el.querySelector(".aplayer"); root._post=p;
+  const likes=new Set(ls("fg_likes",[])); root.querySelector(".apHeart").classList.toggle("on",likes.has(p.id));
+  // show the length before playing
+  soundUrl(p).then(u=>{ const t=new Audio(); t.preload="metadata"; t.src=u; t.onloadedmetadata=()=>{ if(root!==apRoot) root.querySelector(".apDur").textContent=mmss(t.duration) } });
+  const take=async()=>{ if(apRoot!==root){ const old=apRoot; apEl.pause(); apRoot=root; apPost=p; apEl.src=await soundUrl(p); apEl.load(); apPaint(old) } };
+  root.querySelector(".apPlay").onclick=async e=>{ e.stopPropagation(); A("stopSound"); stopOwn(); await take(); apEl.paused?apEl.play().catch(()=>{}):apEl.pause() };
+  root.querySelector(".apBack").onclick=async e=>{ e.stopPropagation(); await take(); apEl.currentTime=Math.max(0,apEl.currentTime-10); apAll() };
+  root.querySelector(".apFwd").onclick=async e=>{ e.stopPropagation(); await take(); apEl.currentTime=Math.min(apEl.duration||0,apEl.currentTime+10); apAll() };
+  root.querySelector(".apList").onclick=e=>{ e.stopPropagation(); opts.onList ? opts.onList() : openPosts() };
+  root.querySelector(".apLike").onclick=e=>{ e.stopPropagation(); const l=new Set(ls("fg_likes",[])); l.has(p.id)?l.delete(p.id):l.add(p.id); lss("fg_likes",[...l]);
+    document.querySelectorAll(".aplayer").forEach(r=>{ if(r._post&&r._post.id===p.id) r.querySelector(".apHeart").classList.toggle("on",l.has(p.id)) }); if(l.has(p.id)) toast("♥") };
+  const sk=root.querySelector(".apSeek"); sk.onclick=e=>e.stopPropagation();
+  sk.oninput=()=>{ sk.dragging=true; sk.style.setProperty("--p",(sk.value/10)+"%") };
+  sk.onchange=async()=>{ await take(); const go=()=>{ apEl.currentTime=(apEl.duration||0)*sk.value/1000; sk.dragging=false; apAll() }; apEl.duration?go():(apEl.onloadedmetadata=()=>{ go(); apEl.onloadedmetadata=apAll }) };
+  return root;
+}
 async function setupPlayer(p){
-  apEl.pause(); apPost=p; const box=$("#pfSnd"); box.hidden=!p.sound; if(!p.sound) return;
-  apEl.src=await soundUrl(p); apEl.load(); apSync(); apIcon();
-  const likes=new Set(ls("fg_likes",[])); $("#apHeart").classList.toggle("on",likes.has(p.id));
-  $("#apPlay").onclick=()=>{ A("stopSound"); stopOwn(); apEl.paused?apEl.play().catch(()=>{}):apEl.pause() };
-  $("#apBack").onclick=()=>{ apEl.currentTime=Math.max(0,apEl.currentTime-10); apSync() };
-  $("#apFwd").onclick=()=>{ apEl.currentTime=Math.min(apEl.duration||0,apEl.currentTime+10); apSync() };
-  $("#apList").onclick=()=>{ stopAll(); $("#pfull").classList.remove("on"); if(apPost.id!=="test") markRead(apPost.id); openPosts() };
-  $("#apLike").onclick=()=>{ const l=new Set(ls("fg_likes",[])); l.has(p.id)?l.delete(p.id):l.add(p.id); lss("fg_likes",[...l]); $("#apHeart").classList.toggle("on",l.has(p.id)); if(l.has(p.id)) toast("♥") };
-  const sk=$("#apSeek"); sk.oninput=()=>{ sk.dragging=true; sk.style.setProperty("--p",(sk.value/10)+"%"); $("#apCur").textContent=mmss((apEl.duration||0)*sk.value/1000) };
-  sk.onchange=()=>{ apEl.currentTime=(apEl.duration||0)*sk.value/1000; sk.dragging=false; apSync() };
+  apEl.pause(); const box=$("#pfSnd"); box.hidden=!p.sound; if(!p.sound){ box.innerHTML=""; return }
+  mountPlayer(box,p,{onList:()=>{ stopAll(); $("#pfull").classList.remove("on"); if(p.id!=="test") markRead(p.id); openPosts() }});
 }
 let replaying=false;
 function replaySound(p,btn){
@@ -1132,7 +1168,8 @@ function toJpeg(file){ return new Promise(res=>{ const im=new Image(); im.onload
 
 /* ---------- start */
 if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" id="dlApk" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
-renderTiles(); watch(); loadPosts(); refreshLive(); checkApp().then(()=>{ if(!APP&&latest&&$("#dlApk")) $("#dlApk").href=latest.url });
+renderTiles(); watch(); loadPosts(); refreshLive();
+if(APP && A("canPopUp")===false && !ls("fg_perm_asked",0)) setTimeout(()=>$("#permm").classList.add("on"), 4000); checkApp().then(()=>{ if(!APP&&latest&&$("#dlApk")) $("#dlApk").href=latest.url });
 setTimeout(()=>{ const t=A("sharedText"); if(t){ $("#link").value=t; find() } }, 300);
 // stay fresh: reload when a new version of this site is published
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim(); if(v && v!==SITE_VERSION && sessionStorage.getItem("fgv")!==v){ sessionStorage.setItem("fgv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
