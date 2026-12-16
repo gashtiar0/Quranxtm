@@ -50,6 +50,15 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @keyframes hatdrop{from{transform:translateY(-140%) rotate(-40deg);opacity:0}to{transform:rotate(-14deg);opacity:1}}
 @keyframes hatsway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-4deg)}}
 @keyframes pom{0%,100%{transform:translateY(0)}50%{transform:translateY(3px) scale(1.08)}}
+#updov{position:fixed;inset:0;z-index:110;background:#0E0F14;display:none;overflow:hidden}
+#updov.on{display:block;animation:fade .3s both}
+#updov .fill{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(180deg,#E8344E,#8B1E3F);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+#updov .wave{position:absolute;left:0;top:-29px;width:200%;height:30px;animation:wavex 2.2s linear infinite}
+@keyframes wavex{to{transform:translateX(-50%)}}
+#updov .uc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+#updov .uflag{width:84px;height:56px;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #000a;animation:pulse 1.6s infinite}
+#updov .upct{font-size:64px;font-weight:900;margin-top:18px;direction:ltr;text-shadow:0 4px 20px #0008}
+#updov .umsg{color:#fffd;font-size:15px}
 @keyframes reveal{0%{opacity:0;transform:scale(1.35);filter:blur(14px) brightness(.4)}60%{opacity:1;filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}100%{opacity:1;transform:scale(1.04);filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}}
 @keyframes glow{from{opacity:.2;transform:translate(-50%,-50%) scale(.85)}to{opacity:.9;transform:translate(-50%,-50%) scale(1.1)}}
 @keyframes letter{from{opacity:0;transform:translateY(40px) rotate(-12deg) scale(.5)}to{opacity:1;transform:none}}
@@ -345,10 +354,18 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     <div class="tiles" id="shareT"></div>
   </div>
 </div>
+<div id="updov">
+  <div class="fill"><svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0z" fill="#E8344E"/></svg></div>
+  <div class="uc">
+    <div class="uflag"></div>
+    <div class="upct" id="upct">0%</div>
+    <div class="umsg" id="umsg">دابەزاندنی وەشانی نوێ…</div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "20";
+const SITE_VERSION = "21";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -595,10 +612,12 @@ function shareApp(){
 let updT=null;
 function inAppUpdate(){
   if(!A("updateApp", latest.url)) return toast("دەستی پێ نەکرد");
+  const ov=$("#updov"); ov.querySelector(".uflag").innerHTML=document.querySelector("header .mini").innerHTML; ov.classList.add("on");
+  const setP=p=>{ $("#upct").textContent=Math.round(p*100)+"%"; ov.querySelector(".fill").style.height=(p*100)+"%" };
   const tick=()=>{ let u={}; try{ u=JSON.parse(A("updateProgress")||"{}") }catch(e){}
-    if(u.status==="run"){ $("#appUpdB").innerHTML=`<span class="s" style="color:var(--red);font-weight:700">${Math.round((u.p||0)*100)}%</span>`; $("#appUpdS").textContent="دابەزاندنی وەشانی "+latest.v+"…"; updT=setTimeout(tick,600) }
-    else if(u.status==="done"){ $("#appUpdB").innerHTML='<span class="btn r" style="height:34px;padding:0 12px;font-size:13px">دامەزراندن</span>'; $("#appUpdS").innerHTML='<b style="color:var(--grn)">✓ دابەزی — «دامەزراندن» دابگرە</b>'; installNow() }
-    else { toast("دابەزاندن سەرنەکەوت"); showUpd() } };
+    if(u.status==="run"){ setP(u.p||0); $("#umsg").textContent="دابەزاندنی وەشانی "+latest.v+"…"; updT=setTimeout(tick,500) }
+    else if(u.status==="done"){ setP(1); $("#umsg").textContent="✓ دابەزی — دامەزراندن…"; setTimeout(()=>ov.classList.remove("on"),1500); $("#appUpdB").innerHTML='<span class="btn r" style="height:34px;padding:0 12px;font-size:13px">دامەزراندن</span>'; $("#appUpdS").innerHTML='<b style="color:var(--grn)">✓ دابەزی — «دامەزراندن» دابگرە</b>'; installNow() }
+    else { ov.classList.remove("on"); toast("دابەزاندن سەرنەکەوت — ئینتەرنێت بپشکنە"); showUpd() } };
   tick();
 }
 function installNow(){
