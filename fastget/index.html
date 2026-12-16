@@ -440,7 +440,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "25";
+const SITE_VERSION = "27";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -897,11 +897,11 @@ async function handlePost(ev, fresh){
   if(o.k==="sound"){ const att=ev.attachment&&ev.attachment.url; if(!att) return;
     try{ const bl=await (await fetch(att)).blob(); if(await sha256(await bl.arrayBuffer())!==o.h) return;
       const url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(bl) }); lss("fg_ownsound",{id:ev.id,url}) }catch(e){} return }
-  if(o.k==="edit"){ const p=posts.find(p=>p.id===o.h); if(p&&Number(o.ts)>(p.edited||0)){ p.title=o.t||""; p.body=o.b||""; p.link=o.l||""; p.edited=Number(o.ts); lss("fg_posts",posts); renderPostsList() } return }
+  if(o.k==="edit"){ const p=posts.find(p=>p.id===o.h); if(p&&Number(o.ts)>(p.edited||0)){ p.title=o.t||""; p.body=o.b||""; p.link=o.l||""; if(o.a) p.align=o.a; p.edited=Number(o.ts); lss("fg_posts",posts); renderPostsList() } return }
   if(o.k!=="post" || posts.some(p=>p.id===ev.id) || ls("fg_deleted",[]).includes(ev.id)) return;
   let img=""; const att=ev.attachment&&ev.attachment.url;
   if(o.h&&att){ try{ const buf=await (await fetch(att)).arrayBuffer(); if(await sha256(buf)===o.h) img=att }catch(e){} }
-  const p={id:ev.id,time:Number(o.ts)||ev.time*1000,title:o.t||"",body:o.b||"",link:o.l||"",sound:o.snd||"",img};
+  const p={id:ev.id,time:Number(o.ts)||ev.time*1000,title:o.t||"",body:o.b||"",link:o.l||"",sound:o.snd||"",img,align:o.a||"r"};
   posts=[p,...posts].sort((a,b)=>b.time-a.time).slice(0,100); lss("fg_posts",posts); renderPostsList(); pbadge();
   if(fresh && liveOn() && !readSet().has(p.id)) showPost(p,true);
 }
@@ -910,13 +910,12 @@ function showPost(p,fresh,test){
   if(pfShown===p.id && $("#pfull").classList.contains("on")) return; pfShown=p.id;
   $("#pfull .pf-flag").innerHTML=document.querySelector("header .mini").innerHTML;
   $("#pfTime").textContent=(test?"🧪 تاقیکردنەوە — تەنها تۆ دەیبینیت · ":"پۆستی نوێ · ")+fmtT(p.time);
-  $("#pfBody").innerHTML=(p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:"")+(p.title?`<h2>${esc(p.title)}</h2>`:"")+(p.body?`<p>${esc(p.body)}</p>`:"");
+  $("#pfBody").innerHTML=(p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:"")+(p.title?`<h2 style="${alCss(p.align)}">${esc(p.title)}</h2>`:"")+(p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:"");
   const lb=$("#pfLink"); lb.hidden=!p.link; lb.textContent=isVid(p.link)?"▶ سەیرکردنی ڤیدیۆکە":"🔗 کردنەوەی لینکەکە";
   lb.onclick=()=>{ A("stopSound"); stopOwn(); location.href=fixLink(p.link) };
   $("#pfOk").onclick=()=>{ A("stopSound"); stopOwn(); $("#pfull").classList.remove("on"); if(!test) markRead(p.id); renderPostsList() };
   $("#pfull").classList.add("on");
-  const nativePlays = BV()>=5 && liveOn() && !test;   // the app's own listener already rings
-  if(fresh && p.sound && !nativePlays){ if(p.sound==="custom"){ const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else A("playSound","alarm") } else A("playSound",p.sound) }
+  if(fresh && p.sound) postSound(p.sound);
 }
 async function loadPosts(){
   try{ const txt=await (await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=all`)).text();
@@ -941,12 +940,15 @@ function renderPostsList(){
   const el=$("#postsList"); if(!el) return; const r=readSet();
   el.innerHTML = !posts.length ? '<div class="empty"><div style="font-size:56px">📣</div><div>هێشتا هیچ پۆستێک نییە</div></div>' :
     posts.map(p=>`<div class="pcard ${r.has(p.id)?"":"unread"}" data-pid="${esc(p.id)}"><div class="s">${fmtT(p.time)} ${r.has(p.id)?"":'<b style="color:var(--red)">· نوێ</b>'}</div>
-      ${p.title?`<div class="t" style="color:#FEBD11;margin-top:4px">${esc(p.title)}</div>`:""}${p.body?`<p>${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:""}</div>`).join("");
+      ${p.title?`<div class="t" style="color:#FEBD11;margin-top:4px;${alCss(p.align)}">${esc(p.title)}</div>`:""}${p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}" onerror="this.remove()">`:""}</div>`).join("");
   el.querySelectorAll("[data-pid]").forEach(c=>c.onclick=()=>{ const p=posts.find(x=>x.id===c.dataset.pid); if(p) showPost(p,false) });
 }
 
 /* ---------- owner profile (code 3601) ---------- */
-let ownerTab="new", draftImg=null, sound="alarm";
+let ownerTab="new", draftImg=null, sound="alarm", align="r";
+const ALIGNS=[["r","➡ ڕاست"],["c","⬌ ناوەڕاست"],["l","⬅ چەپ"]];
+const alCss=a=>"text-align:"+({r:"right",c:"center",l:"left"}[a]||"right");
+const alSeg=(id,cur)=>`<div class="s" style="margin-top:10px">شوێنی نووسینەکە</div><div class="chips" id="${id}">${ALIGNS.map(([k,l])=>`<button data-a="${k}" class="${cur===k?"on":""}" style="flex:1">${l}</button>`).join("")}</div>`;
 const SOUNDS=[["alarm","⏰ ئەلارم"],["ring","📞 زەنگ"],["notif","🔔 ئاگاداری"],["custom","🎵 دەنگی خۆم"],["","🔇 بێ دەنگ"]];
 let ownSound=null;   // {blob,name} — audio only, taken from an MP3 or MP4 the owner picks
 /* keep only the sound: decode MP3/MP4/any audio, first 30 s, mono 16 kHz WAV */
@@ -962,9 +964,22 @@ async function toSoundWav(file){
   for(let i=0;i<n;i++){ const v=Math.max(-1,Math.min(1,out[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true) }
   return new Blob([dv],{type:"audio/wav"});
 }
-let previewAudio=null;
+let previewAudio=null, toneCtx=null;
+/* the post's sound: the app's alarm player when there is one (plays even on silent), otherwise the page makes it */
+function postSound(kind){
+  if(kind==="custom"){ if(BV()>=5) A("playSound","custom"); else { const os=ls("fg_ownsound",null); if(os) playOwn(os.url); else tone("alarm") } return }
+  if(BV()>=5) A("playSound",kind); else tone(kind);
+}
+function tone(kind){
+  stopOwn();
+  try{ toneCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const pat=kind==="notif"?[[880,.15],[1175,.25]]:kind==="ring"?[[740,.35],[0,.1],[740,.35],[0,.8]]:[[1046,.18],[0,.08],[1046,.18],[0,.08],[1046,.18],[0,.5]];
+    const reps=kind==="notif"?1:14; let t=toneCtx.currentTime+.05;
+    for(let r=0;r<reps;r++) for(const [f,d] of pat){ if(f){ const o=toneCtx.createOscillator(), g=toneCtx.createGain(); o.type="sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.5,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(toneCtx.destination); o.start(t); o.stop(t+d) } t+=d }
+  }catch(e){} }
 function playOwn(url){ try{ previewAudio&&previewAudio.pause(); previewAudio=new Audio(url); previewAudio.play().catch(()=>{}); setTimeout(()=>{ try{ previewAudio.pause() }catch(e){} },30000) }catch(e){} }
-function stopOwn(){ try{ previewAudio&&previewAudio.pause() }catch(e){} }
+function stopOwn(){ try{ previewAudio&&previewAudio.pause() }catch(e){} try{ toneCtx&&toneCtx.close() }catch(e){} toneCtx=null }
 function openOwner(){ $("#ownerOv").classList.add("on"); ownerKey ? renderOwner() : ownerPin() }
 function closeOwner(){ $("#ownerOv").classList.remove("on") }
 function ownerPin(){
@@ -988,6 +1003,7 @@ function renderOwner(){
 function paneNew(){
   $("#oPane").innerHTML=`<input class="fld" id="oTitle" placeholder="سەردێڕ (ئارەزوومەندانە)">
     <textarea class="fld" id="oBody" placeholder="دەقی پۆستەکە…"></textarea>
+    ${alSeg("oAl",align)}
     <input class="fld" id="oLink" placeholder="لینک (ئارەزوومەندانە) — دەبێتە دوگمە" style="direction:ltr">
     <div id="oImgBox"></div>
     <div class="s" style="margin-top:10px">دەنگ کاتێک پۆستەکە دێت</div><div class="chips" id="oSnd"></div><div id="oOwn"></div>
@@ -1000,6 +1016,8 @@ function paneNew(){
       el.innerHTML='<div class="s" style="padding:10px">⏳ جیاکردنەوەی دەنگەکە…</div>';
       try{ ownSound={blob:await toSoundWav(f), name:f.name.replace(/\.[^.]+$/,"")}; toast("✓ دەنگەکە ئامادەیە (تا ٣٠ چرکە)") }catch(e){ ownSound=null; toast("ئەم فایلە دەنگی لێ دەرنەهات") } own() }; i.click() };
     if(ownSound) $("#oPlay").onclick=()=>playOwn(URL.createObjectURL(ownSound.blob)) };
+  const al=()=>{ $("#oAl").querySelectorAll("button").forEach(x=>{ x.classList.toggle("on",x.dataset.a===align); x.onclick=()=>{ align=x.dataset.a; al() } });
+    $("#oTitle").style.textAlign=$("#oBody").style.textAlign={r:"right",c:"center",l:"left"}[align] }; al();
   const snd=()=>{ $("#oSnd").innerHTML=SOUNDS.map(([k,l])=>`<button data-s="${k}" class="${sound===k?"on":""}">${l}</button>`).join(""); $("#oSnd").querySelectorAll("button").forEach(x=>x.onclick=()=>{ sound=x.dataset.s; snd(); own() }) }; snd(); own();
   const img=()=>{ $("#oImgBox").innerHTML=draftImg?`<div style="position:relative;margin-top:6px"><img src="${URL.createObjectURL(draftImg)}" style="width:100%;border-radius:14px"><button class="ib" id="oImgX" style="position:absolute;top:6px;left:6px;background:#000a;color:#fff">✕</button></div>`
       :`<button class="btn g" style="width:100%;margin-top:6px" id="oImg">🖼 زیادکردنی وێنە</button>`;
@@ -1008,7 +1026,7 @@ function paneNew(){
   const read=()=>({t:$("#oTitle").value.trim(), b:$("#oBody").value.trim(), l:fixLink($("#oLink").value)});
   $("#oTest").onclick=()=>{ const d=read(); if(!d.t&&!d.b&&!draftImg) return toast("سەرەتا شتێک بنووسە");
     if(sound==="custom"&&!ownSound) return toast("سەرەتا MP3 یان MP4 هەڵبژێرە");
-    showPost({id:"test",time:Date.now(),title:d.t,body:d.b,link:d.l,sound:sound==="custom"?"":sound,img:draftImg?URL.createObjectURL(draftImg):""},true,true);
+    showPost({id:"test",time:Date.now(),title:d.t,body:d.b,link:d.l,align,sound:sound==="custom"?"":sound,img:draftImg?URL.createObjectURL(draftImg):""},true,true);
     if(sound==="custom") playOwn(URL.createObjectURL(ownSound.blob)) };
   $("#oSend").onclick=async()=>{ const d=read(); if(!d.t&&!d.b&&!draftImg) return toast("سەرەتا شتێک بنووسە");
     const btn=$("#oSend"); btn.disabled=true; btn.innerHTML='<div class="spin"></div>';
@@ -1016,7 +1034,7 @@ function paneNew(){
     try{ if(sound==="custom"){ const sb=await ownSound.blob.arrayBuffer();
         await publish(await signMsg({k:"sound",ts:String(Date.now()),t:ownSound.name,b:"",l:"",snd:"",h:await sha256(sb)}),ownSound.blob,"sound.wav") }
       const h=draftImg?await sha256(await draftImg.arrayBuffer()):"";
-      const o=await signMsg({k:"post",ts:String(Date.now()),t:d.t,b:d.b,l:d.l,snd:sound,h});
+      const o=await signMsg({k:"post",ts:String(Date.now()),t:d.t,b:d.b,l:d.l,snd:sound,h}); o.a=align;
       await publish(o,draftImg,"image.jpg"); draftImg=null; toast("✓ نێردرا بۆ هەمووان"); paneNew() }
     catch(e){ toast("نەنێردرا — ئینتەرنێت بپشکنە") }
     btn.disabled=false; btn.textContent="➤ ناردن بۆ هەمووان" };
@@ -1024,17 +1042,19 @@ function paneNew(){
 function paneMine(){
   let editing=null;
   const draw=()=>{ $("#oPane").innerHTML = !posts.length ? '<div class="empty">هێشتا هیچ پۆستێکت نەناردووە</div>' : posts.map(p=> editing===p.id ? `
-      <div class="pcard"><input class="fld" id="eT" value="${esc(p.title)}" placeholder="سەردێڕ"><textarea class="fld" id="eB">${esc(p.body)}</textarea><input class="fld" id="eL" value="${esc(p.link)}" style="direction:ltr" placeholder="لینک">
+      <div class="pcard"><input class="fld" id="eT" value="${esc(p.title)}" placeholder="سەردێڕ"><textarea class="fld" id="eB">${esc(p.body)}</textarea>${alSeg("eAl",p.align||"r")}<input class="fld" id="eL" value="${esc(p.link)}" style="direction:ltr" placeholder="لینک">
         <div class="row"><button class="btn r" style="flex:1" id="eSave">پاشەکەوتکردن</button><button class="btn g" id="eX">پاشگەزبوونەوە</button></div></div>` : `
-      <div class="pcard"><div class="s">${fmtT(p.time)}${p.edited?" · دەستکاریکراو":""}</div>${p.title?`<div class="t" style="color:#FEBD11">${esc(p.title)}</div>`:""}${p.body?`<p>${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}">`:""}
+      <div class="pcard"><div class="s">${fmtT(p.time)}${p.edited?" · دەستکاریکراو":""}</div>${p.title?`<div class="t" style="color:#FEBD11;${alCss(p.align)}">${esc(p.title)}</div>`:""}${p.body?`<p style="${alCss(p.align)}">${esc(p.body)}</p>`:""}${p.img?`<img src="${esc(p.img)}">`:""}
         <div class="acts"><button data-e="${esc(p.id)}">✎ دەستکاری</button><span class="sp"></span><button data-d="${esc(p.id)}" style="color:#FFB4B4">🗑 سڕینەوە</button></div></div>`).join("");
     $("#oPane").querySelectorAll("[data-e]").forEach(x=>x.onclick=()=>{ editing=x.dataset.e; draw() });
     $("#oPane").querySelectorAll("[data-d]").forEach(x=>x.onclick=async()=>{ if(!confirm("ئەم پۆستە لای هەمووان بسڕدرێتەوە؟")) return;
       try{ await publish(await signMsg({k:"del",ts:String(Date.now()),t:"",b:"",l:"",snd:"",h:x.dataset.d}),null,"");
         posts=posts.filter(p=>p.id!==x.dataset.d); lss("fg_posts",posts); toast("✓ سڕایەوە"); draw(); pbadge() }catch(e){ toast("نەکرا — ئینتەرنێت بپشکنە") } });
     if(editing){ $("#eX").onclick=()=>{ editing=null; draw() };
-      $("#eSave").onclick=async()=>{ try{ const o=await signMsg({k:"edit",ts:String(Date.now()),t:$("#eT").value.trim(),b:$("#eB").value.trim(),l:fixLink($("#eL").value),snd:"",h:editing});
-        await publish(o,null,""); const p=posts.find(x=>x.id===editing); Object.assign(p,{title:o.t,body:o.b,link:o.l,edited:Number(o.ts)}); lss("fg_posts",posts); editing=null; toast("✓ گۆڕدرا"); draw() }catch(e){ toast("نەکرا") } } } };
+      let eal=(posts.find(x=>x.id===editing)||{}).align||"r";
+      $("#eAl").querySelectorAll("button").forEach(x=>x.onclick=()=>{ eal=x.dataset.a; $("#eAl").querySelectorAll("button").forEach(y=>y.classList.toggle("on",y.dataset.a===eal)) });
+      $("#eSave").onclick=async()=>{ try{ const o=await signMsg({k:"edit",ts:String(Date.now()),t:$("#eT").value.trim(),b:$("#eB").value.trim(),l:fixLink($("#eL").value),snd:"",h:editing}); o.a=eal;
+        await publish(o,null,""); const p=posts.find(x=>x.id===editing); Object.assign(p,{title:o.t,body:o.b,link:o.l,align:eal,edited:Number(o.ts)}); lss("fg_posts",posts); editing=null; toast("✓ گۆڕدرا"); draw() }catch(e){ toast("نەکرا") } } } };
   draw();
 }
 function toJpeg(file){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const m=Math.max(im.width,im.height), k=m>1280?1280/m:1;
