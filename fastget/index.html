@@ -282,7 +282,9 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
       <h4>ماڵپەڕەکان</h4>
       <div class="set" onclick="clearHist()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
         <div class="grow"><div class="t">سڕینەوەی مێژوو</div><div class="s">هەموو ئەو ماڵپەڕانەی سەردانت کردوون</div></div></div>
-      <h4>بزوێنەر</h4>
+      <h4>نوێکردنەوە</h4>
+      <div class="set" id="appUpd" onclick="appUpdate()"><div class="ic">📲</div>
+        <div class="grow"><div class="t">نوێکردنەوەی ئەپ</div><div class="s" id="appUpdS">پشکنین…</div></div><div id="appUpdB"></div></div>
       <div class="set" onclick="updEngine()"><div class="ic"><svg viewBox="0 0 24 24" style="fill:var(--red);stroke:none"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
         <div class="grow"><div class="t">نوێکردنەوەی بزوێنەری داگرتن</div><div class="s" id="eng">yt-dlp</div></div><div id="engSp"></div></div>
       <h4>دەربارە</h4>
@@ -335,7 +337,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "8";
+const SITE_VERSION = "9";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -514,10 +516,38 @@ function refreshSettings(){
   $("#wifi").classList.toggle("on", !!s.wifi);
   document.querySelectorAll("#dest button").forEach(b=>{ b.classList.toggle("on", b.dataset.d===ls("fg_dest","ask")); b.onclick=()=>{ lss("fg_dest",b.dataset.d); refreshSettings() } }); $("#eng").textContent="yt-dlp "+(s.engine||"…")+" · بۆ ئەوەی هەمیشە ئیش بکات";
   const v=JSON.parse(A("vaultState")||"{}"); $("#vsub").textContent = v.hasPin ? v.count+" فایلی شاراوە · بە وشەی نهێنی" : "فایلەکانت بشارەوە بە وشەی نهێنی و گیمەیڵ";
-  $("#ver").textContent="ئەپ "+(A("appVersion")||"")+" · سایت "+SITE_VERSION;
+  showUpd(); $("#ver").textContent="ئەپ "+(A("appVersion")||"")+" · سایت "+SITE_VERSION;
 }
 function toggleWifi(){ const on=!$("#wifi").classList.contains("on"); A("setWifi",on); refreshSettings() }
-async function updEngine(){ if(!APP) return; $("#engSp").innerHTML='<div class="spin" style="color:var(--red)"></div>'; const r=await call("updateEngine"); $("#engSp").innerHTML=""; toast("✓ yt-dlp "+(r.engine||"")); refreshSettings() }
+async function updEngine(){ if(!APP) return; const before=JSON.parse(A("getSettings")||"{}").engine||"";
+  $("#engSp").innerHTML='<div class="spin" style="color:var(--red)"></div>'; const r=await call("updateEngine"); $("#engSp").innerHTML="";
+  toast(r.engine&&r.engine!==before ? "✓ نوێکرایەوە بۆ "+r.engine : "✓ نوێترین وەشانە ("+(r.engine||before)+")"); refreshSettings(); checkApp() }
+
+/* ---------- optional app update: never forced, only when the user taps */
+let latest=null;
+async function checkApp(){
+  try{
+    const r=await (await fetch("https://api.github.com/repos/gashtiar0/Scannertext/releases?per_page=30",{cache:"no-store"})).json();
+    const rel=r.find(x=>/^fastget-v/.test(x.tag_name)&&x.assets&&x.assets.length); if(!rel) return;
+    latest={v:rel.tag_name.replace("fastget-v",""), url:rel.assets[0].browser_download_url};
+  }catch(e){}
+  showUpd();
+}
+const vnum=v=>(v||"0").split(".").map(Number).reduce((a,b)=>a*1000+b,0);
+function showUpd(){
+  const mine=A("appVersion")||"";
+  if(!latest){ $("#appUpdS").textContent="ئەپ "+mine; return }
+  const nw=vnum(latest.v)>vnum(mine);
+  $("#appUpdS").innerHTML = nw ? `<b style="color:var(--grn)">وەشانی نوێ هەیە: ${esc(latest.v)}</b> · ئێستا ${esc(mine)}` : "✓ نوێترین وەشانە ("+esc(mine)+")";
+  $("#appUpdB").innerHTML = nw ? '<span class="btn r" style="height:34px;padding:0 12px;font-size:13px">نوێکردنەوە</span>' : "";
+  const dot=document.querySelector('nav [data-t=set] span'); if(dot) dot.style.boxShadow = nw ? "inset 0 0 0 2px var(--grn)" : "";
+}
+function appUpdate(){
+  if(!latest) return checkApp();
+  if(!(vnum(latest.v)>vnum(A("appVersion")||""))) return toast("✓ نوێترین وەشانت هەیە");
+  toast("⬇ «بەڵێ» دابگرە، پاشان لە ئاگادارییەکە کرتە بکە بۆ دامەزراندن");
+  location.href=latest.url;   // the app opens it in its browser, which asks to download; tap the notification to install
+}
 
 /* ---------- vault */
 const V = () => JSON.parse(A("vaultState")||"{}");
@@ -662,7 +692,7 @@ FG.onImport=(k,n)=>{ const p=$("#impP"); if(p) p.textContent=(k+1)+"/"+n };
 
 /* ---------- start */
 if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
-renderTiles(); watch();
+renderTiles(); watch(); if(APP) checkApp();
 setTimeout(()=>{ const t=A("sharedText"); if(t){ $("#link").value=t; find() } }, 300);
 // stay fresh: reload when a new version of this site is published
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim(); if(v && v!==SITE_VERSION && sessionStorage.getItem("fgv")!==v){ sessionStorage.setItem("fgv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
