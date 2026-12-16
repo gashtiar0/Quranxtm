@@ -119,6 +119,10 @@ h3.sec{font-size:15px;margin:6px 4px 10px;color:var(--acc)}
 .dlic b{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#16a34a;border:2px solid #fff;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{transform:scale(1.3)}}
 .dlbtn{background:#1a1300;color:var(--acc2);font-weight:700;font-size:12px;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.paycard{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px;animation:fade .35s both;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.paycard:active{transform:scale(.98)}
+.paylogo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;flex:none;box-shadow:0 6px 16px #0005}
+.paynum{font-size:19px;font-weight:900;letter-spacing:1px;direction:ltr;text-align:start}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .ov.on{transform:none}
@@ -227,6 +231,7 @@ textarea.fld{min-height:120px;resize:vertical}
   <button class="ditem" onclick="closeDrawer();tab('home')"><span class="ic">🏠</span><span data-t="home"></span></button>
   <button class="ditem" onclick="closeDrawer();openNotes()"><span class="ic">🔔</span><span data-t="notes"></span></button>
   <button class="ditem" onclick="closeDrawer();tab('contact')"><span class="ic">📞</span><span data-t="contact"></span></button>
+  <button class="ditem" onclick="closeDrawer();openPay()"><span class="ic">💳</span><span data-t="pay"></span></button>
   <button class="ditem" onclick="closeDrawer();openSettings()"><span class="ic">⚙️</span><span data-t="settings"></span></button>
 <div id="dlS" hidden></div>
   <button class="ditem" onclick="closeDrawer();shareApp()"><span class="ic">💌</span><span data-t="share"></span></button>
@@ -239,6 +244,9 @@ textarea.fld{min-height:120px;resize:vertical}
 <div class="ov" id="setOv"><div class="ovh"><button class="ib" onclick="closeOv('setOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="settings"></span></div><div class="ovb" id="settings"></div></div>
 <div class="ov" id="ownOv"><div class="ovh"><button class="ib" onclick="closeOv('ownOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="owner"></span></div><div class="ovb" id="owner"></div></div>
 
+<div class="ov" id="payOv"><div class="ovh"><button class="ib" onclick="closeOv('payOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="pay"></span></div><div class="ovb" id="pay"></div></div>
+<div class="modal" id="paym"><div class="sheet" style="text-align:center"><div style="font-size:40px">🔒</div><div class="t" style="margin:6px 0" data-t="payCode"></div>
+  <div class="dots" id="pd"></div><div class="pad" id="ppad"></div></div></div>
 <div id="full"><div style="position:relative"><img class="fi" id="fImg" alt=""><button class="ib" onclick="closeFull()" style="position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline-start:8px;background:#000a;color:#fff"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="fb"><div class="s" id="fTime"></div><h2 id="fTitle"></h2><div id="fPrice"></div><div class="body" id="fBody"></div></div>
   <div class="fa"><a class="btn wa full" id="fWa"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/></svg><span data-t="askwa"></span></a>
@@ -257,7 +265,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="2";
+const SITE_VERSION="3";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -272,28 +280,28 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 
 /* ===================== languages ===================== */
 const L={
-ckb:{name:"کوردی",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
+ckb:{name:"کوردی",pay:"پارەدان",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
  call:"پەیوەندی",location:"شوێن",search:"گەڕان لە بەرهەمەکان…",latest:"نوێترین بەرهەم و پۆستەکان",askwa:"پرسیار لە واتسئەپ",open:"کردنەوەی لینک",watch:"سەیرکردنی ڤیدیۆ",
  ok:"✓ تێگەیشتم",newpost:"پۆستی نوێ",empty:"هێشتا هیچ پۆستێک نییە",nores:"هیچ نەدۆزرایەوە",phone:"ژمارەی مۆبایل",address:"ناونیشان",hours:"کاتی کارکردن",map:"بینین لەسەر نەخشە",
  social:"تۆڕە کۆمەڵایەتییەکان",live:"پۆستی نوێ پڕ بە شاشە دەربکەوێت",liveS:"کاتێک پۆستێک دێت، یەکسەر دەیبینیت",perm:"ڕێگەدان بە «پیشاندان لەسەر ئەپەکانی تر»",
  permT:"ڕێگە بدە پۆستەکان پڕ بە شاشە بێن",permB:"بۆ ئەوەی هەر بەرهەم و پۆستێکی نوێ یەکسەر لەسەر شاشەکەت دەربکەوێت — تەنانەت کاتێک ئەپەکە داخراوە.",allow:"ڕێگەدان",later:"دواتر",
  upd:"وەشانی نوێ هەیە",latestv:"نوێترین وەشانە",getapp:"ئەپی دووبرا دابەزێنە",code:"کۆدەکە بنووسە",wrong:"کۆدەکە هەڵەیە",sent:"✓ نێردرا",saved:"✓ پاشەکەوت کرا",
  copied:"✓ کۆپی کرا",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپەکەیان دابەزێنە:",price:"نرخ",now:"ئێستا",min:"خولەک لەمەوبەر",hr:"کاتژمێر لەمەوبەر",day:"ڕۆژ لەمەوبەر",welcome:"بەخێربێن بۆ"},
-kmr:{name:"بادینی",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
+kmr:{name:"بادینی",pay:"پارەدان",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
  call:"تەلەفون",location:"جه",search:"لێگەڕیان د بەرهەمان دا…",latest:"نووترین بەرهەم و پوست",askwa:"پسیار ل واتسئەپێ",open:"لینکێ ڤەکە",watch:"ڤیدیۆیێ ببینە",
  ok:"✓ من تێگەهشت",newpost:"پوستەکا نوو",empty:"هێشتا چ پوست نینن",nores:"چ نەهاتە دیتن",phone:"ژمارا مۆبایلێ",address:"ناڤ و نیشان",hours:"دەمێ کارکرنێ",map:"ل سەر نەخشێ ببینە",
  social:"تۆڕێن جڤاکی",live:"پوستا نوو ب هەمی شاشێ دیار ببیت",liveS:"دەمێ پوستەک دهێت، دەستبەجێ دێ بینی",perm:"دەستووری بدە «دیارکرن ل سەر ئەپێن دی»",
  permT:"دەستووری بدە پوست ب هەمی شاشێ بهێن",permB:"دا هەر بەرهەم و پوستەکا نوو دەستبەجێ ل سەر شاشا تە دیار ببیت — هەتا ئەگەر ئەپ گرتی بیت ژی.",allow:"دەستووری بدە",later:"پاشی",
  upd:"ڤەشانەکا نوو هەیە",latestv:"نووترین ڤەشانە",getapp:"ئەپێ دووبرا داگرە",code:"کۆدی بنڤیسە",wrong:"کۆد خەلەتە",sent:"✓ هاتە هنارتن",saved:"✓ هاتە پاراستن",
  copied:"✓ هاتە کۆپیکرن",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپێ وان داگرە:",price:"بها",now:"نهۆ",min:"خولەک بەری نوکە",hr:"دەمژمێر بەری نوکە",day:"رۆژ بەری نوکە",welcome:"ب خێر بێن بۆ"},
-ar:{name:"العربية",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
+ar:{name:"العربية",pay:"الدفع",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
  call:"اتصال",location:"الموقع",search:"ابحث في المنتجات…",latest:"أحدث المنتجات والمنشورات",askwa:"اسأل عبر واتساب",open:"فتح الرابط",watch:"مشاهدة الفيديو",
  ok:"✓ فهمت",newpost:"منشور جديد",empty:"لا توجد منشورات بعد",nores:"لا توجد نتائج",phone:"رقم الهاتف",address:"العنوان",hours:"أوقات العمل",map:"عرض على الخريطة",
  social:"مواقع التواصل",live:"عرض المنشور الجديد بملء الشاشة",liveS:"عند وصول منشور جديد تراه فوراً",perm:"السماح بـ «الظهور فوق التطبيقات الأخرى»",
  permT:"اسمح بظهور المنشورات بملء الشاشة",permB:"ليظهر كل منتج ومنشور جديد على شاشتك فوراً — حتى عندما يكون التطبيق مغلقاً.",allow:"سماح",later:"لاحقاً",
  upd:"يوجد إصدار جديد",latestv:"أحدث إصدار",getapp:"حمّل تطبيق دووبرا",code:"اكتب الرمز",wrong:"الرمز خاطئ",sent:"✓ تم الإرسال",saved:"✓ تم الحفظ",
  copied:"✓ تم النسخ",shareTxt:"📱 دووبرا — موبايلات وإلكترونيات. حمّل تطبيقهم:",price:"السعر",now:"الآن",min:"دقيقة مضت",hr:"ساعة مضت",day:"يوم مضى",welcome:"أهلاً بكم في"},
-en:{name:"English",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
+en:{name:"English",pay:"Payment",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
  call:"Call",location:"Location",search:"Search products…",latest:"Latest products & posts",askwa:"Ask on WhatsApp",open:"Open link",watch:"Watch video",
  ok:"✓ Got it",newpost:"New post",empty:"No posts yet",nores:"Nothing found",phone:"Phone",address:"Address",hours:"Opening hours",map:"View on map",
  social:"Social media",live:"Show new posts full screen",liveS:"New posts appear the moment they arrive",perm:"Allow «display over other apps»",
@@ -447,8 +455,8 @@ const FG=window.FG={
   onPost(ev){ try{ const e=typeof ev==="string"?JSON.parse(ev):ev; applyEvent(e,false).then(()=>{ const p=posts.find(x=>x.id===e.id); if(p&&!readSet().has(p.id)) showPop(p,false) }) }catch(x){} },
   onResume(){ renderFeed(); badge(); if($("#setOv").classList.contains("on")) renderSettings(); checkUpdate() },
   back(){ for(const id of ["pop","full"]) if($("#"+id).classList.contains("on")){ id==="pop"?$("#popOk").click():closeFull(); return true }
-    for(const id of ["permm"]) if($("#"+id).classList.contains("on")){ closeModal(id); return true }
-    for(const id of ["ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); return true }
+    for(const id of ["paym","permm"]) if($("#"+id).classList.contains("on")){ closeModal(id); return true }
+    for(const id of ["payOv","ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); return true }
     if($("#drawer").classList.contains("on")){ closeDrawer(); return true }
     if(cur!=="home"){ tab("home"); return true } return false }
 };
@@ -496,6 +504,34 @@ function renderSettings(){
 }
 function toggleLive(){ const v=!liveOn(); if(APP&&A("isLive")!=null) A("setLive",v); lss("db_live",v); renderSettings() }
 function renderAll(){ renderFeed(); renderContact(); renderAbout(); badge(); applyLang() }
+
+/* ===================== payment (numbers copy only with the code) ===================== */
+const PAY_LOGO={fib:["FIB","#0b7a75","#14b8a6"],qi:["Qi","#d97706","#fbbf24"],zain:["Zain","#111827","#a3e635"],nas:["NAS","#1d4ed8","#60a5fa"],nass:["NASS","#7c3aed","#c4b5fd"],asia:["Asia","#dc2626","#f87171"]};
+const PAY_NAME={fib:"FIB — First Iraqi Bank",qi:"Qi Card",zain:"ZainCash",nas:"NAS Wallet",nass:"NassPay",asia:"AsiaPay"};
+const PAY_DEFAULT=[{k:"fib",n:"7508954326",h:"ibrahem"},{k:"qi",n:"7821475701",h:"ibrahem"},{k:"zain",n:"7821475701",h:"ibrahem"},{k:"nas",n:"7508954326",h:"ibrahem"},{k:"nass",n:"7821475701",h:"ibrahem"},{k:"asia",n:"",h:"ibrahem"}];
+const PAY_HASH="bbbdeead502912b448d2521e8ce4bb83ec7cb2277feced9026f74acc38a77207";
+let payOk=false;
+function openPay(){
+  const list=(CFG.pays||PAY_DEFAULT).filter(x=>x.n);
+  $("#pay").innerHTML=`<div class="s" style="margin:4px 4px 12px">${T("payS")}</div>`+list.map((x,i)=>{ const l=PAY_LOGO[x.k]||["$","#333","#666"];
+    return `<div class="paycard" data-i="${i}" style="animation-delay:${i*50}ms"><div class="paylogo" style="background:linear-gradient(135deg,${l[1]},${l[2]})">${l[0]}</div>
+      <div class="grow"><div class="t">${esc(PAY_NAME[x.k]||x.k)}</div><div class="paynum">${esc(x.n)}</div><div class="s">${esc(x.h||"")}</div></div></div>` }).join("");
+  document.querySelectorAll("#pay .paycard").forEach(c=>{ const x=list[c.dataset.i]; c.onclick=()=>copyPay(x.n); c.oncontextmenu=e=>{ e.preventDefault(); copyPay(x.n) } });
+  $("#payOv").classList.add("on");
+}
+function copyPay(n){ if(payOk) return doCopy(n); askPayCode(()=>{ payOk=true; doCopy(n) }) }
+function doCopy(n){ const done=()=>toast(T("payOk")+" · "+n);
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done,()=>fallbackCopy(n,done)); else fallbackCopy(n,done) }
+function fallbackCopy(n,done){ const t=document.createElement("textarea"); t.value=n; t.style.cssText="position:fixed;opacity:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy") }catch(e){} t.remove(); done() }
+function askPayCode(ok){ let pin=""; const m=$("#paym"); m.classList.add("on");
+  $("#ppad").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("");
+  const draw=()=>{ $("#pd").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
+  m.onclick=e=>{ if(e.target===m) m.classList.remove("on") };
+  $("#ppad").querySelectorAll("button").forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
+    if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return;
+      if(await sha256("pay:"+pin)===PAY_HASH){ m.classList.remove("on"); ok() } else { pin=""; draw(); $("#pd").classList.add("bad"); setTimeout(()=>$("#pd").classList.remove("bad"),400); toast(T("wrong")) } return }
+    else if(pin.length<8) pin+=k; draw() });
+}
 
 /* ===================== app download / update / share ===================== */
 const SITE="https://gashtiar0.github.io/Quranxtm/dubra/";
@@ -592,9 +628,12 @@ function paneEdit(){
       ${[["c1","ڕەنگی ١"],["c2","ڕەنگی ٢"],["acc","زێڕینی"]].map(([k,l])=>`<label class="card" style="flex:1;margin:0;text-align:center;padding:10px"><input type="color" id="col_${k}" value="${c[k]||(THEMES[c.theme]||THEMES.navy)[k==="c1"?0:k==="c2"?1:2]}" style="width:44px;height:34px;border:0;background:none"><div class="s">${l}</div></label>`).join("")}</div>
     <button class="btn g full" style="margin-top:8px;height:40px" id="colReset">↺ ڕەنگی بنەڕەت</button>
     ${F.map(([k,l])=>`<div class="lbl">${l}</div>${k==="hours"?`<textarea class="fld" id="cf_${k}" style="min-height:70px">${esc(c[k]||"")}</textarea>`:`<input class="fld" id="cf_${k}" value="${esc(c[k]||"")}" ${["phone","wa","map","fb","ig","tt","sc","tg"].includes(k)?'style="direction:ltr"':""}>`}`).join("")}
+    <div class="lbl">💳 ژمارەکانی پارەدان (بەتاڵ = نیشان نادرێت)</div>
+    ${(c.pays||PAY_DEFAULT).map(x=>`<div style="display:flex;gap:6px;align-items:center"><span style="width:62px;font-size:12px">${PAY_LOGO[x.k][0]}</span><input class="fld" data-pn="${x.k}" value="${esc(x.n)}" style="direction:ltr;flex:2" placeholder="ژمارە"><input class="fld" data-ph2="${x.k}" value="${esc(x.h)}" style="flex:1" placeholder="ناو"></div>`).join("")}
     <div class="lbl">دەربارەی دوکان</div><textarea class="fld" id="cf_about">${esc(c.about||"")}</textarea>
     <div style="display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)"><button class="btn g" id="cfPrev">👁 پێشبینین</button><button class="btn gold" style="flex:1" id="cfSave">💾 پاشەکەوت بۆ هەمووان</button></div>`;
-  const collect=()=>{ const n=Object.assign({},c); F.concat([["about"]]).forEach(([k])=>n[k]=$("#cf_"+k).value.trim()); return n };
+  const collect=()=>{ const n=Object.assign({},c); F.concat([["about"]]).forEach(([k])=>n[k]=$("#cf_"+k).value.trim());
+    n.pays=(c.pays||PAY_DEFAULT).map(x=>({k:x.k,n:$(`[data-pn="${x.k}"]`).value.trim(),h:$(`[data-ph2="${x.k}"]`).value.trim()})); return n };
   document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{ c.theme=b.dataset.th; c.c1=c.c2=c.acc=""; CFG=Object.assign({},CFG,{theme:c.theme,c1:"",c2:"",acc:""}); applyCfg(); paneEdit() });
   ["c1","c2","acc"].forEach(k=>$("#col_"+k).oninput=e=>{ c[k]=e.target.value; CFG=Object.assign({},CFG,{[k]:c[k]}); applyCfg() });
   $("#colReset").onclick=()=>{ c.c1=c.c2=c.acc=""; CFG=Object.assign({},CFG,{c1:"",c2:"",acc:""}); applyCfg(); paneEdit() };
