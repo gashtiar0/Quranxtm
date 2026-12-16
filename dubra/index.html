@@ -132,6 +132,21 @@ h3.sec{font-size:15px;margin:6px 4px 10px;color:var(--acc)}
 .chatbar textarea{flex:1;background:var(--card);border:0;outline:0;border-radius:20px;padding:12px 16px;color:var(--txt);resize:none;max-height:120px}
 .send{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
 .cust{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px;margin-bottom:8px}
+.jstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.jstat{background:var(--card);border-radius:18px;padding:12px 6px;text-align:center;border-top:3px solid var(--c)}
+.jstat b{display:block;font-size:24px;color:var(--c)}.jstat span{font-size:11px;color:var(--mut)}
+.job{background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px;border-inline-start:5px solid var(--c);animation:fade .35s both;box-shadow:0 6px 18px #0003}
+.jtop{display:flex;align-items:center;gap:10px}
+.tk{min-width:46px;height:46px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-weight:900;font-size:15px;color:var(--acc2)}
+.pill{background:var(--c);color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;white-space:nowrap}
+.jprob{margin-top:10px;font-size:13px;background:#ffffff08;border-radius:12px;padding:8px 10px;white-space:pre-wrap}
+.jmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12px;color:var(--mut)}
+.ahead{color:var(--acc2);font-weight:700}
+.jown{display:flex;gap:6px;margin-top:10px}
+.jown button{flex:1;padding:8px 2px;border-radius:12px;background:var(--card2);font-size:11px;border:1.5px solid transparent}
+.jown button.on{background:var(--c);color:#fff;font-weight:700}
+.jown button:last-child{flex:0 0 40px}
+.fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline-start:18px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 26px #0007;z-index:5}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .ov.on{transform:none}
@@ -218,11 +233,19 @@ textarea.fld{min-height:120px;resize:vertical}
       <h3 class="sec" data-t="latest"></h3>
       <div class="grid" id="feed"></div>
     </section>
+    <section class="page" id="p-service">
+      <div class="jstats" id="jstats"></div>
+      <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="jq" data-ph="jsearch" oninput="renderJobs()"></div>
+      <div class="chips" id="jf"><button data-f="all" onclick="jobFilter='all';renderJobs()" data-t="all"></button><button data-f="w" onclick="jobFilter='w';renderJobs()" data-t="stW"></button><button data-f="p" onclick="jobFilter='p';renderJobs()" data-t="stP"></button><button data-f="d" onclick="jobFilter='d';renderJobs()" data-t="stD"></button></div>
+      <div id="jobs"></div>
+      <button class="fab gold" id="jAdd" onclick="addJobForm()" hidden><svg viewBox="0 0 24 24" style="stroke:#1a1300;stroke-width:3"><path d="M12 5v14M5 12h14"/></svg></button>
+    </section>
     <section class="page" id="p-contact"><div id="contact"></div></section>
     <section class="page" id="p-about"><div id="about"></div></section>
   </main>
   <nav>
     <button class="on" data-p="home" onclick="tab('home')"><span><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><b data-t="home"></b></button>
+    <button data-p="service" onclick="tab('service')"><span><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.6-2.6a4 4 0 0 0-5-5L4 12l8-8z"/></svg></span><b data-t="service"></b></button>
     <button data-p="contact" onclick="tab('contact')"><span><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><b data-t="contact"></b></button>
     <button data-p="about" onclick="tab('about')"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span><b data-t="about"></b></button>
   </nav>
@@ -263,6 +286,7 @@ textarea.fld{min-height:120px;resize:vertical}
   <div class="ovb" id="chatBody" style="display:flex;flex-direction:column;gap:6px"></div>
   <div class="chatbar"><textarea id="chatIn" rows="1" data-ph="msgPh"></textarea><button class="send gold" id="chatSend"><svg viewBox="0 0 24 24" style="fill:#1a1300;stroke:none"><path d="M3 20.5 21 12 3 3.5v6.6L15 12 3 13.9z"/></svg></button></div></div>
 <div class="ov" id="regOv"><div class="ovh"><button class="ib" onclick="closeOv('regOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="reg"></span></div><div class="ovb" id="reg"></div></div>
+<div class="modal" id="jobm" onclick="if(event.target==this)closeModal('jobm')"><div class="sheet" id="jobForm"></div></div>
 <div id="full"><div style="position:relative"><img class="fi" id="fImg" alt=""><button class="ib" onclick="closeFull()" style="position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline-start:8px;background:#000a;color:#fff"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="fb"><div class="s" id="fTime"></div><h2 id="fTitle"></h2><div id="fPrice"></div><div class="body" id="fBody"></div></div>
   <div class="fa"><a class="btn wa full" id="fWa"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/></svg><span data-t="askwa"></span></a>
@@ -281,7 +305,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="9";
+const SITE_VERSION="10";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -296,28 +320,28 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 
 /* ===================== languages ===================== */
 const L={
-ckb:{name:"کوردی",selfReg:"خۆتۆمارکردن",regDone:"تۆمار کرایت ✓",startChat:"دەستپێکردنی چات",editMe:"دەستکاریکردن",custs:"موشتەرییەکان",viaWa:"بە واتسئەپ بنێرە",chat:"نامە ناردن",reg:"تۆمارکردنی موشتەری",msgPh:"نامەکەت بنووسە…",yourName:"ناوت (ئارەزوومەندانە)",chatHi:"سڵاو! پرسیارەکەت بنووسە، بە زووترین کات وەڵامت دەدەینەوە.",fullName:"ناوی سیانی",tel:"ژمارەی تەلەفۆن",add:"زیادکردن",list:"لیستی موشتەرییەکان",added:"✓ تۆمار کرا",inbox:"نامەکان",noMsg:"هیچ نامەیەک نییە",need:"ناو و ژمارە بنووسە",del:"سڕینەوە",forget:"دەرچوون لەم مۆبایلە",pay:"هەژماری بانکی $",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
+ckb:{name:"کوردی",service:"خزمەتگوزاری",stW:"کاری لەسەر نەکراوە",stP:"لە کارکردندایە",stD:"تەواو بووە",ahead:"نۆرە لە پێشتە",yourTurn:"🔔 نۆرەی تۆیە",noJobs:"هیچ مۆبایلێک نییە",newJob:"مۆبایلی نوێ بۆ چاککردن",custName:"ناوی خاوەنی مۆبایل",phoneModel:"جۆری مۆبایل (بۆ نموونە iPhone 13)",problem:"کێشەکە",jsearch:"گەڕان بە ناو، مۆبایل یان ژمارەی نۆرە…",all:"هەموو",addPhone:"مۆبایلی نوێ",selfReg:"خۆتۆمارکردن",regDone:"تۆمار کرایت ✓",startChat:"دەستپێکردنی چات",editMe:"دەستکاریکردن",custs:"موشتەرییەکان",viaWa:"بە واتسئەپ بنێرە",chat:"نامە ناردن",reg:"تۆمارکردنی موشتەری",msgPh:"نامەکەت بنووسە…",yourName:"ناوت (ئارەزوومەندانە)",chatHi:"سڵاو! پرسیارەکەت بنووسە، بە زووترین کات وەڵامت دەدەینەوە.",fullName:"ناوی سیانی",tel:"ژمارەی تەلەفۆن",add:"زیادکردن",list:"لیستی موشتەرییەکان",added:"✓ تۆمار کرا",inbox:"نامەکان",noMsg:"هیچ نامەیەک نییە",need:"ناو و ژمارە بنووسە",del:"سڕینەوە",forget:"دەرچوون لەم مۆبایلە",pay:"هەژماری بانکی $",payS:"بۆ پارەدان یەکێک لەمانە بەکاربهێنە",payCode:"کۆدەکە بنووسە",payOk:"✓ وەرگیرا",dl:"دابەزاندن",update:"نوێکردنەوە",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پۆستەکان",settings:"ڕێکخستن",download:"دابەزاندنی ئەپ",share:"ناردن بۆ هاوڕێ",owner:"پرۆفایلی خاوەن",
  call:"پەیوەندی",location:"شوێن",search:"گەڕان لە بەرهەمەکان…",latest:"نوێترین بەرهەم و پۆستەکان",askwa:"پرسیار لە واتسئەپ",open:"کردنەوەی لینک",watch:"سەیرکردنی ڤیدیۆ",
  ok:"✓ تێگەیشتم",newpost:"پۆستی نوێ",empty:"هێشتا هیچ پۆستێک نییە",nores:"هیچ نەدۆزرایەوە",phone:"ژمارەی مۆبایل",address:"ناونیشان",hours:"کاتی کارکردن",map:"بینین لەسەر نەخشە",
  social:"تۆڕە کۆمەڵایەتییەکان",live:"پۆستی نوێ پڕ بە شاشە دەربکەوێت",liveS:"کاتێک پۆستێک دێت، یەکسەر دەیبینیت",perm:"ڕێگەدان بە «پیشاندان لەسەر ئەپەکانی تر»",
  permT:"ڕێگە بدە پۆستەکان پڕ بە شاشە بێن",permB:"بۆ ئەوەی هەر بەرهەم و پۆستێکی نوێ یەکسەر لەسەر شاشەکەت دەربکەوێت — تەنانەت کاتێک ئەپەکە داخراوە.",allow:"ڕێگەدان",later:"دواتر",
  upd:"وەشانی نوێ هەیە",latestv:"نوێترین وەشانە",getapp:"ئەپی دووبرا دابەزێنە",code:"کۆدەکە بنووسە",wrong:"کۆدەکە هەڵەیە",sent:"✓ نێردرا",saved:"✓ پاشەکەوت کرا",
  copied:"✓ کۆپی کرا",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپەکەیان دابەزێنە:",price:"نرخ",now:"ئێستا",min:"خولەک لەمەوبەر",hr:"کاتژمێر لەمەوبەر",day:"ڕۆژ لەمەوبەر",welcome:"بەخێربێن بۆ"},
-kmr:{name:"بادینی",selfReg:"خۆ تۆمارکرن",regDone:"تو هاتی تۆمارکرن ✓",startChat:"دەستپێکرنا چاتێ",editMe:"گوهۆڕین",custs:"کڕیار",viaWa:"ب واتسئەپێ بهنێرە",chat:"نامە هنارتن",reg:"تۆمارکرنا کڕیاری",msgPh:"نامەیا خۆ بنڤیسە…",yourName:"ناڤێ تە (ئارەزوومەندانە)",chatHi:"سلاڤ! پسیارا خۆ بنڤیسە، ب زووترین دەم دێ بەرسڤا تە دەین.",fullName:"ناڤێ سیانی",tel:"ژمارا تەلەفونێ",add:"زێدەکرن",list:"لیستا کڕیاران",added:"✓ هاتە تۆمارکرن",inbox:"نامە",noMsg:"چ نامە نینن",need:"ناڤ و ژمارێ بنڤیسە",del:"ژێبرن",forget:"دەرکەفتن ژ ڤی مۆبایلی",pay:"هەژمارا بانکی $",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
+kmr:{name:"بادینی",service:"خزمەتگوزاری",stW:"کار ل سەر نەهاتیە کرن",stP:"د کارکرنێ دایە",stD:"ب دوماهی هات",ahead:"نۆرە ل پێشیا تە",yourTurn:"🔔 نۆرا تەیە",noJobs:"چ مۆبایل نینن",newJob:"مۆبایلەکێ نوو بۆ چێکرنێ",custName:"ناڤێ خودانێ مۆبایلێ",phoneModel:"جۆرێ مۆبایلێ",problem:"ئاریشە",jsearch:"لێگەڕیان ب ناڤ، مۆبایل یان ژمارا نۆرێ…",all:"هەمی",addPhone:"مۆبایلەکێ نوو",selfReg:"خۆ تۆمارکرن",regDone:"تو هاتی تۆمارکرن ✓",startChat:"دەستپێکرنا چاتێ",editMe:"گوهۆڕین",custs:"کڕیار",viaWa:"ب واتسئەپێ بهنێرە",chat:"نامە هنارتن",reg:"تۆمارکرنا کڕیاری",msgPh:"نامەیا خۆ بنڤیسە…",yourName:"ناڤێ تە (ئارەزوومەندانە)",chatHi:"سلاڤ! پسیارا خۆ بنڤیسە، ب زووترین دەم دێ بەرسڤا تە دەین.",fullName:"ناڤێ سیانی",tel:"ژمارا تەلەفونێ",add:"زێدەکرن",list:"لیستا کڕیاران",added:"✓ هاتە تۆمارکرن",inbox:"نامە",noMsg:"چ نامە نینن",need:"ناڤ و ژمارێ بنڤیسە",del:"ژێبرن",forget:"دەرکەفتن ژ ڤی مۆبایلی",pay:"هەژمارا بانکی $",payS:"بۆ پارەدانێ ئێک ژ ڤان بکاربینە",payCode:"کۆدی بنڤیسە",payOk:"✓ هاتە وەرگرتن",dl:"داگرتن",update:"نووکرن",home:"سەرەکی",contact:"پەیوەندی",about:"دەربارە",language:"زمان",notes:"پوست",settings:"رێکخستن",download:"ئەپێ داگرە",share:"بهنێرە بۆ هەڤالان",owner:"پرۆفایلا خودانی",
  call:"تەلەفون",location:"جه",search:"لێگەڕیان د بەرهەمان دا…",latest:"نووترین بەرهەم و پوست",askwa:"پسیار ل واتسئەپێ",open:"لینکێ ڤەکە",watch:"ڤیدیۆیێ ببینە",
  ok:"✓ من تێگەهشت",newpost:"پوستەکا نوو",empty:"هێشتا چ پوست نینن",nores:"چ نەهاتە دیتن",phone:"ژمارا مۆبایلێ",address:"ناڤ و نیشان",hours:"دەمێ کارکرنێ",map:"ل سەر نەخشێ ببینە",
  social:"تۆڕێن جڤاکی",live:"پوستا نوو ب هەمی شاشێ دیار ببیت",liveS:"دەمێ پوستەک دهێت، دەستبەجێ دێ بینی",perm:"دەستووری بدە «دیارکرن ل سەر ئەپێن دی»",
  permT:"دەستووری بدە پوست ب هەمی شاشێ بهێن",permB:"دا هەر بەرهەم و پوستەکا نوو دەستبەجێ ل سەر شاشا تە دیار ببیت — هەتا ئەگەر ئەپ گرتی بیت ژی.",allow:"دەستووری بدە",later:"پاشی",
  upd:"ڤەشانەکا نوو هەیە",latestv:"نووترین ڤەشانە",getapp:"ئەپێ دووبرا داگرە",code:"کۆدی بنڤیسە",wrong:"کۆد خەلەتە",sent:"✓ هاتە هنارتن",saved:"✓ هاتە پاراستن",
  copied:"✓ هاتە کۆپیکرن",shareTxt:"📱 دووبرا — مۆبایل و ئەلیکترۆنیات. ئەپێ وان داگرە:",price:"بها",now:"نهۆ",min:"خولەک بەری نوکە",hr:"دەمژمێر بەری نوکە",day:"رۆژ بەری نوکە",welcome:"ب خێر بێن بۆ"},
-ar:{name:"العربية",selfReg:"التسجيل",regDone:"تم تسجيلك ✓",startChat:"ابدأ المحادثة",editMe:"تعديل",custs:"الزبائن",viaWa:"أرسل عبر واتساب",chat:"مراسلة",reg:"تسجيل زبون",msgPh:"اكتب رسالتك…",yourName:"اسمك (اختياري)",chatHi:"مرحباً! اكتب سؤالك وسنرد عليك بأسرع وقت.",fullName:"الاسم الثلاثي",tel:"رقم الهاتف",add:"إضافة",list:"قائمة الزبائن",added:"✓ تم التسجيل",inbox:"الرسائل",noMsg:"لا توجد رسائل",need:"اكتب الاسم والرقم",del:"حذف",forget:"خروج من هذا الجهاز",pay:"الحسابات البنكية $",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
+ar:{name:"العربية",service:"الصيانة",stW:"لم يبدأ العمل",stP:"قيد الإصلاح",stD:"تم الإصلاح",ahead:"دور قبلك",yourTurn:"🔔 دورك الآن",noJobs:"لا توجد أجهزة",newJob:"جهاز جديد للإصلاح",custName:"اسم صاحب الجهاز",phoneModel:"نوع الجهاز (مثلاً iPhone 13)",problem:"المشكلة",jsearch:"ابحث بالاسم أو الجهاز أو رقم الدور…",all:"الكل",addPhone:"جهاز جديد",selfReg:"التسجيل",regDone:"تم تسجيلك ✓",startChat:"ابدأ المحادثة",editMe:"تعديل",custs:"الزبائن",viaWa:"أرسل عبر واتساب",chat:"مراسلة",reg:"تسجيل زبون",msgPh:"اكتب رسالتك…",yourName:"اسمك (اختياري)",chatHi:"مرحباً! اكتب سؤالك وسنرد عليك بأسرع وقت.",fullName:"الاسم الثلاثي",tel:"رقم الهاتف",add:"إضافة",list:"قائمة الزبائن",added:"✓ تم التسجيل",inbox:"الرسائل",noMsg:"لا توجد رسائل",need:"اكتب الاسم والرقم",del:"حذف",forget:"خروج من هذا الجهاز",pay:"الحسابات البنكية $",payS:"للدفع استخدم إحدى هذه الطرق",payCode:"اكتب الرمز",payOk:"✓ تم",dl:"تحميل",update:"تحديث",home:"الرئيسية",contact:"تواصل",about:"من نحن",language:"اللغة",notes:"المنشورات",settings:"الإعدادات",download:"تحميل التطبيق",share:"أرسل لصديق",owner:"ملف المالك",
  call:"اتصال",location:"الموقع",search:"ابحث في المنتجات…",latest:"أحدث المنتجات والمنشورات",askwa:"اسأل عبر واتساب",open:"فتح الرابط",watch:"مشاهدة الفيديو",
  ok:"✓ فهمت",newpost:"منشور جديد",empty:"لا توجد منشورات بعد",nores:"لا توجد نتائج",phone:"رقم الهاتف",address:"العنوان",hours:"أوقات العمل",map:"عرض على الخريطة",
  social:"مواقع التواصل",live:"عرض المنشور الجديد بملء الشاشة",liveS:"عند وصول منشور جديد تراه فوراً",perm:"السماح بـ «الظهور فوق التطبيقات الأخرى»",
  permT:"اسمح بظهور المنشورات بملء الشاشة",permB:"ليظهر كل منتج ومنشور جديد على شاشتك فوراً — حتى عندما يكون التطبيق مغلقاً.",allow:"سماح",later:"لاحقاً",
  upd:"يوجد إصدار جديد",latestv:"أحدث إصدار",getapp:"حمّل تطبيق دووبرا",code:"اكتب الرمز",wrong:"الرمز خاطئ",sent:"✓ تم الإرسال",saved:"✓ تم الحفظ",
  copied:"✓ تم النسخ",shareTxt:"📱 دووبرا — موبايلات وإلكترونيات. حمّل تطبيقهم:",price:"السعر",now:"الآن",min:"دقيقة مضت",hr:"ساعة مضت",day:"يوم مضى",welcome:"أهلاً بكم في"},
-en:{name:"English",selfReg:"Sign up",regDone:"You are registered ✓",startChat:"Start chatting",editMe:"Edit",custs:"Customers",viaWa:"Send via WhatsApp",chat:"Message us",reg:"Register a customer",msgPh:"Type your message…",yourName:"Your name (optional)",chatHi:"Hi! Write your question and we'll reply as soon as we can.",fullName:"Full name (three parts)",tel:"Phone number",add:"Add",list:"Customer list",added:"✓ Registered",inbox:"Messages",noMsg:"No messages",need:"Enter name and number",del:"Delete",forget:"Sign out on this phone",pay:"Bank accounts $",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
+en:{name:"English",service:"Repairs",stW:"Not started",stP:"In progress",stD:"Done",ahead:"ahead of you",yourTurn:"🔔 You're next",noJobs:"No phones yet",newJob:"New phone for repair",custName:"Owner's name",phoneModel:"Phone model (e.g. iPhone 13)",problem:"Problem",jsearch:"Search by name, phone or ticket…",all:"All",addPhone:"New phone",selfReg:"Sign up",regDone:"You are registered ✓",startChat:"Start chatting",editMe:"Edit",custs:"Customers",viaWa:"Send via WhatsApp",chat:"Message us",reg:"Register a customer",msgPh:"Type your message…",yourName:"Your name (optional)",chatHi:"Hi! Write your question and we'll reply as soon as we can.",fullName:"Full name (three parts)",tel:"Phone number",add:"Add",list:"Customer list",added:"✓ Registered",inbox:"Messages",noMsg:"No messages",need:"Enter name and number",del:"Delete",forget:"Sign out on this phone",pay:"Bank accounts $",payS:"Pay using one of these",payCode:"Enter the code",payOk:"✓ Done",dl:"Download",update:"Update",home:"Home",contact:"Contact",about:"About",language:"Language",notes:"Posts",settings:"Settings",download:"Download the app",share:"Send to a friend",owner:"Owner profile",
  call:"Call",location:"Location",search:"Search products…",latest:"Latest products & posts",askwa:"Ask on WhatsApp",open:"Open link",watch:"Watch video",
  ok:"✓ Got it",newpost:"New post",empty:"No posts yet",nores:"Nothing found",phone:"Phone",address:"Address",hours:"Opening hours",map:"View on map",
  social:"Social media",live:"Show new posts full screen",liveS:"New posts appear the moment they arrive",perm:"Allow «display over other apps»",
@@ -394,6 +418,7 @@ function savePosts(){ posts.sort((a,b)=>b.time-a.time); lss("db_posts",posts.sli
 async function applyEvent(ev,fresh){
   if(!ev || (ev.event&&ev.event!=="message")) return;
   const o=await verifyMsg(ev.message); if(!o) return;
+  if(o.k==="job"||o.k==="jobst"||o.k==="jobdel"){ applyJob(o); return }
   if(o.k==="del"){ deleted.add(o.h); posts=posts.filter(p=>p.id!==o.h); savePosts(); return }
   if(o.k==="edit"){ const p=posts.find(p=>p.id===o.h); if(p&&Number(o.ts)>(p.edited||0)){ Object.assign(p,{title:o.t,body:o.b,link:o.l,price:o.p,align:o.a||"r",edited:Number(o.ts)}); savePosts() } return }
   if(o.k==="config"){ const att=ev.attachment&&ev.attachment.url; if(att&&Number(o.ts)>(ls("db_cfg_ts",0))){ try{ const buf=await (await fetch(att)).arrayBuffer(); if(await sha256(buf)===o.h){ CFG=Object.assign({},CFG_DEFAULT,JSON.parse(new TextDecoder().decode(buf))); lss("db_cfg",CFG); lss("db_cfg_ts",Number(o.ts)); applyCfg(); renderAll() } }catch(e){} } return }
@@ -481,7 +506,7 @@ const FG=window.FG={
 
 /* ===================== pages ===================== */
 let cur="home";
-function tab(t){ cur=t; document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+t)); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===t)) }
+function tab(t){ cur=t; if(t==="service") renderJobs(); document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+t)); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===t)) }
 function openDrawer(){ $("#drawer").classList.add("on"); $("#dimmer").classList.add("on") }
 function closeDrawer(){ $("#drawer").classList.remove("on"); $("#dimmer").classList.remove("on") }
 function closeOv(id){ $("#"+id).classList.remove("on") }
@@ -692,6 +717,65 @@ async function showCustomers(){
   $("#rgQ").placeholder=T("search"); $("#rgQ").oninput=draw; draw();
 }
 
+/* ===================== repair queue (خزمەتگوزاری) ===================== */
+let jobs=ls("db_jobs",[]); const jobsGone=new Set(ls("db_jobs_gone",[]));
+const ST={w:["#ef4444","stW"],p:["#f59e0b","stP"],d:["#22c55e","stD"]};
+function saveJobs(){ jobs.sort((a,b)=>a.added-b.added); lss("db_jobs",jobs); lss("db_jobs_gone",[...jobsGone].slice(-1000)) }
+function applyJob(o){
+  const id=o.h, ts=Number(o.ts)||Date.now(); if(!id||jobsGone.has(id)) return;
+  if(o.k==="job"){ if(!jobs.some(j=>j.id===id)) jobs.push({id,added:ts,name:o.t,model:o.l,problem:o.b,status:o.a||"w",changed:ts,done:0}) }
+  else if(o.k==="jobst"){ const j=jobs.find(j=>j.id===id); if(j&&ts>(j.changed||0)){ j.status=o.a||j.status; j.changed=ts; if(o.t) j.name=o.t; if(o.l) j.model=o.l; if(o.b) j.problem=o.b; j.done=j.status==="d"?ts:0 } }
+  else if(o.k==="jobdel"){ jobsGone.add(id); jobs=jobs.filter(j=>j.id!==id) }
+  saveJobs(); if(cur==="service") renderJobs();
+}
+async function loadJobs(){
+  try{ const d=await (await fetch(DATA+"jobs.json?t="+Date.now(),{cache:"no-store"})).json();
+    (d.gone||[]).forEach(id=>jobsGone.add(id)); const m=new Map(jobs.map(j=>[j.id,j]));
+    (d.jobs||[]).forEach(j=>{ const o=m.get(j.id); if(!o||(j.changed||0)>=(o.changed||0)) m.set(j.id,j) });
+    jobs=[...m.values()].filter(j=>!jobsGone.has(j.id)); saveJobs() }catch(e){}
+  renderJobs();
+}
+let jobFilter="all";
+const dt=t=>{ const d=new Date(t), z=n=>String(n).padStart(2,"0"); return `${z(d.getDate())}/${z(d.getMonth()+1)} · ${z(d.getHours())}:${z(d.getMinutes())}` };
+function renderJobs(){
+  const el=$("#jobs"); if(!el) return;
+  const q=($("#jq").value||"").trim().toLowerCase();
+  const open=jobs.filter(j=>j.status!=="d").sort((a,b)=>a.added-b.added);
+  const pos=new Map(open.map((j,i)=>[j.id,i]));
+  const n={w:jobs.filter(j=>j.status==="w").length,p:jobs.filter(j=>j.status==="p").length,d:jobs.filter(j=>j.status==="d").length};
+  $("#jstats").innerHTML=[["w",n.w],["p",n.p],["d",n.d]].map(([k,c])=>`<div class="jstat" style="--c:${ST[k][0]}"><b>${c}</b><span>${T(ST[k][1])}</span></div>`).join("");
+  document.querySelectorAll("#jf button").forEach(b=>b.classList.toggle("on",b.dataset.f===jobFilter));
+  let list=[...jobs].sort((a,b)=>a.added-b.added).filter(j=>jobFilter==="all"||j.status===jobFilter);
+  if(q) list=list.filter(j=>((j.name||"")+" "+(j.model||"")+" "+(j.problem||"")+" #"+ticket(j)).toLowerCase().includes(q));
+  const own=!!ownerKey;
+  $("#jAdd").hidden=!own;   // only on the owner's phone (after the owner code once)
+  el.innerHTML=!list.length?`<div class="empty"><div style="font-size:50px">🔧</div>${T("noJobs")}</div>`:list.map((j,i)=>{ const c=ST[j.status]||ST.w, ahead=pos.has(j.id)?pos.get(j.id):-1;
+    return `<div class="job" style="--c:${c[0]};animation-delay:${Math.min(i,12)*35}ms">
+      <div class="jtop"><span class="tk">#${ticket(j)}</span><span class="grow"><div class="t">${esc(j.name||"—")}</div><div class="s">📱 ${esc(j.model||"—")}</div></span><span class="pill">${T(c[1])}</span></div>
+      ${j.problem?`<div class="jprob">🔧 ${esc(j.problem)}</div>`:""}
+      <div class="jmeta"><span>📥 ${dt(j.added)}</span>${j.status==="d"&&j.done?`<span style="color:${c[0]}">✅ ${dt(j.done)}</span>`:ahead>=0?`<span class="ahead">${ahead===0?T("yourTurn"):`⏳ ${ahead} ${T("ahead")}`}</span>`:""}</div>
+      ${own?`<div class="jown">${Object.keys(ST).map(k=>`<button data-st="${k}" data-id="${esc(j.id)}" class="${j.status===k?"on":""}" style="--c:${ST[k][0]}">${T(ST[k][1])}</button>`).join("")}<button data-jdel="${esc(j.id)}">🗑</button></div>`:""}
+    </div>` }).join("");
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>setStatus(b.dataset.id,b.dataset.st));
+  document.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=()=>delJob(b.dataset.jdel));
+}
+function ticket(j){ const all=[...jobs].sort((a,b)=>a.added-b.added); return all.findIndex(x=>x.id===j.id)+1 }
+async function sendJob(o){ await publish(await signMsg(o),null,"") }
+function addJobForm(){
+  withCode(()=>{ const m=$("#jobm"); m.classList.add("on");
+    $("#jobForm").innerHTML=`<div class="t" style="font-size:18px;margin-bottom:6px">📱 ${T("newJob")}</div>
+      <input class="fld" id="jN" placeholder="${esc(T("custName"))}"><input class="fld" id="jM" placeholder="${esc(T("phoneModel"))}"><textarea class="fld" id="jP" style="min-height:80px" placeholder="${esc(T("problem"))}"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn gold" style="flex:1" id="jSave">＋ ${T("add")}</button><button class="btn g" onclick="closeModal('jobm')">✕</button></div>`;
+    $("#jSave").onclick=async()=>{ const n=$("#jN").value.trim(), md=$("#jM").value.trim(), pr=$("#jP").value.trim(); if(!n||!md) return toast(T("need"));
+      const b=$("#jSave"); b.disabled=true; b.innerHTML='<div class="spin"></div>';
+      const o={k:"job",ts:String(Date.now()),t:n,l:md,b:pr,h:rnd(6),a:"w"};
+      try{ await sendJob(o); applyJob(o); closeModal("jobm"); toast("✓ #"+ticket(jobs.find(j=>j.id===o.h))) }catch(e){ toast("✕ نەنێردرا — ئینتەرنێت بپشکنە") }
+      b.disabled=false; b.textContent="＋ "+T("add") } });
+}
+async function setStatus(id,st){ const j=jobs.find(x=>x.id===id); if(!j||j.status===st) return;
+  const o={k:"jobst",ts:String(Date.now()),h:id,a:st}; try{ await sendJob(o); applyJob(o); toast("✓ "+T(ST[st][1])) }catch(e){ toast("✕") } }
+async function delJob(id){ if(!confirm(T("del")+"?")) return; const o={k:"jobdel",ts:String(Date.now()),h:id}; try{ await sendJob(o); applyJob(o) }catch(e){ toast("✕") } }
+
 /* ===================== app download / update / share ===================== */
 const SITE="https://gashtiar0.github.io/Quranxtm/dubra/";
 let latest=null; const vnum=v=>(v||"0").split(".").map(Number).reduce((a,b)=>a*1000+b,0);
@@ -729,10 +813,10 @@ function ownerPin(){ let pin="";
       const kk=await unlockOwner(pin); if(kk){ ownerKey=kk.sign; ownerDH=kk.dh; rememberOwner(); return renderOwner() } pin=""; draw(); $("#od").classList.add("bad"); setTimeout(()=>$("#od").classList.remove("bad"),400); toast(T("wrong")); return }
     else if(pin.length<8) pin+=k; draw() }) }
 function renderOwner(){
-  $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button><button data-o="inbox">💬 نامەکان</button><button data-o="custs">👥 موشتەرییەکان</button></div><div id="op"></div>
+  $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button><button data-o="inbox">💬 نامەکان</button><button data-o="custs">👥 موشتەرییەکان</button><button data-o="jobs">🔧 خزمەتگوزاری</button></div><div id="op"></div>
     <button class="btn full" style="color:#fca5a5;margin-top:16px" onclick="forgetOwner().then(()=>closeOv('ownOv'))">${T("forget")}</button>`;
   document.querySelectorAll("#owner .seg button").forEach(b=>{ b.classList.toggle("on",b.dataset.o===ownTab); b.onclick=()=>{ ownTab=b.dataset.o; renderOwner() } });
-  ({new:paneNew,mine:paneMine,edit:paneEdit,inbox:paneInbox,custs:()=>{ $("#op").innerHTML='<div id="rgOut"></div>'; showCustomers() }})[ownTab]();
+  ({new:paneNew,mine:paneMine,edit:paneEdit,inbox:paneInbox,custs:()=>{ $("#op").innerHTML='<div id="rgOut"></div>'; showCustomers() },jobs:()=>{ closeOv("ownOv"); tab("service"); renderJobs(); addJobForm() }})[ownTab]();
 }
 const chips=(id,opts,cur)=>`<div class="chips" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" class="${k===cur?"on":""}">${l}</button>`).join("")}</div>`;
 function bindChips(id,set){ document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{ set(b.dataset.v); document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b)) }) }
@@ -811,7 +895,7 @@ function paneEdit(){
 /* ===================== start ===================== */
 applyCfg(); applyLang(); renderAll();
 setTimeout(()=>$("#splash").classList.add("out"),2300);
-loadAll(); checkApp(); restoreOwner(); meLine(); setTimeout(chatBadge,3000); setInterval(chatBadge,60000);
+loadAll(); checkApp(); restoreOwner().then(()=>renderJobs()); meLine(); loadJobs(); setTimeout(chatBadge,3000); setInterval(chatBadge,60000);
 if(APP && A("canPopUp")===false && !ls("db_perm",0)) setTimeout(()=>$("#permm").classList.add("on"),4500);
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim();
   if(v&&v!==SITE_VERSION&&sessionStorage.getItem("dbv")!==v){ sessionStorage.setItem("dbv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
