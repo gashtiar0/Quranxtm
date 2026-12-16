@@ -630,7 +630,13 @@ $("#moreBtn").onclick = async () => {
   try { fullText += "\n\n"; await runAI("Continue exactly where you stopped. Do not repeat anything; finish all remaining files and steps.", false, true); }
   catch (e) { toast("❌ " + e.message); } finally { b.disabled = false; }
 };
-if (!store.get("key", "")) setTimeout(() => toast("⚙️ سەرەتا کلیلی AI ی خۆت دابنێ"), 800);
+// a link like …/shikar/#key=XXXX sets the key once (the part after # never leaves the phone), then hides it
+(() => {
+  const m = location.hash.match(/key=([^&]+)/);
+  if (m) { const k = decodeURIComponent(m[1]).replace(/\s+/g, ""); history.replaceState(null, "", location.pathname);
+    if (provider(k)) { store.set("key", k); setTimeout(() => toast("✓ کلیلی " + PNAME[provider(k)] + " دانرا — ئامادەیە"), 600); return; } }
+  if (!store.get("key", "")) setTimeout(() => toast("⚙️ سەرەتا کلیلی AI ی خۆت دابنێ"), 800);
+})();
 </script>
 </body>
 </html>
