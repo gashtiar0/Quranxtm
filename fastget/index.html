@@ -207,7 +207,6 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
   <header id="hdr">
     <div class="mini"><svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ED2024"/><rect y="13.33" width="30" height="6.67" fill="#278E43"/><path fill="#FEBD11" d="M14.82 7.61L15.00 5.40L15.18 7.61Z M15.53 7.66L16.36 5.60L15.88 7.77Z M16.20 7.92L17.59 6.20L16.50 8.12Z M16.76 8.37L18.60 7.13L16.98 8.65Z M17.16 8.96L19.28 8.32L17.29 9.29Z M17.37 9.64L19.59 9.66L17.40 10.00Z M17.37 10.36L19.48 11.02L17.29 10.71Z M17.16 11.04L18.98 12.30L16.98 11.35Z M16.76 11.63L18.13 13.37L16.50 11.88Z M16.20 12.08L17.00 14.14L15.88 12.23Z M15.53 12.34L15.69 14.55L15.18 12.39Z M14.82 12.39L14.31 14.55L14.47 12.34Z M14.12 12.23L13.00 14.14L13.80 12.08Z M13.50 11.88L11.87 13.37L13.24 11.63Z M13.02 11.35L11.02 12.30L12.84 11.04Z M12.71 10.71L10.52 11.02L12.63 10.36Z M12.60 10.00L10.41 9.66L12.63 9.64Z M12.71 9.29L10.72 8.32L12.84 8.96Z M13.02 8.65L11.40 7.13L13.24 8.37Z M13.50 8.12L12.41 6.20L13.80 7.92Z M14.12 7.77L13.64 5.60L14.47 7.66Z"/><circle cx="15" cy="10" r="2.6" fill="#FEBD11"/></svg></div>
     <div style="flex:1"><h2 style="direction:ltr;text-align:right"><span class="hatwrap"><svg class="hat" viewBox="0 0 64 52"><path class="hat-red" d="M8 40C14 22 26 6 44 6c8 0 13 6 14 14l-6 2c-2-6-6-8-11-6C31 20 26 30 24 40z" fill="#D7263D"/><path d="M44 6c8 0 13 6 14 14l-6 2c-1-4-3-7-6-8z" fill="#A3162A"/><rect x="2" y="36" width="36" height="12" rx="6" fill="#fff"/><circle class="pom" cx="56" cy="24" r="7" fill="#fff"/></svg>K</span>urdfast</h2><small>داگری خێرا · بێ ڕیکلام · بێبەرامبەر</small></div>
-    <button class="ib" onclick="openVault()"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
   </header>
   <main>
     <!-- ================= home -->
@@ -226,7 +225,6 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
       <div id="tips">
         <div class="card tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>لە تابی «ماڵپەڕەکان» بچۆ ناو هەر ماڵپەڕێک — هەر ڤیدیۆیەک دەربکەوێت، لێت دەپرسێت دایبەزێنێت یان نا.</div>
         <div class="card tip"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>لە هەر ئەپێک لینکێک «Share» بکە بۆ «داگری خێرا».</div>
-        <div class="card tip"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>فایلە تایبەتەکانت لە ڤاوڵتی نهێنیدا بشارەوە.</div>
       </div>
     </section>
 
@@ -353,7 +351,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "11";
+const SITE_VERSION = "12";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
