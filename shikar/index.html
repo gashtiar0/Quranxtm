@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070A16">
+<title>🔬 شیکەرەوە</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<style>
+:root{--bg:#070A16;--bg2:#0D1226;--card:#121935;--card2:#1A2347;--line:#27315C;--text:#EEF1FA;--muted:#8E98BD;
+  --a1:#7C5CFF;--a2:#22D3EE;--ok:#34D399;--warn:#FBBF24;--bad:#F87171}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 600px at 80% -10%,rgba(124,92,255,.18),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(34,211,238,.12),transparent 60%),var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}
+button,input,select,textarea{font-family:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 80px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 30px rgba(124,92,255,.35)}
+header h1{margin:0;font-size:26px;background:linear-gradient(90deg,#fff,#c9c3ff,#9ff3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.gear{margin-inline-start:auto;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg2);padding:5px;border-radius:16px;margin-bottom:14px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:10px 4px;border-radius:12px;font-weight:700;font-size:13px}
+.tabs button.on{background:linear-gradient(135deg,var(--a1),#5B8CFF);color:#fff;box-shadow:0 4px 18px rgba(124,92,255,.4)}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:13px 14px;font-size:15px;outline:none}
+.field:focus{border-color:var(--a1)}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:30px 14px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--a2);background:rgba(34,211,238,.06)}
+.drop .big{font-size:40px}.drop b{display:block;margin-top:6px}.drop small{color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:12px;color:var(--muted);margin:10px 2px 6px;display:block}
+.chip{border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:8px 12px;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--a1);background:rgba(124,92,255,.18)}
+.go{width:100%;height:58px;border:0;border-radius:18px;margin-top:14px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 10px 30px rgba(124,92,255,.35)}
+.go:disabled{opacity:.55}
+.steps{display:grid;gap:8px}
+.step{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.step .d{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.step.run{color:var(--text)}.step.run .d{border-color:var(--a2);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.ok{color:var(--text)}.step.ok .d{background:var(--ok);border-color:var(--ok);color:#06281c}
+.step.bad .d{background:var(--bad);border-color:var(--bad)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.fact{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fact small{display:block;color:var(--muted);font-size:11px}.fact b{font-size:15px;word-break:break-word}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35);color:#bff6ff;direction:ltr}
+.tag.p{background:rgba(124,92,255,.12);border-color:rgba(124,92,255,.4);color:#ddd6ff}
+.tag.w{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4);color:#fde68a}
+h3.sec{margin:4px 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.out{line-height:1.9;font-size:15px}
+.out h1,.out h2,.out h3{line-height:1.5;margin:18px 0 8px}.out h2{font-size:20px;color:#c9c3ff}.out h3{font-size:16px;color:#9ff3ff}
+.out pre{position:relative;direction:ltr;text-align:left;background:#05070F;border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.6}
+.out code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.out :not(pre)>code{background:var(--card2);padding:1px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
+.out pre .cp{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;font-size:11px;padding:4px 8px;font-family:Vazirmatn,sans-serif}
+.out table{border-collapse:collapse;width:100%;font-size:13px}.out td,.out th{border:1px solid var(--line);padding:6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn2{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.btn2.hi{background:linear-gradient(135deg,var(--a1),#5B8CFF);border:0}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg.on{display:flex}
+.dlg .box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#fff;color:#111;border-radius:22px;padding:10px 18px;font-size:14px;display:none;z-index:60;max-width:90vw;text-align:center}
+.tree{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12px;max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;color:#cbd5ff;white-space:pre}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px}
+.cursor:after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--a2)}
+@keyframes blink{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🔬</div>
+    <div><h1>شیکەرەوە</h1><p>ماڵپەڕ، APK یان بەرنامەی PC بدە — دەزانیت چۆن دروست کراوە و کۆدی دروستکردنەوەی وەردەگریت</p></div>
+    <button class="gear" id="gear" title="ڕێکخستن">⚙️</button>
+  </header>
+
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button class="on" data-t="url">🔗 لینک</button>
+      <button data-t="apk">📱 APK</button>
+      <button data-t="pc">💻 PC</button>
+      <button data-t="src">📁 ZIP / کۆد</button>
+    </div>
+    <div id="inUrl">
+      <input class="field" id="url" inputmode="url" placeholder="https://… لینکی ماڵپەڕ، Play Store، GitHub…">
+    </div>
+    <div id="inFile" hidden>
+      <label class="drop" id="drop">
+        <div class="big" id="dropIcon">📱</div>
+        <b id="dropText">فایلەکە هەڵبژێرە یان ڕایبکێشە ئێرە</b>
+        <small id="dropHint">APK, XAPK, APKS, AAB</small>
+        <input type="file" id="file" hidden>
+      </label>
+      <div class="note" id="fileName" style="margin-top:8px"></div>
+    </div>
+    <span class="lbl">چیت دەوێت؟</span>
+    <div class="row" id="want">
+      <button class="chip on" data-w="explain">🧠 شیکردنەوە</button>
+      <button class="chip on" data-w="code">🧩 کۆدی دروستکردنەوە</button>
+    </div>
+    <span class="lbl">کۆدەکە بە چی بنووسرێت؟</span>
+    <div class="row" id="stack">
+      <button class="chip on" data-s="same">هەمان تەکنەلۆژیا</button>
+      <button class="chip" data-s="Flutter (Dart)">Flutter</button>
+      <button class="chip" data-s="Kotlin + Jetpack Compose">Kotlin</button>
+      <button class="chip" data-s="React + Vite (TypeScript)">React</button>
+      <button class="chip" data-s="plain HTML + CSS + JavaScript (one file)">HTML</button>
+      <button class="chip" data-s="Python">Python</button>
+      <button class="chip" data-s="Electron (desktop)">Electron</button>
+    </div>
+    <span class="lbl">تێبینی زیادە (ئارەزوومەندانە)</span>
+    <textarea class="field" id="extra" rows="2" placeholder="بۆ نموونە: تەنها بەشی چوونەژوورەوەم دەوێت، یان ڕەنگی سەوز بێت…"></textarea>
+    <button class="go" id="go">🔬 شیکردنەوە</button>
+    <p class="note" style="margin:10px 2px 0">کۆدی دروستکردنەوە کۆدێکی نوێیە کە هەمان کار و هەمان شێوە دروست دەکات — کۆدی تایبەتی خاوەنەکەی کۆپی ناکات. تەنها شتێک شی بکەوە کە ڕێگەت پێدراوە.</p>
+  </div>
+
+  <div class="card" id="progress" hidden><h3 class="sec">⏳ ڕەوتی کار</h3><div class="steps" id="steps"></div></div>
+  <div class="card" id="report" hidden></div>
+  <div class="card" id="aiCard" hidden>
+    <h3 class="sec">🧠 شیکردنەوە و کۆد <span class="note" id="model" style="margin-inline-start:auto"></span></h3>
+    <div class="out" id="out"></div>
+    <div class="bar" id="outBar" hidden>
+      <button class="btn2 hi" id="zipBtn">⬇ هەموو فایلەکان وەک ZIP</button>
+      <button class="btn2" id="copyAll">📋 کۆپی هەمووی</button>
+      <button class="btn2" id="mdBtn">📄 داگرتن وەک .md</button>
+      <button class="btn2" id="moreBtn">➕ بەردەوام بە</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg" id="dlg"><div class="box">
+  <h3 style="margin-top:0">⚙️ ڕێکخستن</h3>
+  <span class="lbl">کلیلی زیرەکی دەستکرد (تەنها لەسەر ئەم ئامێرە پاشەکەوت دەکرێت)</span>
+  <input class="field" id="key" placeholder="AIza… / AQ.… (Gemini) · gsk_… (Groq) · sk-ant-… (Claude)" autocomplete="off" spellcheck="false">
+  <div class="note" id="keyInfo" style="margin-top:6px"></div>
+  <span class="lbl">زمانی وەڵام</span>
+  <select class="field" id="lang">
+    <option>کوردی سۆرانی</option><option>کوردی بادینی (کرمانجی ژووروو بە پیتی عەرەبی)</option><option>عەرەبی</option><option>فارسی</option><option>تورکی</option><option>English</option>
+  </select>
+  <span class="lbl">ڕادەی وردی</span>
+  <div class="row" id="depth"><button class="chip" data-d="short">کورت</button><button class="chip on" data-d="full">تەواو</button><button class="chip" data-d="max">زۆر ورد</button></div>
+  <p class="note">کلیلی بێبەرامبەر: <b>Gemini</b> لە aistudio.google.com ← Get API key · <b>Groq</b> لە console.groq.com ← API Keys. بۆ شیکردنەوەی لینک، Gemini باشترینە چونکە خۆی پەڕەکە دەخوێنێتەوە.</p>
+  <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn2 hi" id="saveKey">پاشەکەوت</button><button class="btn2" id="testKey">تاقیکردنەوەی کلیل</button><button class="btn2" id="closeDlg">داخستن</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("sk_" + k); return v == null ? d : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem("sk_" + k, JSON.stringify(v)); } catch {} }
+};
+function toast(t) { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3500); }
+
+// ---------------------------------------------------------------- UI state
+let mode = "url", file = null, stack = "same", depth = store.get("depth", "full");
+const want = new Set(["explain", "code"]);
+const HINT = {apk: ["📱", "APK, XAPK, APKS, AAB, IPA", ".apk,.xapk,.apks,.aab,.ipa,.zip"], pc: ["💻", "EXE, MSI, DLL, AppImage, DMG, DEB, ZIP…", ""], src: ["📁", "ZIP یان هەر فایلێکی کۆد", ""]};
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  mode = b.dataset.t; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("#inUrl").hidden = mode !== "url"; $("#inFile").hidden = mode === "url";
+  if (HINT[mode]) { $("#dropIcon").textContent = HINT[mode][0]; $("#dropHint").textContent = HINT[mode][1]; $("#file").accept = HINT[mode][2]; }
+});
+document.querySelectorAll("#want .chip").forEach(b => b.onclick = () => { const w = b.dataset.w; want.has(w) ? want.delete(w) : want.add(w); if (!want.size) want.add(w); b.classList.toggle("on", want.has(w)); });
+document.querySelectorAll("#stack .chip").forEach(b => b.onclick = () => { stack = b.dataset.s; document.querySelectorAll("#stack .chip").forEach(x => x.classList.toggle("on", x === b)); });
+document.querySelectorAll("#depth .chip").forEach(b => { b.classList.toggle("on", b.dataset.d === depth); b.onclick = () => { depth = b.dataset.d; store.set("depth", depth); document.querySelectorAll("#depth .chip").forEach(x => x.classList.toggle("on", x === b)); }; });
+const setFile = f => { file = f; $("#dropText").textContent = f ? "✓ " + f.name : "فایلەکە هەڵبژێرە یان ڕایبکێشە ئێرە"; $("#fileName").textContent = f ? (f.size / 1048576).toFixed(1) + " MB" : ""; };
+$("#file").onchange = e => setFile(e.target.files[0]);
+const drop = $("#drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); };
+
+// ---------------------------------------------------------------- settings
+const provider = k => /^sk-ant-/.test(k) ? "claude" : /^gsk_/.test(k) ? "groq" : /^(AIza|AQ\.)/.test(k) ? "gemini" : "";
+const PNAME = {gemini: "Google Gemini", groq: "Groq", claude: "Anthropic Claude"};
+function keyInfo() { const k = $("#key").value.trim(), p = provider(k); $("#keyInfo").textContent = !k ? "هێشتا کلیل دانەنراوە." : p ? "✓ " + PNAME[p] : "⚠️ ئەم کلیلە نەناسرایەوە"; }
+$("#gear").onclick = () => { $("#key").value = store.get("key", ""); $("#lang").value = store.get("lang", "کوردی سۆرانی"); keyInfo(); $("#dlg").classList.add("on"); };
+$("#key").oninput = keyInfo;
+$("#closeDlg").onclick = () => $("#dlg").classList.remove("on");
+$("#saveKey").onclick = () => { store.set("key", $("#key").value.replace(/\s+/g, "")); store.set("lang", $("#lang").value); $("#dlg").classList.remove("on"); toast("✓ پاشەکەوت کرا"); };
+$("#testKey").onclick = async () => {
+  const k = $("#key").value.replace(/\s+/g, ""); if (!provider(k)) { toast("کلیلەکە نەناسرایەوە"); return; }
+  toast("تاقی دەکرێتەوە…");
+  try { const m = await pickModel(k); let t = ""; await ask(k, m, "Reply with the single word: OK", "Say OK", s => t += s, false); toast("✓ کار دەکات — " + m + (t ? " · " + t.trim().slice(0, 20) : "")); }
+  catch (e) { toast("❌ " + e.message); }
+};
+
+// ---------------------------------------------------------------- progress
+function steps(list) { $("#progress").hidden = false; $("#steps").innerHTML = list.map((s, i) => `<div class="step" id="st${i}"><span class="d"></span>${s}</div>`).join(""); }
+function st(i, cls) { const e = $("#st" + i); if (!e) return; e.className = "step " + cls; e.querySelector(".d").textContent = cls === "ok" ? "✓" : cls === "bad" ? "!" : ""; }
+
+// ---------------------------------------------------------------- binary helpers
+const td8 = new TextDecoder("utf-8"), tdL = new TextDecoder("latin1");
+function u16(d, o) { return d.getUint16(o, true); }
+function u32(d, o) { return d.getUint32(o, true); }
+
+/** Android binary XML (AndroidManifest.xml inside an APK) → list of elements with attributes. */
+function parseAXML(buf) {
+  const d = new DataView(buf); let strings = [], resIds = [], els = [], o = 8;
+  const RES = {0x01010003: "name", 0x0101020c: "minSdkVersion", 0x01010270: "targetSdkVersion", 0x0101021b: "versionCode", 0x0101021c: "versionName", 0x01010001: "label", 0x01010002: "icon"};
+  while (o < d.byteLength - 8) {
+    const type = u16(d, o), hsz = u16(d, o + 2), size = u32(d, o + 4);
+    if (size <= 0) break;
+    if (type === 0x0001) {                                // string pool
+      const count = u32(d, o + 8), flags = u32(d, o + 16), sStart = u32(d, o + 20), utf8 = !!(flags & 0x100);
+      for (let i = 0; i < count; i++) {
+        let p = o + sStart + u32(d, o + hsz + i * 4);
+        try {
+          if (utf8) {
+            let n = d.getUint8(p++); if (n & 0x80) p++;     // utf16 length
+            let m = d.getUint8(p++); if (m & 0x80) m = ((m & 0x7f) << 8) | d.getUint8(p++);
+            strings.push(td8.decode(new Uint8Array(buf, p, m)));
+          } else {
+            let n = u16(d, p); p += 2; if (n & 0x8000) { n = ((n & 0x7fff) << 16) | u16(d, p); p += 2; }
+            let s = ""; for (let k = 0; k < n; k++) s += String.fromCharCode(u16(d, p + k * 2)); strings.push(s);
+          }
+        } catch { strings.push(""); }
+      }
+    } else if (type === 0x0180) {                          // resource ids of attribute names
+      for (let p = o + 8; p < o + size; p += 4) resIds.push(u32(d, p));
+    } else if (type === 0x0102) {                          // start element
+      const nameI = u32(d, o + 20), aStart = u16(d, o + 24), aSize = u16(d, o + 26), aCount = u16(d, o + 28);
+      const el = {tag: strings[nameI] || "?", a: {}};
+      for (let k = 0; k < aCount; k++) {
+        const p = o + 16 + aStart + k * aSize;
+        const an = u32(d, p + 4), raw = d.getInt32(p + 8, true), dt = d.getUint8(p + 15), data = u32(d, p + 16);
+        let name = strings[an] || ""; if (!name && resIds[an] != null) name = RES[resIds[an]] || ("0x" + resIds[an].toString(16));
+        let v = raw !== -1 ? strings[raw] : dt === 0x03 ? strings[data] : dt === 0x12 ? !!data : dt === 0x01 ? "@0x" + data.toString(16) : dt === 0x11 ? "0x" + data.toString(16) : d.getInt32(p + 16, true);
+        el.a[name.replace(/^android:/, "")] = v;
+      }
+      els.push(el);
+    }
+    o += size;
+  }
+  return els;
+}
+
+/** Facts from an Android package (APK / AAB / XAPK). */
+async function analyzeZipApp(zip, fname) {
+  const names = Object.keys(zip.files);
+  // XAPK / APKS: open the main inner APK
+  const inner = names.filter(n => /\.apk$/i.test(n));
+  if (inner.length && !names.includes("AndroidManifest.xml") && !names.some(n => n.startsWith("base/manifest/"))) {
+    inner.sort((a, b) => (zip.files[b]._data?.uncompressedSize || 0) - (zip.files[a]._data?.uncompressedSize || 0));
+    const main = inner.find(n => /base|main/i.test(n)) || inner[0];
+    const sub = await JSZip.loadAsync(await zip.file(main).async("arraybuffer"));
+    const r = await analyzeZipApp(sub, main);
+    r.facts.unshift(["کۆنتەینەر", fname.split(".").pop().toUpperCase() + " (" + inner.length + " APK)"]);
+    return r;
+  }
+  if (names.some(n => /^Payload\/.+\.app\//.test(n))) return analyzeIpa(zip, names);
+  const R = {kind: "Android", facts: [], tech: [], libs: [], perms: [], comps: [], notes: [], files: names, snippets: []};
+  const has = re => names.some(n => re.test(n));
+  // manifest
+  const mf = zip.file("AndroidManifest.xml") || zip.file("base/manifest/AndroidManifest.xml");
+  if (mf) {
+    const buf = await mf.async("arraybuffer");
+    let els = [];
+    if (new Uint8Array(buf)[0] === 3) els = parseAXML(buf); else R.notes.push("مانیفێست بە شێوەی protobuf (AAB) ە — وردەکارییەکانی کەمترن.");
+    const m = els.find(e => e.tag === "manifest"), sdk = els.find(e => e.tag === "uses-sdk"), app = els.find(e => e.tag === "application");
+    if (m) { R.facts.push(["پاکێج", m.a.package], ["وەشان", (m.a.versionName ?? "") + " (" + (m.a.versionCode ?? "") + ")"]); }
+    if (sdk) R.facts.push(["Android", "min " + (sdk.a.minSdkVersion ?? "?") + " · target " + (sdk.a.targetSdkVersion ?? "?")]);
+    if (app && app.a.name) R.facts.push(["Application class", app.a.name]);
+    R.perms = els.filter(e => e.tag === "uses-permission" || e.tag === "uses-permission-sdk-23").map(e => String(e.a.name || "").replace("android.permission.", ""));
+    for (const t of ["activity", "activity-alias", "service", "receiver", "provider"]) els.filter(e => e.tag === t).forEach(e => R.comps.push(t + ": " + e.a.name));
+    const meta = els.filter(e => e.tag === "meta-data").map(e => e.a.name + "");
+    if (meta.some(x => /com.google.android.gms.ads/.test(x))) R.libs.push("Google AdMob");
+    if (meta.some(x => /firebase/i.test(x))) R.libs.push("Firebase");
+    if (meta.some(x => /com.facebook/i.test(x))) R.libs.push("Facebook SDK");
+  }
+  // frameworks
+  const T = R.tech;
+  if (has(/libflutter\.so$/) || has(/flutter_assets\//)) T.push("Flutter (Dart)");
+  if (has(/assets\/index\.android\.bundle$/) || has(/libreactnativejni\.so|libreact_nativemodule/)) T.push("React Native (JavaScript)");
+  if (has(/libhermes\.so$/)) T.push("Hermes JS engine");
+  if (has(/libunity\.so$/) || has(/assets\/bin\/Data\//)) T.push("Unity (C#)");
+  if (has(/libmonodroid\.so$|assemblies\/.*\.dll$|libxamarin/)) T.push("Xamarin / .NET MAUI (C#)");
+  if (has(/assets\/www\/(index\.html|cordova\.js)/)) T.push("Apache Cordova (HTML/JS)");
+  if (has(/assets\/public\/index\.html$/) || has(/capacitor\.config\.json$/)) T.push("Ionic Capacitor (HTML/JS)");
+  if (has(/libgodot_android\.so$/)) T.push("Godot");
+  if (has(/libcocos2dcpp\.so$|libcocos/)) T.push("Cocos2d");
+  if (has(/^kotlin\/|\.kotlin_module$|kotlin-tooling-metadata/)) T.push("Kotlin");
+  if (has(/androidx\.compose\..*\.version$|compose/i) && has(/androidx\.compose/)) T.push("Jetpack Compose");
+  if (has(/res\/layout\//) && !T.includes("Jetpack Compose")) T.push("Android Views (XML layouts)");
+  if (has(/libapp\.so$/) && T.includes("Flutter (Dart)")) R.notes.push("کۆدی Dart بە شێوەی AOT کۆمپایل کراوە (libapp.so).");
+  if (!T.some(t => /Flutter|React|Unity|Xamarin|Cordova|Capacitor|Godot|Cocos/.test(t))) T.push(has(/^kotlin\//) ? "Native Android (Kotlin)" : "Native Android (Java/Kotlin)");
+  // libraries from META-INF/*.version and properties
+  for (const n of names) {
+    let m = n.match(/^META-INF\/(.+)\.version$/); if (m) { const v = (await zip.file(n).async("string")).trim(); R.libs.push(m[1].replace(/_/g, ":") + " " + v); continue; }
+    m = n.match(/^(firebase-[\w-]+|play-services-[\w-]+)\.properties$/); if (m) { const t = await zip.file(n).async("string"); const v = (t.match(/version=(.*)/) || [])[1] || ""; R.libs.push(m[1] + " " + v.trim()); }
+  }
+  if (has(/okhttp3|okhttp/i)) R.libs.push("OkHttp");
+  if (has(/retrofit/i)) R.libs.push("Retrofit");
+  if (has(/libtensorflowlite|tflite/)) R.libs.push("TensorFlow Lite");
+  if (has(/mlkit|com\.google\.mlkit/i)) R.libs.push("ML Kit");
+  if (has(/libtesseract|tess/i)) R.libs.push("Tesseract OCR");
+  if (has(/libsqlite|sqflite/i)) R.libs.push("SQLite");
+  const abis = [...new Set(names.map(n => (n.match(/^lib\/([^/]+)\//) || [])[1]).filter(Boolean))];
+  if (abis.length) R.facts.push(["ABI", abis.join(", ")]);
+  R.facts.push(["قەبارەی فایلەکان", names.length + " فایل"]);
+  // readable source when the framework ships it
+  if (T.some(t => /Cordova|Capacitor/.test(t))) {
+    const idx = names.find(n => /assets\/(www|public)\/index\.html$/.test(n));
+    if (idx) R.snippets.push([idx, (await zip.file(idx).async("string")).slice(0, 4000)]);
+  }
+  if (T.some(t => /React Native/.test(t))) {
+    const b = zip.file("assets/index.android.bundle"); if (b) { const head = new Uint8Array((await b.async("arraybuffer")).slice(0, 4)); R.notes.push(head[0] === 0xC6 ? "باندڵی JS بە Hermes bytecode کۆمپایل کراوە." : "باندڵی JS خوێندنەوەی هەیە."); }
+  }
+  if (T.includes("Flutter (Dart)")) {
+    const pk = names.filter(n => /flutter_assets\/packages\/([^/]+)\//.test(n)).map(n => n.match(/flutter_assets\/packages\/([^/]+)\//)[1]);
+    [...new Set(pk)].forEach(p => R.libs.push("pub: " + p));
+    const fonts = names.filter(n => /flutter_assets\/.*\.(ttf|otf)$/.test(n)).length; if (fonts) R.notes.push(fonts + " فۆنت لە ناو ئەپەکەدایە.");
+  }
+  return R;
+}
+async function analyzeIpa(zip, names) {
+  const R = {kind: "iOS", facts: [], tech: [], libs: [], perms: [], comps: [], notes: [], files: names, snippets: []};
+  const has = re => names.some(n => re.test(n));
+  const pl = names.find(n => /^Payload\/[^/]+\.app\/Info\.plist$/.test(n));
+  if (pl) { const t = await zip.file(pl).async("string"); if (t.startsWith("<?xml")) { const g = k => (t.match(new RegExp("<key>" + k + "</key>\\s*<string>([^<]*)")) || [])[1]; R.facts.push(["Bundle ID", g("CFBundleIdentifier")], ["وەشان", g("CFBundleShortVersionString")]); } else R.notes.push("Info.plist بە شێوەی binary ە."); }
+  if (has(/Flutter\.framework/)) R.tech.push("Flutter (Dart)");
+  if (has(/main\.jsbundle|React\.framework|hermes\.framework/)) R.tech.push("React Native");
+  if (has(/UnityFramework\.framework/)) R.tech.push("Unity");
+  if (!R.tech.length) R.tech.push("Native iOS (Swift / Objective-C)");
+  [...new Set(names.map(n => (n.match(/Frameworks\/([^/]+)\.framework\//) || [])[1]).filter(Boolean))].forEach(f => R.libs.push(f));
+  return R;
+}
+
+/** Facts from a desktop program (Windows PE, Linux ELF, macOS Mach-O) plus well-known signatures inside it. */
+async function analyzeBinary(f) {
+  const R = {kind: "Desktop", facts: [], tech: [], libs: [], perms: [], comps: [], notes: [], files: [], snippets: []};
+  const head = await f.slice(0, Math.min(f.size, 8 * 1048576)).arrayBuffer();
+  const tail = f.size > 8 * 1048576 ? await f.slice(Math.max(0, f.size - 8 * 1048576)).arrayBuffer() : new ArrayBuffer(0);
+  const d = new DataView(head), b = new Uint8Array(head);
+  const text = tdL.decode(b) + tdL.decode(new Uint8Array(tail));
+  const sig = (re, t) => { if (re.test(text) && !R.tech.includes(t)) R.tech.push(t); };
+  if (b[0] === 0x4d && b[1] === 0x5a) {                    // MZ → Windows PE
+    const pe = u32(d, 0x3c);
+    if (u32(d, pe) === 0x4550) {
+      const mach = u16(d, pe + 4), nsec = u16(d, pe + 6), ts = u32(d, pe + 8), optSz = u16(d, pe + 20), ch = u16(d, pe + 22);
+      const opt = pe + 24, magic = u16(d, opt), plus = magic === 0x20b;
+      R.facts.push(["جۆر", "Windows " + ((ch & 0x2000) ? "DLL" : "EXE")], ["ئامێر", {0x14c: "x86 (32-bit)", 0x8664: "x64", 0xaa64: "ARM64"}[mach] || "0x" + mach.toString(16)]);
+      R.facts.push(["کاتی دروستکردن", ts ? new Date(ts * 1000).toISOString().slice(0, 10) : "?"]);
+      const sub = u16(d, opt + 68); R.facts.push(["Subsystem", {2: "GUI (پەنجەرە)", 3: "Console"}[sub] || sub]);
+      const ddir = opt + (plus ? 112 : 96);
+      const secs = []; for (let i = 0; i < nsec; i++) { const s = opt + optSz + i * 40; secs.push({name: tdL.decode(b.slice(s, s + 8)).replace(/\0+$/, ""), va: u32(d, s + 12), vs: u32(d, s + 8), raw: u32(d, s + 20)}); }
+      R.facts.push(["Sections", secs.map(s => s.name).join(" ")]);
+      const rva2off = r => { const s = secs.find(s => r >= s.va && r < s.va + Math.max(s.vs, 1)); return s ? r - s.va + s.raw : -1; };
+      const clr = u32(d, ddir + 14 * 8); if (clr) R.tech.push(".NET (C# / VB.NET)");
+      try {
+        let io = rva2off(u32(d, ddir + 8)); const dlls = [];
+        while (io > 0 && io + 20 < b.length) { const nameR = u32(d, io + 12); if (!nameR) break; const no = rva2off(nameR); if (no < 0 || no >= b.length) break; let e = no; while (b[e] && e < no + 64) e++; dlls.push(tdL.decode(b.slice(no, e))); io += 20; }
+        if (dlls.length) R.libs.push(...dlls.map(x => "dll: " + x));
+        if (dlls.some(x => /^Qt\dCore/i.test(x))) R.tech.push("Qt (C++)");
+        if (dlls.some(x => /^python\d+/i.test(x))) R.tech.push("Python");
+        if (dlls.some(x => /^MSVCP|VCRUNTIME/i.test(x))) R.tech.push("C++ (Visual Studio)");
+        if (dlls.some(x => /mscoree/i.test(x)) && !R.tech.some(t => /\.NET/.test(t))) R.tech.push(".NET (C# / VB.NET)");
+        if (dlls.some(x => /^d3d|dxgi|opengl/i.test(x))) R.libs.push("گرافیکی 3D (DirectX/OpenGL)");
+      } catch {}
+    }
+  } else if (b[0] === 0x7f && b[1] === 0x45 && b[2] === 0x4c && b[3] === 0x46) { R.facts.push(["جۆر", "Linux ELF " + (b[4] === 2 ? "64-bit" : "32-bit")]); if (/AppImage|AI\x02/.test(text)) R.facts.push(["پاکێج", "AppImage"]); }
+  else if ((b[0] === 0xcf || b[0] === 0xce) && b[1] === 0xfa) R.facts.push(["جۆر", "macOS Mach-O"]);
+  else if (b[0] === 0xd0 && b[1] === 0xcf) R.facts.push(["جۆر", "Windows Installer (MSI)"]);
+  else if (b[0] === 0x21 && b[1] === 0x3c && b[2] === 0x61) R.facts.push(["جۆر", "Debian package (.deb)"]);
+  R.facts.push(["قەبارە", (f.size / 1048576).toFixed(1) + " MB"]);
+  sig(/Electron\/\d|electron\.asar|app\.asar/, "Electron (HTML/CSS/JS)");
+  sig(/PyInstaller|pyiboot|_MEIPASS/, "Python (PyInstaller)");
+  sig(/Nuitka/, "Python (Nuitka)");
+  sig(/Go build ID|runtime\.goexit|go\.buildid/, "Go");
+  sig(/rust_begin_unwind|\/rustc\//, "Rust");
+  sig(/Embarcadero|Borland|TApplication|System\.SysUtils/, "Delphi / C++Builder");
+  sig(/AutoIt v3|AU3!/, "AutoIt");
+  sig(/Nullsoft Install System|NSIS Error/, "NSIS installer");
+  sig(/Inno Setup/, "Inno Setup installer");
+  sig(/pkg\/prelude|nexe|NODE_OPTIONS/, "Node.js (packaged)");
+  sig(/Java\(TM\)|jvm\.dll|launch4j/i, "Java");
+  sig(/UnityPlayer|UnityEngine/, "Unity");
+  sig(/UnrealEngine|UE4|UE5/, "Unreal Engine");
+  sig(/Godot Engine/, "Godot");
+  sig(/Flutter|flutter_windows\.dll/, "Flutter (Desktop)");
+  sig(/Tauri|tauri::/, "Tauri (Rust + Web)");
+  sig(/wxWidgets/, "wxWidgets (C++)");
+  sig(/GTK|libgtk/, "GTK");
+  sig(/Microsoft\.WindowsDesktop|PresentationFramework/, "WPF (.NET)");
+  sig(/System\.Windows\.Forms/, "WinForms (.NET)");
+  sig(/Avalonia/, "Avalonia (.NET)");
+  sig(/Chromium Embedded|libcef/, "CEF (Chromium)");
+  if (!R.tech.length) R.tech.push("Native (C/C++) — نەناسرایەوە");
+  return R;
+}
+
+/** Facts from a source-code archive or a single code file. */
+async function analyzeSource(zip, single) {
+  const R = {kind: "Source", facts: [], tech: [], libs: [], perms: [], comps: [], notes: [], files: [], snippets: []};
+  if (single) { R.files = [single.name]; R.snippets.push([single.name, (await single.text()).slice(0, 12000)]); R.tech.push(single.name.split(".").pop()); return R; }
+  const names = Object.keys(zip.files).filter(n => !zip.files[n].dir && !/node_modules\/|\.git\/|build\/|dist\/|__pycache__/.test(n));
+  R.files = names;
+  const get = async n => { const f = zip.file(n); return f ? await f.async("string") : ""; };
+  const find = re => names.find(n => re.test(n));
+  const pj = find(/(^|\/)package\.json$/);
+  if (pj) { try { const p = JSON.parse(await get(pj)); const deps = {...p.dependencies, ...p.devDependencies}; R.libs.push(...Object.entries(deps).map(([k, v]) => k + " " + v));
+    for (const [k, t] of [["react", "React"], ["next", "Next.js"], ["vue", "Vue"], ["svelte", "Svelte"], ["@angular/core", "Angular"], ["electron", "Electron"], ["express", "Express (Node)"], ["react-native", "React Native"], ["vite", "Vite"], ["tailwindcss", "Tailwind CSS"]]) if (deps[k]) R.tech.push(t); } catch {} }
+  const ps = find(/(^|\/)pubspec\.yaml$/); if (ps) { R.tech.push("Flutter (Dart)"); R.snippets.push([ps, await get(ps)]); }
+  const gr = find(/(^|\/)app\/build\.gradle(\.kts)?$/) || find(/build\.gradle(\.kts)?$/); if (gr) { R.tech.push("Android (Gradle)"); R.snippets.push([gr, (await get(gr)).slice(0, 5000)]); }
+  const rq = find(/requirements\.txt$|pyproject\.toml$/); if (rq) { R.tech.push("Python"); R.snippets.push([rq, (await get(rq)).slice(0, 3000)]); }
+  if (find(/\.csproj$|\.sln$/)) R.tech.push(".NET (C#)");
+  if (find(/Cargo\.toml$/)) R.tech.push("Rust");
+  if (find(/go\.mod$/)) R.tech.push("Go");
+  if (find(/\.swift$/)) R.tech.push("Swift");
+  if (find(/index\.html$/) && !R.tech.length) R.tech.push("HTML/CSS/JS");
+  if (!R.tech.length) R.tech.push("نەناسرایەوە");
+  // send the most important source files (small) for the explanation
+  const pri = names.filter(n => /\.(dart|kt|java|swift|js|jsx|ts|tsx|vue|py|cs|go|rs|html|css)$/i.test(n)).sort((a, b) => (/(main|app|index|home)\./i.test(b) ? 1 : 0) - (/(main|app|index|home)\./i.test(a) ? 1 : 0));
+  let budget = 30000;
+  for (const n of pri) { if (budget <= 0) break; const t = (await get(n)).slice(0, 6000); budget -= t.length; R.snippets.push([n, t]); }
+  R.facts.push(["فایلەکان", names.length]);
+  return R;
+}
+
+// ---------------------------------------------------------------- report card
+function showReport(R, title) {
+  const tags = (arr, cls) => arr.length ? `<div class="tags">${arr.map(x => `<span class="tag ${cls || ""}">${esc(x)}</span>`).join("")}</div>` : `<div class="note">—</div>`;
+  const tree = R.files.slice(0, 400).join("\n") + (R.files.length > 400 ? `\n… +${R.files.length - 400}` : "");
+  $("#report").innerHTML = `<h3 class="sec">📋 ئەوەی خۆمان دۆزیمانەوە <span class="note" style="margin-inline-start:auto">${esc(title)}</span></h3>
+    <div class="facts">${R.facts.filter(f => f[1] != null && f[1] !== "").map(([k, v]) => `<div class="fact"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>
+    <span class="lbl">🧱 تەکنەلۆژیا</span>${tags(R.tech, "p")}
+    <span class="lbl">📚 کتێبخانەکان (${R.libs.length})</span>${tags(R.libs.slice(0, 18))}
+    ${R.libs.length > 18 ? `<details><summary>هەمووی ببینە (${R.libs.length})</summary>${tags(R.libs.slice(18, 200))}</details>` : ""}
+    ${R.perms.length ? `<span class="lbl">🔐 ڕێگەپێدانەکان (${R.perms.length})</span>${tags(R.perms, "w")}` : ""}
+    ${R.notes.length ? `<span class="lbl">📝 تێبینی</span><div class="note">${R.notes.map(esc).join("<br>")}</div>` : ""}
+    ${R.comps.length ? `<details><summary>بەشەکان (${R.comps.length})</summary><div class="tree">${esc(R.comps.join("\n"))}</div></details>` : ""}
+    ${R.files.length ? `<details><summary>فایلەکان (${R.files.length})</summary><div class="tree">${esc(tree)}</div></details>` : ""}`;
+  $("#report").hidden = false;
+}
+
+// ---------------------------------------------------------------- AI
+async function pickModel(key) {
+  const p = provider(key), cache = store.get("model_" + p + "_" + key.slice(-6), "");
+  if (cache) return cache;
+  let m = "";
+  if (p === "gemini") {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {headers: {"x-goog-api-key": key}});
+    if (!r.ok) throw new Error(r.status === 400 || r.status === 403 ? "کلیلەکە قبوڵ نەکرا (" + r.status + ")" : "Gemini " + r.status);
+    const list = (await r.json()).models.filter(x => (x.supportedGenerationMethods || []).includes("generateContent")).map(x => x.name.replace("models/", ""))
+      .filter(n => /^gemini/.test(n) && !/image|tts|audio|live|embedding|thinking-exp|lite/.test(n));
+    const score = n => (/pro/.test(n) ? 1000 : 0) + (parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [])[1]) || 0) * 10 + (/latest/.test(n) ? 5 : 0) - (/preview|exp/.test(n) ? 3 : 0);
+    m = list.sort((a, b) => score(b) - score(a))[0] || "gemini-flash-latest";
+  } else if (p === "groq") {
+    const r = await fetch("https://api.groq.com/openai/v1/models", {headers: {Authorization: "Bearer " + key}});
+    if (!r.ok) throw new Error("کلیلی Groq قبوڵ نەکرا (" + r.status + ")");
+    const ids = (await r.json()).data.map(x => x.id);
+    m = ["openai/gpt-oss-120b", "moonshotai/kimi-k2-instruct-0905", "llama-3.3-70b-versatile"].find(x => ids.includes(x)) || ids[0];
+  } else if (p === "claude") m = "claude-sonnet-5-5";
+  else throw new Error("کلیلەکە نەناسرایەوە — لە ⚙️ کلیلی Gemini، Groq یان Claude دابنێ");
+  store.set("model_" + p + "_" + key.slice(-6), m);
+  return m;
+}
+
+/** Streams the answer; `web` lets the model open the link itself. */
+async function ask(key, model, system, user, onText, web, history) {
+  const p = provider(key);
+  const sse = async (res, pick) => {
+    if (!res.ok) { let t = ""; try { t = (await res.json()).error?.message || ""; } catch {} throw new Error(res.status + " " + t.slice(0, 160)); }
+    const rd = res.body.getReader(); let buf = "";
+    for (;;) {
+      const {value, done} = await rd.read(); if (done) break;
+      buf += td8.decode(value, {stream: true});
+      let i; while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith("data:")) continue; const data = line.slice(5).trim(); if (!data || data === "[DONE]") continue;
+        try { const t = pick(JSON.parse(data)); if (t) onText(t); } catch {}
+      }
+    }
+  };
+  const msgs = [...(history || []), {role: "user", content: user}];
+  if (p === "gemini") {
+    const body = {systemInstruction: {parts: [{text: system}]}, contents: msgs.map(m => ({role: m.role === "assistant" ? "model" : "user", parts: [{text: m.content}]})),
+      generationConfig: {maxOutputTokens: 65536, temperature: 0.4}};
+    if (web) body.tools = [{url_context: {}}, {google_search: {}}];
+    let res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify(body)});
+    if (!res.ok && web) { delete body.tools; body.tools = [{url_context: {}}]; res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify(body)}); }
+    return sse(res, j => (j.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join(""));
+  }
+  if (p === "groq") {
+    const body = {model, stream: true, temperature: 0.4, max_completion_tokens: 32000, messages: [{role: "system", content: system}, ...msgs]};
+    if (web && /gpt-oss/.test(model)) body.tools = [{type: "browser_search"}];
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + key}, body: JSON.stringify(body)});
+    return sse(res, j => j.choices?.[0]?.delta?.content || "");
+  }
+  const body = {model, max_tokens: 32000, stream: true, system, messages: msgs};
+  const headers = {"Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"};
+  if (web) { body.tools = [{type: "web_fetch_20250910", name: "web_fetch", max_uses: 6}]; headers["anthropic-beta"] = "web-fetch-2025-09-10"; }
+  const res = await fetch("https://api.anthropic.com/v1/messages", {method: "POST", headers, body: JSON.stringify(body)});
+  return sse(res, j => j.type === "content_block_delta" && j.delta?.type === "text_delta" ? j.delta.text : "");
+}
+
+function systemPrompt() {
+  const lang = store.get("lang", "کوردی سۆرانی");
+  const lvl = {short: "Be concise.", full: "Be thorough.", max: "Be extremely detailed: cover every screen, feature and file."}[depth];
+  const target = stack === "same" ? "the same technology the original uses (if unknown, the best fit)" : stack;
+  return `You are a senior software engineer and teacher. You study apps, websites and programs and explain how they are built, then write ORIGINAL code that rebuilds the same features, screens and look.
+Answer entirely in ${lang} (code, file names and identifiers stay in English). ${lvl}
+Rules:
+- Base the analysis on the facts given (manifest, libraries, files) and on what you can read from the page. Say clearly when something is a guess.
+- Never copy proprietary or decompiled code, assets, keys or secrets; write your own clean implementation that behaves the same. Do not help bypass licensing, DRM, payments, logins or security.
+- Use Markdown with clear headings and emoji.
+${want.has("explain") ? `- PART 1 — شیکردنەوە: summary; technologies & architecture; screens/pages; main features and how each one likely works; data, network & storage; libraries and why they are used.` : ""}
+${want.has("code") ? `- PART 2 — دروستکردنەوە: build it with ${target}. First the project tree, then EVERY file needed for a complete working project. Before each file write a line exactly like:  ### 📄 path/to/file.ext  and then the full file in one fenced code block with a language tag. Never use "..." or "rest of code"; write whole files. Finish with numbered steps to run/build it (commands included).` : ""}`;
+}
+
+let lastHistory = [], fullText = "", lastSystem = "";
+function render(final) {
+  const out = $("#out");
+  out.innerHTML = DOMPurify.sanitize(marked.parse(fullText));
+  out.classList.toggle("cursor", !final);
+  out.querySelectorAll("pre").forEach(pre => {
+    const b = document.createElement("button"); b.className = "cp"; b.textContent = "کۆپی";
+    b.onclick = () => navigator.clipboard.writeText(pre.innerText.replace(/^کۆپی/, "")).then(() => { b.textContent = "✓"; setTimeout(() => b.textContent = "کۆپی", 1500); });
+    pre.appendChild(b);
+  });
+}
+let rafPending = false;
+function onText(t) { fullText += t; if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; render(false); }); } }
+
+async function runAI(userMsg, web, cont) {
+  const key = store.get("key", "");
+  if (!key) { $("#gear").click(); toast("سەرەتا کلیلی AI دابنێ"); throw new Error("no key"); }
+  const model = await pickModel(key);
+  $("#model").textContent = PNAME[provider(key)] + " · " + model;
+  $("#aiCard").hidden = false; $("#outBar").hidden = true;
+  if (!cont) fullText = "";
+  lastSystem = systemPrompt();
+  const before = fullText;
+  await ask(key, model, lastSystem, userMsg, onText, web, cont ? lastHistory : []);
+  lastHistory = [...(cont ? lastHistory : []), {role: "user", content: userMsg}, {role: "assistant", content: fullText.slice(before.length)}];
+  render(true); $("#outBar").hidden = false;
+}
+
+function factsText(R) {
+  const s = [`Kind: ${R.kind}`, ...R.facts.map(([k, v]) => `${k}: ${v}`), `Technologies: ${R.tech.join(", ")}`,
+    `Libraries: ${R.libs.slice(0, 120).join(", ")}`, R.perms.length ? `Permissions: ${R.perms.join(", ")}` : "",
+    R.comps.length ? `Components:\n${R.comps.slice(0, 80).join("\n")}` : "", R.notes.length ? `Notes: ${R.notes.join(" ")}` : "",
+    `Files (${R.files.length}):\n${R.files.filter(n => !/^res\/|^META-INF\/|\.png$|\.webp$/.test(n)).slice(0, 250).join("\n")}`];
+  for (const [n, t] of R.snippets) s.push(`\n--- ${n} (readable, for reference only) ---\n${t}`);
+  return s.filter(Boolean).join("\n");
+}
+
+// ---------------------------------------------------------------- main button
+$("#go").onclick = async () => {
+  const btn = $("#go"); if (btn.disabled) return;
+  $("#report").hidden = true; $("#aiCard").hidden = true;
+  const extra = $("#extra").value.trim() ? "\nExtra wishes from the user: " + $("#extra").value.trim() : "";
+  try {
+    btn.disabled = true; btn.textContent = "⏳ کار دەکات…";
+    if (mode === "url") {
+      let u = $("#url").value.trim(); if (!u) { toast("لینکێک دابنێ"); return; }
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      steps(["خوێندنەوەی لینکەکە", "شیکردنەوە و نووسینی کۆد"]);
+      st(0, "run");
+      let page = "";
+      try { const r = await fetch(u, {mode: "cors"}); if (r.ok) page = (await r.text()).slice(0, 60000); } catch {}
+      st(0, "ok"); st(1, "run");
+      const tech = page ? detectWebTech(page) : [];
+      if (page) showReport({kind: "Web", facts: [["لینک", u], ["قەبارەی HTML", Math.round(page.length / 1024) + " KB"]], tech: tech.length ? tech : ["HTML/CSS/JS"], libs: [], perms: [], comps: [], notes: [], files: [], snippets: []}, u);
+      await runAI(`Analyze this link: ${u}\nOpen and read it (and its linked pages if useful).` + (page ? `\nTechnologies detected in its HTML: ${tech.join(", ")}\nThe page HTML (first part, for reference):\n${page.slice(0, 40000)}` : "") + extra, true);
+      st(1, "ok");
+      return;
+    }
+    if (!file) { toast("سەرەتا فایلەکە هەڵبژێرە"); return; }
+    steps(["کردنەوەی فایلەکە", "دۆزینەوەی تەکنەلۆژیا و پێکهاتە", "شیکردنەوە و نووسینی کۆد"]);
+    st(0, "run");
+    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    const isZip = head[0] === 0x50 && head[1] === 0x4b;
+    let R;
+    if (isZip) {
+      const zip = await JSZip.loadAsync(file); st(0, "ok"); st(1, "run");
+      const names = Object.keys(zip.files);
+      if (mode === "src" && !names.includes("AndroidManifest.xml")) R = await analyzeSource(zip);
+      else if (names.includes("AndroidManifest.xml") || names.some(n => /\.apk$/i.test(n) || /^base\/manifest\//.test(n) || /^Payload\//.test(n))) R = await analyzeZipApp(zip, file.name);
+      else if (names.some(n => /resources\/app\.asar|\.exe$|\.dll$/i.test(n))) { R = await analyzeSource(zip); R.kind = "Desktop (zip)"; if (names.some(n => /app\.asar/.test(n))) R.tech.unshift("Electron"); }
+      else R = await analyzeSource(zip);
+    } else if (mode === "src" && file.size < 2 * 1048576) { st(0, "ok"); st(1, "run"); R = await analyzeSource(null, file); }
+    else { st(0, "ok"); st(1, "run"); R = await analyzeBinary(file); }
+    st(1, "ok"); showReport(R, file.name);
+    st(2, "run");
+    await runAI(`File: ${file.name} (${(file.size / 1048576).toFixed(1)} MB)\nFacts found by reading the file:\n${factsText(R)}` + extra, false);
+    st(2, "ok");
+  } catch (e) {
+    document.querySelectorAll(".step.run").forEach(x => { x.className = "step bad"; x.querySelector(".d").textContent = "!"; });
+    if (e.message !== "no key") toast("❌ " + e.message);
+  } finally { btn.disabled = false; btn.textContent = "🔬 شیکردنەوە"; }
+};
+
+function detectWebTech(h) {
+  const t = [], add = (re, n) => { if (re.test(h)) t.push(n); };
+  add(/__NEXT_DATA__|_next\/static/, "Next.js (React)"); add(/data-reactroot|react-dom|__REACT/, "React"); add(/__NUXT__|_nuxt\//, "Nuxt (Vue)");
+  add(/data-v-[0-9a-f]{6,}|vue(\.min)?\.js/, "Vue"); add(/ng-version=|angular/, "Angular"); add(/svelte/, "Svelte"); add(/wp-content|wp-includes/, "WordPress");
+  add(/cdn\.shopify|Shopify\./, "Shopify"); add(/wix\.com|wixstatic/, "Wix"); add(/squarespace/, "Squarespace"); add(/webflow/, "Webflow");
+  add(/tailwind/, "Tailwind CSS"); add(/bootstrap(\.min)?\.(css|js)/, "Bootstrap"); add(/jquery/i, "jQuery"); add(/gtag\(|googletagmanager/, "Google Analytics");
+  add(/firebase/i, "Firebase"); add(/flutter\.js|flutter_service_worker/, "Flutter Web"); add(/astro-/, "Astro"); add(/gatsby/, "Gatsby"); add(/github\.io|github-pages/, "GitHub Pages");
+  return t;
+}
+
+// ---------------------------------------------------------------- output tools
+function filesFromAnswer() {
+  const files = []; const re = /###\s*📄\s*`?([^\n`]+?)`?\s*\n+```[^\n]*\n([\s\S]*?)```/g; let m;
+  while ((m = re.exec(fullText))) files.push([m[1].trim().replace(/^\/+/, ""), m[2]]);
+  return files;
+}
+$("#zipBtn").onclick = async () => {
+  const files = filesFromAnswer(); if (!files.length) { toast("هیچ فایلێکی کۆد لە وەڵامەکەدا نییە"); return; }
+  const z = new JSZip(); files.forEach(([n, c]) => z.file(n, c)); z.file("README-شیکردنەوە.md", fullText);
+  const blob = await z.generateAsync({type: "blob"}); const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "project.zip"; a.click(); toast(`✓ ${files.length} فایل`);
+};
+$("#copyAll").onclick = () => navigator.clipboard.writeText(fullText).then(() => toast("✓ کۆپی کرا"));
+$("#mdBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([fullText], {type: "text/markdown"})); a.download = "analysis.md"; a.click(); };
+$("#moreBtn").onclick = async () => {
+  const b = $("#moreBtn"); b.disabled = true;
+  try { fullText += "\n\n"; await runAI("Continue exactly where you stopped. Do not repeat anything; finish all remaining files and steps.", false, true); }
+  catch (e) { toast("❌ " + e.message); } finally { b.disabled = false; }
+};
+if (!store.get("key", "")) setTimeout(() => toast("⚙️ سەرەتا کلیلی AI ی خۆت دابنێ"), 800);
+</script>
+</body>
+</html>
