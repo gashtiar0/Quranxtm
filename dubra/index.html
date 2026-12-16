@@ -244,7 +244,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div class="ov" id="setOv"><div class="ovh"><button class="ib" onclick="closeOv('setOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="settings"></span></div><div class="ovb" id="settings"></div></div>
 <div class="ov" id="ownOv"><div class="ovh"><button class="ib" onclick="closeOv('ownOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="owner"></span></div><div class="ovb" id="owner"></div></div>
 
-<div class="ov" id="payOv"><div class="ovh"><button class="ib" onclick="closeOv('payOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="pay"></span></div><div class="ovb" id="pay"></div></div>
+<div class="ov" id="payOv"><div class="ovh"><button class="ib" onclick="closeOv('payOv');payOk=false"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="pay"></span></div><div class="ovb" id="pay"></div></div>
 <div class="modal" id="paym"><div class="sheet" style="text-align:center"><div style="font-size:40px">🔒</div><div class="t" style="margin:6px 0" data-t="payCode"></div>
   <div class="dots" id="pd"></div><div class="pad" id="ppad"></div></div></div>
 <div id="full"><div style="position:relative"><img class="fi" id="fImg" alt=""><button class="ib" onclick="closeFull()" style="position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline-start:8px;background:#000a;color:#fff"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -265,7 +265,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="3";
+const SITE_VERSION="4";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -456,7 +456,7 @@ const FG=window.FG={
   onResume(){ renderFeed(); badge(); if($("#setOv").classList.contains("on")) renderSettings(); checkUpdate() },
   back(){ for(const id of ["pop","full"]) if($("#"+id).classList.contains("on")){ id==="pop"?$("#popOk").click():closeFull(); return true }
     for(const id of ["paym","permm"]) if($("#"+id).classList.contains("on")){ closeModal(id); return true }
-    for(const id of ["payOv","ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); return true }
+    for(const id of ["payOv","ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); if(id==="payOv") payOk=false; return true }
     if($("#drawer").classList.contains("on")){ closeDrawer(); return true }
     if(cur!=="home"){ tab("home"); return true } return false }
 };
@@ -511,7 +511,8 @@ const PAY_NAME={fib:"FIB — First Iraqi Bank",qi:"Qi Card",zain:"ZainCash",nas:
 const PAY_DEFAULT=[{k:"fib",n:"7508954326",h:"ibrahem"},{k:"qi",n:"7821475701",h:"ibrahem"},{k:"zain",n:"7821475701",h:"ibrahem"},{k:"nas",n:"7508954326",h:"ibrahem"},{k:"nass",n:"7821475701",h:"ibrahem"},{k:"asia",n:"",h:"ibrahem"}];
 const PAY_HASH="bbbdeead502912b448d2521e8ce4bb83ec7cb2277feced9026f74acc38a77207";
 let payOk=false;
-function openPay(){
+function openPay(){ if(payOk) return showPay(); askPayCode(()=>{ payOk=true; showPay() }) }
+function showPay(){
   const list=(CFG.pays||PAY_DEFAULT).filter(x=>x.n);
   $("#pay").innerHTML=`<div class="s" style="margin:4px 4px 12px">${T("payS")}</div>`+list.map((x,i)=>{ const l=PAY_LOGO[x.k]||["$","#333","#666"];
     return `<div class="paycard" data-i="${i}" style="animation-delay:${i*50}ms"><div class="paylogo" style="background:linear-gradient(135deg,${l[1]},${l[2]})">${l[0]}</div>
@@ -519,7 +520,7 @@ function openPay(){
   document.querySelectorAll("#pay .paycard").forEach(c=>{ const x=list[c.dataset.i]; c.onclick=()=>copyPay(x.n); c.oncontextmenu=e=>{ e.preventDefault(); copyPay(x.n) } });
   $("#payOv").classList.add("on");
 }
-function copyPay(n){ if(payOk) return doCopy(n); askPayCode(()=>{ payOk=true; doCopy(n) }) }
+function copyPay(n){ doCopy(n) }
 function doCopy(n){ const done=()=>toast(T("payOk")+" · "+n);
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done,()=>fallbackCopy(n,done)); else fallbackCopy(n,done) }
 function fallbackCopy(n,done){ const t=document.createElement("textarea"); t.value=n; t.style.cssText="position:fixed;opacity:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy") }catch(e){} t.remove(); done() }
