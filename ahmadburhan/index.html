@@ -663,10 +663,66 @@ function toJpeg(file) {
   });
 }
 async function publish(o, blob, name) {
-  let r;
-  if (blob) r = await fetch(`${NTFY}/${TOPIC}?message=${encodeURIComponent(JSON.stringify(o))}&filename=${encodeURIComponent(name)}`, {method: "PUT", body: blob});
-  else r = await fetch(NTFY, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({topic: TOPIC, message: JSON.stringify(o)})});
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  try {
+    let r;
+    if (blob) r = await fetch(`${NTFY}/${TOPIC}?message=${encodeURIComponent(JSON.stringify(o))}&filename=${encodeURIComponent(name)}`, {method: "PUT", body: blob});
+    else r = await fetch(NTFY, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({topic: TOPIC, message: JSON.stringify(o)})});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+  } catch (e) {
+    // the push server is out of reach on this network: settings and the photo go straight to GitHub instead
+    if (o.k === "config" || o.k === "photo") return ghSave(o, blob);
+    throw e;
+  }
+}
+
+/* ---------- saving straight to GitHub (owner's phone only, needs a key once) ---------- */
+const GH_REPO = "gashtiar0/Scannertext", GH_BRANCH = "tgfeed";
+const ghTok = () => { try { return JSON.parse(localStorage.getItem("db_gh")) || "" } catch { return "" } };
+const ghB64 = buf => { let s = ""; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s) };
+async function ghPut(path, b64, msg) {
+  for (let i = 0; i < 3; i++) {
+    const h = {Authorization: "Bearer " + ghTok(), Accept: "application/vnd.github+json"};
+    const g = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, {headers: h, cache: "no-store"});
+    const sha = g.ok ? (await g.json()).sha : undefined;
+    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {method: "PUT", headers: h, body: JSON.stringify({message: msg, content: b64, branch: GH_BRANCH, sha})});
+    if (r.ok) return;
+    if (r.status === 401) throw new Error("کلیلی GitHub هەڵەیە");
+    if (r.status === 403) throw new Error("کلیلی GitHub ڕێگەی نووسینی نییە");
+    if (r.status !== 409 && r.status !== 422) throw new Error("GitHub " + r.status);
+  }
+  throw new Error("GitHub conflict");
+}
+async function ghSave(o, blob) {
+  if (!ghTok() && !(await ghSetup())) throw new Error("کلیلی GitHub دانەنراوە");
+  if (o.k === "config") return ghPut("config.json", ghB64(await blob.arrayBuffer()), "settings");
+  await ghPut("photo.jpg", ghB64(await blob.arrayBuffer()), "photo");
+  await ghPut("photo.json", btoa(JSON.stringify({ts: Number(o.ts)})), "photo");
+}
+function ghSetup() {
+  return new Promise(res => {
+    const m = document.createElement("div");
+    m.style.cssText = "position:fixed;inset:0;z-index:300;background:#000b;display:flex;align-items:flex-end";
+    m.innerHTML = `<div style="background:#14204a;color:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px 18px 26px;max-height:90vh;overflow:auto">
+      <div style="font-size:38px;text-align:center">🔑</div><div style="text-align:center;font-weight:700;font-size:18px">کلیلی GitHub — تەنها یەکجار</div>
+      <div style="opacity:.85;line-height:2;font-size:13px;margin:10px 0">ئینتەرنێتەکەت ڕێگە بە ناردن نادات، بۆیە ڕاستەوخۆ لە GitHub پاشەکەوت دەکرێت:<br>
+      ١. لینکەکە بکەرەوە و بە gashtiar0 بچۆ ژوورەوە<br>٢. Token name: ahmad — Expiration: درێژترین ماوە<br>
+      ٣. Repository access ← Only select ← <b>Scannertext</b><br>٤. Permissions ← Contents ← <b>Read and write</b><br>٥. Generate token ← کۆپی بکە و لێرە دایبنێ</div>
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="display:block;text-align:center;background:#1e2f66;color:#fff;border-radius:14px;padding:12px;text-decoration:none">🔗 دروستکردنی کلیل</a>
+      <input id="ghIn" placeholder="github_pat_…" style="width:100%;margin-top:10px;padding:13px;border-radius:14px;border:0;background:#0b1430;color:#fff;direction:ltr">
+      <div style="display:flex;gap:8px;margin-top:8px"><button id="ghOk" style="flex:1;height:48px;border:0;border-radius:14px;background:#d4af37;color:#0b1430;font:inherit;font-weight:700">پشکنین و پاشەکەوتکردن</button>
+      <button id="ghX" style="width:56px;border:0;border-radius:14px;background:#1e2f66;color:#fff;font:inherit">✕</button></div>
+      <div style="opacity:.7;font-size:12px;margin-top:8px">🔒 کلیلەکە تەنها لەسەر ئەم مۆبایلە دەمێنێت. بە کەس مەیدە.</div></div>`;
+    document.body.appendChild(m);
+    m.querySelector("#ghX").onclick = () => { m.remove(); res(false); };
+    m.querySelector("#ghOk").onclick = async () => {
+      const v = m.querySelector("#ghIn").value.trim(); if (!v) return;
+      try {
+        const r = await fetch(`https://api.github.com/repos/${GH_REPO}`, {headers: {Authorization: "Bearer " + v}}); const j = await r.json();
+        if (!r.ok || !(j.permissions && j.permissions.push)) throw new Error(r.ok ? "ڕێگەی نووسینی نییە" : "کلیلەکە هەڵەیە");
+        localStorage.setItem("db_gh", JSON.stringify(v)); toast("✓ کلیلەکە ئیش دەکات"); m.remove(); res(true);
+      } catch (e) { toast("✕ " + e.message); }
+    };
+  });
 }
 async function sendPost() {
   const t = $("#oTitle").value.trim(), b = $("#oBody").value.trim(), l = fixLink($("#oLink").value);
@@ -1246,7 +1302,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797427010";
+const SITE_VERSION = "1797541177";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
