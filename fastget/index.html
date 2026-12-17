@@ -129,6 +129,15 @@ textarea.fld{min-height:130px;resize:vertical}
 .dl-flag{width:48px;height:32px;border-radius:8px;overflow:hidden;flex:none}
 .hdl{position:relative;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 4px 14px #e8344e55}
 .hdot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:var(--grn);border:2px solid var(--bg)}
+.cut{position:relative;height:44px;margin-top:6px;direction:ltr}
+.cut-track{position:absolute;left:12px;right:12px;top:19px;height:6px;border-radius:6px;background:var(--card2)}
+.cut-track i{position:absolute;top:0;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red2),var(--red))}
+.cut input{position:absolute;left:0;right:0;top:8px;width:100%;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none;height:28px}
+.cut input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--red);box-shadow:0 2px 8px #0008}
+.cut-times{display:flex;align-items:center;justify-content:space-between;gap:8px;direction:ltr}
+.cut-times label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.cut-times input{width:70px;background:var(--card2);border:0;outline:0;border-radius:10px;padding:8px;color:#fff;text-align:center;font-size:15px}
+.cut-times b{color:var(--red);font-size:15px}
 @keyframes reveal{0%{opacity:0;transform:scale(1.35);filter:blur(14px) brightness(.4)}60%{opacity:1;filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}100%{opacity:1;transform:scale(1.04);filter:blur(0) brightness(1.06) saturate(1.15) contrast(1.05)}}
 @keyframes glow{from{opacity:.2;transform:translate(-50%,-50%) scale(.85)}to{opacity:.9;transform:translate(-50%,-50%) scale(1.1)}}
 @keyframes letter{from{opacity:0;transform:translateY(40px) rotate(-12deg) scale(.5)}to{opacity:1;transform:none}}
@@ -487,7 +496,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "34";
+const SITE_VERSION = "35";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -558,13 +567,34 @@ async function find(){
       <div class="qs" id="rq" style="margin-top:0">${QL.map(([k,l])=>`<button data-q="${k}">${l}</button>`).join("")}</div>
       <div class="s" style="margin:14px 4px 6px">شاردنەوە</div>
       <div class="qs" id="rh" style="margin-top:0"><button data-h="0">📂 نا، ئاسایی</button><button data-h="1">🔒 بەڵێ، بیشارەوە</button></div>
+      <div class="s" style="margin:14px 4px 6px">بڕین</div>
+      <div class="qs" id="rc" style="margin-top:0"><button data-c="0">🎬 هەمووی</button><button data-c="1">✂️ بڕینی بەشێک</button></div>
+      <div id="cutBox" hidden>
+        <div class="cut"><div class="cut-track"><i id="cutFill"></i></div><input type="range" id="cA" min="0" step="1"><input type="range" id="cB" min="0" step="1"></div>
+        <div class="cut-times"><label>لە<input id="tA" inputmode="numeric"></label><b id="cLen"></b><label>بۆ<input id="tB" inputmode="numeric"></label></div>
+      </div>
       <button class="btn r" id="rgo" style="width:100%;margin-top:16px;height:54px;font-size:17px">⬇ دابەزێنە</button>
     </div>`;
     const draw=()=>{ document.querySelectorAll("#rq button").forEach(b=>b.classList.toggle("on",b.dataset.q===q));
       document.querySelectorAll("#rh button").forEach(b=>b.classList.toggle("on",(b.dataset.h==="1")===hide)) };
     document.querySelectorAll("#rq button").forEach(b=>b.onclick=()=>{ q=b.dataset.q; draw() });
     document.querySelectorAll("#rh button").forEach(b=>b.onclick=()=>{ hide=b.dataset.h==="1"; draw() });
-    $("#rgo").onclick=()=>{ nextDest = hide?"vault":"normal"; startV(r.url,q,r.title) };
+    // ✂️ only a part: two handles over the video's length
+    let cut=false; const D=Math.max(1,Math.round(r.duration||600)); let sA=0, sB=Math.min(D,25);
+    const mm=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
+    const pt=t=>{ const p=String(t).trim().split(/[:.٫]/).map(Number); if(p.some(isNaN)) return null; return p.length===1?p[0]:p.length===2?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2] };
+    const cA=$("#cA"), cB=$("#cB"); cA.max=cB.max=D;
+    const paintCut=()=>{ cA.value=sA; cB.value=sB; $("#tA").value=mm(sA); $("#tB").value=mm(sB); $("#cLen").textContent="⏱ "+mm(sB-sA);
+      $("#cutFill").style.cssText=`inset-inline-start:${sA/D*100}%;width:${(sB-sA)/D*100}%` };
+    cA.oninput=()=>{ sA=Math.min(+cA.value,sB-1); paintCut() }; cB.oninput=()=>{ sB=Math.max(+cB.value,sA+1); paintCut() };
+    $("#tA").onchange=()=>{ const v=pt($("#tA").value); if(v!=null){ const len=sB-sA; sA=Math.max(0,Math.min(v,D-1)); if(sB<=sA) sB=Math.min(D,sA+len) } paintCut() };
+    $("#tB").onchange=()=>{ const v=pt($("#tB").value); if(v!=null) sB=Math.min(D,Math.max(v,sA+1)); paintCut() };
+    const drawCut=()=>{ document.querySelectorAll("#rc button").forEach(b=>b.classList.toggle("on",(b.dataset.c==="1")===cut)); $("#cutBox").hidden=!cut; if(cut) paintCut() };
+    document.querySelectorAll("#rc button").forEach(b=>b.onclick=()=>{ cut=b.dataset.c==="1"; drawCut() }); drawCut();
+    $("#rgo").onclick=()=>{ nextDest = hide?"vault":"normal";
+      if(cut){ if(BV()<8){ toast("بۆ بڕین ئەپەکە نوێ بکەرەوە (ڕێکخستن ← نوێکردنەوە)"); return }
+        A("startVideoCut",r.url,q,r.title,sA,sB); FG.kick(); toast("⬇ ✂️ "+mm(sA)+" → "+mm(sB)); $("#result").innerHTML=""; $("#tips").style.display=""; tab("list"); return }
+      startV(r.url,q,r.title) };
     draw();
   } else {
     $("#result").innerHTML = `<div class="s" style="margin:4px">${r.files.length} شت دۆزرایەوە — کرتە لەسەر ئەوە بکە کە دەتەوێت:</div>` +
