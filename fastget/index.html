@@ -130,6 +130,14 @@ textarea.fld{min-height:130px;resize:vertical}
 .hdl{position:relative;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 4px 14px #e8344e55}
 .hdot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:var(--grn);border:2px solid var(--bg)}
 .cut{position:relative;height:44px;margin-top:6px;direction:ltr}
+.cutbig{position:relative;height:50px;direction:ltr}
+.cutbig .cut-track{top:22px}
+.cutbig input{position:absolute;left:0;right:0;top:11px;width:100%;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none;height:28px}
+.cutbig input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:8px;background:#fff;border:4px solid var(--red);box-shadow:0 2px 8px #0008}
+.cut-track b{position:absolute;top:-6px;width:3px;height:18px;background:#fff;border-radius:2px;left:0}
+.cutrow{display:flex;align-items:center;justify-content:space-between;gap:8px;direction:ltr;margin-top:6px}
+.cutrow .btn{height:40px;padding:0 12px;font-size:13px}
+.cutrow b{color:var(--red)}
 .cut-track{position:absolute;left:12px;right:12px;top:19px;height:6px;border-radius:6px;background:var(--card2)}
 .cut-track i{position:absolute;top:0;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red2),var(--red))}
 .cut input{position:absolute;left:0;right:0;top:8px;width:100%;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none;height:28px}
@@ -169,8 +177,8 @@ main{flex:1;overflow:hidden;position:relative}
 .page{position:absolute;inset:0;overflow-y:auto;padding:12px 16px 30px;display:none}
 .page.on{display:block;animation:fade .35s both}
 nav{display:flex;background:var(--card);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px}
-nav button span{width:58px;height:32px;border-radius:16px;display:grid;place-items:center;transition:.25s}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:10.5px;min-width:0}
+nav button span{width:50px;height:32px;border-radius:16px;display:grid;place-items:center;transition:.25s}
 nav button.on{color:var(--red);font-weight:700}
 nav button.on span{background:var(--red);color:#fff}
 /* ---------- pieces */
@@ -321,6 +329,15 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
     </section>
 
     <!-- ================= sites -->
+    <section class="page" id="p-cut">
+      <div class="hero grad">
+        <h3>✂️ بڕینی ڤیدیۆ</h3>
+        <p>لینکەکە دابنێ، سەیری ڤیدیۆکە بکە، و تەنها ئەو بەشەی دەتەوێت دابەزێنە.</p>
+        <div class="field"><input id="cutLink" type="url" placeholder="https://…" onkeydown="if(event.key=='Enter')cutLoad()"><button onclick="$('#cutLink').value='';$('#cutLink').focus()" style="color:#fff9">✕</button></div>
+        <div class="row"><button class="btn o" onclick="cutPaste()">Paste</button><button class="btn w" onclick="cutLoad()">▶ بارکردن</button></div>
+      </div>
+      <div id="cutBody"></div>
+    </section>
     <section class="page" id="p-sites">
       <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="q" placeholder="گەڕان یان ناونیشانی ماڵپەڕ…" onkeydown="if(event.key=='Enter')browse(this.value)"></div>
@@ -401,6 +418,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
   </main>
   <nav id="nav">
     <button class="on" data-t="home" onclick="tab('home')"><span><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></span>داگرتن</button>
+    <button data-t="cut" onclick="tab('cut')"><span><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span>بڕین</button>
     <button data-t="sites" onclick="tab('sites')"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>ماڵپەڕەکان</button>
     <button data-t="list" onclick="tab('list')"><span><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>داگیراوەکان</button>
     <button data-t="set" onclick="tab('set')"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>ڕێکخستن</button>
@@ -496,7 +514,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "35";
+const SITE_VERSION = "36";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -567,31 +585,14 @@ async function find(){
       <div class="qs" id="rq" style="margin-top:0">${QL.map(([k,l])=>`<button data-q="${k}">${l}</button>`).join("")}</div>
       <div class="s" style="margin:14px 4px 6px">شاردنەوە</div>
       <div class="qs" id="rh" style="margin-top:0"><button data-h="0">📂 نا، ئاسایی</button><button data-h="1">🔒 بەڵێ، بیشارەوە</button></div>
-      <div class="s" style="margin:14px 4px 6px">بڕین</div>
-      <div class="qs" id="rc" style="margin-top:0"><button data-c="0">🎬 هەمووی</button><button data-c="1">✂️ بڕینی بەشێک</button></div>
-      <div id="cutBox" hidden>
-        <div class="cut"><div class="cut-track"><i id="cutFill"></i></div><input type="range" id="cA" min="0" step="1"><input type="range" id="cB" min="0" step="1"></div>
-        <div class="cut-times"><label>لە<input id="tA" inputmode="numeric"></label><b id="cLen"></b><label>بۆ<input id="tB" inputmode="numeric"></label></div>
-      </div>
       <button class="btn r" id="rgo" style="width:100%;margin-top:16px;height:54px;font-size:17px">⬇ دابەزێنە</button>
     </div>`;
     const draw=()=>{ document.querySelectorAll("#rq button").forEach(b=>b.classList.toggle("on",b.dataset.q===q));
       document.querySelectorAll("#rh button").forEach(b=>b.classList.toggle("on",(b.dataset.h==="1")===hide)) };
     document.querySelectorAll("#rq button").forEach(b=>b.onclick=()=>{ q=b.dataset.q; draw() });
     document.querySelectorAll("#rh button").forEach(b=>b.onclick=()=>{ hide=b.dataset.h==="1"; draw() });
-    // ✂️ only a part: two handles over the video's length
-    let cut=false; const D=Math.max(1,Math.round(r.duration||600)); let sA=0, sB=Math.min(D,25);
-    const mm=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
-    const pt=t=>{ const p=String(t).trim().split(/[:.٫]/).map(Number); if(p.some(isNaN)) return null; return p.length===1?p[0]:p.length===2?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2] };
-    const cA=$("#cA"), cB=$("#cB"); cA.max=cB.max=D;
-    const paintCut=()=>{ cA.value=sA; cB.value=sB; $("#tA").value=mm(sA); $("#tB").value=mm(sB); $("#cLen").textContent="⏱ "+mm(sB-sA);
-      $("#cutFill").style.cssText=`inset-inline-start:${sA/D*100}%;width:${(sB-sA)/D*100}%` };
-    cA.oninput=()=>{ sA=Math.min(+cA.value,sB-1); paintCut() }; cB.oninput=()=>{ sB=Math.max(+cB.value,sA+1); paintCut() };
-    $("#tA").onchange=()=>{ const v=pt($("#tA").value); if(v!=null){ const len=sB-sA; sA=Math.max(0,Math.min(v,D-1)); if(sB<=sA) sB=Math.min(D,sA+len) } paintCut() };
-    $("#tB").onchange=()=>{ const v=pt($("#tB").value); if(v!=null) sB=Math.min(D,Math.max(v,sA+1)); paintCut() };
-    const drawCut=()=>{ document.querySelectorAll("#rc button").forEach(b=>b.classList.toggle("on",(b.dataset.c==="1")===cut)); $("#cutBox").hidden=!cut; if(cut) paintCut() };
-    document.querySelectorAll("#rc button").forEach(b=>b.onclick=()=>{ cut=b.dataset.c==="1"; drawCut() }); drawCut();
-    $("#rgo").onclick=()=>{ nextDest = hide?"vault":"normal";
+    $("#rgo").onclick=()=>{ nextDest = hide?"vault":"normal"; startV(r.url,q,r.title) };
+    if(false)    $("#rgo").onclick=()=>{ nextDest = hide?"vault":"normal";
       if(cut){ if(BV()<8){ toast("بۆ بڕین ئەپەکە نوێ بکەرەوە (ڕێکخستن ← نوێکردنەوە)"); return }
         A("startVideoCut",r.url,q,r.title,sA,sB); FG.kick(); toast("⬇ ✂️ "+mm(sA)+" → "+mm(sB)); $("#result").innerHTML=""; $("#tips").style.display=""; tab("list"); return }
       startV(r.url,q,r.title) };
@@ -793,6 +794,53 @@ function openAbout(){ const a=$("#about"); a.querySelector(".ab-flag").innerHTML
   // restart the animations every time
   a.classList.remove("on"); void a.offsetWidth; a.classList.add("on") }
 function closeAbout(){ $("#about").classList.remove("on") }
+
+/* ===================== ✂️ cut section: watch the video, choose a part, download only that part ===================== */
+let cutV=null, cS=0, cE=0, cD=0, cQ="best", cutStopAt=null;
+const mm2=x=>{ x=Math.max(0,Math.floor(x||0)); return Math.floor(x/60)+":"+String(x%60).padStart(2,"0") };
+const pt2=t=>{ const p=String(t).trim().split(/[:.٫]/).map(Number); if(!p.length||p.some(isNaN)) return null; return p.length===1?p[0]:p.length===2?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2] };
+async function cutPaste(){ let t=A("clipboard")||""; if(!t&&navigator.clipboard) try{ t=await navigator.clipboard.readText() }catch(e){} if(!t) return toast("هیچ لینکێک کۆپی نەکراوە"); $("#cutLink").value=t; cutLoad() }
+async function cutLoad(){
+  const v=$("#cutLink").value.trim(); if(!v) return;
+  if(!APP) return toast("بۆ بڕین ئەپەکە دابەزێنە"); if(BV()<9) return toast("سەرەتا ئەپەکە نوێ بکەرەوە (⬇ ی سەرەوە)");
+  $("#cutBody").innerHTML='<div class="card"><div class="item"><div class="ic"><div class="spin"></div></div><div class="grow"><div class="t">بارکردنی ڤیدیۆکە…</div><div class="s">چەند چرکەیەک</div></div></div></div>';
+  const r=await call("preview",v);
+  if(r.error){ $("#cutBody").innerHTML=`<div class="card err">ڤیدیۆکە نەکرایەوە: ${esc(r.error)}</div>`; return }
+  cutV=r; cD=Math.max(1,Math.round(r.duration||0)); cS=0; cE=Math.min(cD,30);
+  $("#cutBody").innerHTML=`
+    <div class="card" style="padding:0;overflow:hidden">
+      ${r.stream?`<video id="cutVid" src="${esc(r.stream)}" ${r.thumb?`poster="${esc(r.thumb)}"`:""} controls playsinline preload="metadata" style="width:100%;max-height:300px;background:#000;display:block"></video>`
+        :`${r.thumb?`<img src="${esc(r.thumb)}" style="width:100%;max-height:240px;object-fit:cover;display:block">`:""}<div class="s" style="padding:10px 14px">پێشبینینی ڤیدیۆکە بەردەست نییە، بەڵام دەتوانیت کاتەکان بنووسیت.</div>`}
+      <div style="padding:12px 14px"><div class="t">${esc(r.title)}</div><div class="s">⏱ ${mm2(cD)}</div></div>
+    </div>
+    <div class="card">
+      <div class="cutbig"><div class="cut-track"><i id="cFill"></i><b id="cNow"></b></div><input type="range" id="c2A" min="0" max="${cD}" step="1"><input type="range" id="c2B" min="0" max="${cD}" step="1"></div>
+      <div class="cutrow"><button class="btn g" id="setA">[ دەستپێک لێرە</button><b id="cLen2"></b><button class="btn g" id="setB">کۆتایی لێرە ]</button></div>
+      <div class="cut-times" style="margin-top:10px"><label>لە<input id="t2A" inputmode="numeric"></label><button class="btn r" id="cPrev" style="height:40px;padding:0 14px">▶ پێشبینین</button><label>بۆ<input id="t2B" inputmode="numeric"></label></div>
+    </div>
+    <div class="card"><div class="s" style="margin-bottom:6px">کوالیتی</div>
+      <div class="qs" id="cQ" style="margin-top:0"><button data-q="best">🎬 1080p</button><button data-q="480">📱 480p</button><button data-q="audio">🎵 MP3</button></div>
+      <button class="btn r" id="cGo" style="width:100%;margin-top:14px;height:56px;font-size:17px">⬇ دابەزاندنی ئەم بەشە</button></div>`;
+  const vid=$("#cutVid");
+  const paint=()=>{ $("#c2A").value=cS; $("#c2B").value=cE; $("#t2A").value=mm2(cS); $("#t2B").value=mm2(cE); $("#cLen2").textContent="✂️ "+mm2(cE-cS);
+    $("#cFill").style.cssText=`left:${cS/cD*100}%;width:${(cE-cS)/cD*100}%`;
+    document.querySelectorAll("#cQ button").forEach(b=>b.classList.toggle("on",b.dataset.q===cQ)) };
+  const now=()=>vid?vid.currentTime:cS;
+  $("#c2A").oninput=e=>{ cS=Math.min(+e.target.value,cE-1); if(vid) vid.currentTime=cS; paint() };
+  $("#c2B").oninput=e=>{ cE=Math.max(+e.target.value,cS+1); if(vid) vid.currentTime=cE; paint() };
+  $("#t2A").onchange=()=>{ const v=pt2($("#t2A").value); if(v!=null){ const len=cE-cS; cS=Math.max(0,Math.min(v,cD-1)); if(cE<=cS) cE=Math.min(cD,cS+len) } paint() };
+  $("#t2B").onchange=()=>{ const v=pt2($("#t2B").value); if(v!=null) cE=Math.min(cD,Math.max(v,cS+1)); paint() };
+  $("#setA").onclick=()=>{ cS=Math.min(Math.floor(now()),cD-1); if(cE<=cS) cE=Math.min(cD,cS+30); paint(); toast("[ "+mm2(cS)) };
+  $("#setB").onclick=()=>{ const n=Math.ceil(now()); if(n<=cS){ cS=Math.max(0,n-30); cE=Math.max(n,cS+1) } else cE=Math.min(cD,n); paint(); toast(mm2(cE)+" ]") };
+  $("#cPrev").onclick=()=>{ if(!vid) return toast("پێشبینین بەردەست نییە"); vid.currentTime=cS; cutStopAt=cE; vid.play().catch(()=>{}) };
+  if(vid){ vid.ontimeupdate=()=>{ const n=vid.currentTime; $("#cNow").style.left=(n/cD*100)+"%"; if(cutStopAt!=null&&n>=cutStopAt){ vid.pause(); cutStopAt=null } };
+    vid.onerror=()=>{ vid.outerHTML='<div class="s" style="padding:12px 14px">پێشبینین لێ نەدرا، بەڵام دەتوانیت کاتەکان بنووسیت و دابەزێنیت.</div>' };
+    vid.onloadedmetadata=()=>{ if(!r.duration&&isFinite(vid.duration)){ cD=Math.round(vid.duration); $("#c2A").max=$("#c2B").max=cD; cE=Math.min(cD,30); paint() } } }
+  document.querySelectorAll("#cQ button").forEach(b=>b.onclick=()=>{ cQ=b.dataset.q; paint() });
+  $("#cGo").onclick=()=>{ if(cE<=cS) return toast("کاتەکان هەڵەن"); if(vid) vid.pause();
+    A("startVideoCut",cutV.url,cQ,cutV.title,cS,cE); FG.kick(); toast("⬇ ✂️ "+mm2(cS)+" → "+mm2(cE)); tab("list") };
+  paint();
+}
 
 /* ---------- vault */
 const V = () => JSON.parse(A("vaultState")||"{}");
