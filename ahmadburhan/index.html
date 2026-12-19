@@ -495,12 +495,7 @@ function renderTg() {
   const el = $("#p-tg");
   if (!tgPosts) { el.innerHTML = tgHead() + `<div class="center muted">🌐 پۆستەکان نەهێنران. ئینتەرنێت بپشکنە.<br><br><button class="outline" id="tgRetry">هەوڵدانەوە</button></div>`;
     $("#tgRetry").onclick = () => { tgPosts = null; loadTg(); }; return; }
-  el.innerHTML = tgHead() + tgPosts.map(p => `
-    <div class="card tgcard" data-tg="${esc(p.id)}">
-      ${p.image ? `<img class="pic" style="margin-top:0;height:210px" src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-      ${p.text ? `<p style="margin-top:12px;-webkit-line-clamp:8">${esc(p.text)}</p>` : ""}
-      <div class="meta">👁 ${esc(p.views)} <span style="margin-inline-start:12px">${esc((p.time || "").slice(0, 10).replace(/-/g, "/"))}</span><span class="go">بینین لە تێلیگرام ›</span></div>
-    </div>`).join("");
+  el.innerHTML = tgHead() + tgPosts.map(p => tgCard(p, "data-tg")).join("");
 }
 
 // ---------- YouTube tab ----------
@@ -567,9 +562,41 @@ async function loadBooks() {
   if ($("#p-books").classList.contains("on")) renderBooks();
 }
 function bookUrl(b) { return b.file ? PHOTO_URL + b.file : b.tempUrl || b.link; }
+// books tab = the books Telegram channel, shown like the Telegram tab; PDF shelves kept behind a button
+let tgbPosts = null, tgbSubs = "", tgbLoading = false;
+const TGB = () => CFG.tgBooks || "ktebakan_books";
+async function loadTgBooks() {
+  if (tgbPosts || tgbLoading) return; tgbLoading = true;
+  for (const u of TG_FEED.map(x => x.replace("tg.json", "tgbooks.json"))) {
+    try { const d = await (await fetch(u + "?t=" + Math.floor(Date.now() / 300000))).json(); tgbPosts = d.posts || []; tgbSubs = d.subscribers || ""; break; } catch {}
+  }
+  tgbLoading = false; if (!bookCat && $("#p-books").classList.contains("on")) renderBooks();
+}
+function tgCard(p, attr) {
+  const doc = p.doc ? `<div style="display:flex;gap:10px;align-items:center;margin-top:${p.image ? 12 : 0}px"><span style="font-size:26px">${p.kind === "doc" ? "📄" : "🎧"}</span><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(p.doc)}</b><small class="muted">${esc(p.extra || "")}</small></div></div>`
+    : (!p.text && !p.image && p.kind ? `<b>${p.kind === "voice" ? "🎙 دەنگ" : "🎧 دەنگ"}</b>` : "");
+  return `<div class="card tgcard" ${attr}="${esc(p.id)}">
+      ${p.image ? `<img class="pic" style="margin-top:0;height:210px" src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${doc}
+      ${p.text ? `<p style="margin-top:12px;-webkit-line-clamp:8">${esc(p.text)}</p>` : ""}
+      <div class="meta">👁 ${esc(p.views)} <span style="margin-inline-start:12px">${esc((p.time || "").slice(0, 10).replace(/-/g, "/"))}</span><span class="go">بینین لە تێلیگرام ›</span></div>
+    </div>`;
+}
+function tgBooksHtml() {
+  const head = `<a class="tgbar" href="https://t.me/${esc(TGB())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+  <div style="flex:1"><b>کتێبەکان و زنجیرەکان</b><small>t.me/${esc(TGB())}${tgbSubs ? " · " + esc(tgbSubs) + " بەشداربوو" : ""} · کرتە بکە بۆ بەشداربوون</small></div>↗</a>`;
+  if (!tgbPosts) return head + (tgbLoading ? `<div class="spinner"></div>` : `<div class="center muted">🌐 پۆستەکان نەهێنران.<br><br><button class="outline" id="tgbRetry">هەوڵدانەوە</button></div>`);
+  if (!tgbPosts.length) return head + `<div class="center muted">📚 پۆستەکانی ئەم کەناڵە لێرە دەردەکەون.<br>کرتە لەسەر ناوی کەناڵەکە بکە بۆ بینینیان لە تێلیگرام.</div>`;
+  return head + tgbPosts.map(p => tgCard(p, "data-tgb")).join("");
+}
 function renderBooks() {
   const el = $("#p-books");
   if (!bookCat) {
+    loadTgBooks();
+    el.innerHTML = tgBooksHtml() + `<button class="tbtn m" style="width:100%;margin-top:14px;font-size:13px" data-cat="pdf">📂 کتێبە PDFـەکانی ناو سایت</button>`;
+    const r = $("#tgbRetry"); if (r) r.onclick = () => { tgbPosts = null; loadTgBooks(); renderBooks(); };
+    return;
+  }
+  if (bookCat === "pdf") {
     const n = c => books.filter(b => b.cat === c).length;
     el.innerHTML = `<h2 style="color:var(--gold);margin:4px 4px 14px">📚 کتێبەکان</h2><div class="shelf">
       <button class="big" style="background:linear-gradient(120deg,#8A6A26,#B8913F)" data-cat="written"><span class="ic">📖</span><span>کتێبە نووسراوەکان<small>کتێبەکانی ${esc(CFG.shortName)} بە PDF · ${n("written")} کتێب</small></span></button>
@@ -577,11 +604,12 @@ function renderBooks() {
     </div>
     <button class="tbtn m" style="width:100%;margin-top:18px;font-size:13px" id="booksManage">🔒 زیادکردن یان سڕینەوەی کتێب (خاوەن)</button>`;
     $("#booksManage").onclick = () => { ownerTab = "books"; go("owner"); };
+    el.insertAdjacentHTML("afterbegin", `<div style="margin-bottom:6px"><button class="icon-btn" data-cat="" aria-label="گەڕانەوە" style="background:var(--card)">→</button></div>`);
     return;
   }
   const list = books.filter(b => b.cat === bookCat);
   el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
-      <button class="icon-btn" data-cat="" aria-label="گەڕانەوە" style="background:var(--card)">→</button>
+      <button class="icon-btn" data-cat="pdf" aria-label="گەڕانەوە" style="background:var(--card)">→</button>
       <h2 style="color:var(--gold);margin:0;font-size:19px">${CATS[bookCat]}</h2></div>` +
     (list.length ? `<div class="books">${list.map(b => `<div class="book" data-book="${esc(b.id)}"><div class="cv"><b>${esc(b.title)}</b><small>${esc(CFG.name)}</small></div>
       <div class="act">📄 خوێندنەوە / دابەزاندن</div></div>`).join("")}</div>`
@@ -826,7 +854,7 @@ const CFG_DEFAULT = {
   font: "vazirmatn", fontFile: "", fontTemp: "", fontName: "",
   colors: null,    // {bg:[c1,c2,grad,angle], card:[…], top:[…], accent:[…], text:c, muted:c}          // optional: Telegram username or link for each books button
   appLink: "https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk",
-  booksLink: "https://t.me/ktebakan_books/492",
+  tgBooks: "ktebakan_books",
   tabs: PAGES.map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
   drawer: ["posts", "yt", "tg", "books", "openYt", "openTg", "download", "settings", "owner", "about"].map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
   pin: null
@@ -890,7 +918,6 @@ function itemAttrs(it) {
   if (it.id === "openYt") return `data-link="https://www.youtube.com/@${esc(CFG.yt)}"`;
   if (it.id === "openTg") return `data-link="https://t.me/${esc(CFG.tg)}"`;
   if (it.id === "download") return `data-link="${esc(CFG.appLink)}"`;
-  if (it.id === "books") return `data-link="${esc(CFG.booksLink || "https://t.me/ktebakan_books/492")}"`;
   return `data-go="${it.id}"`;
 }
 function applyConfig(c) {
@@ -987,7 +1014,7 @@ function renderEdit() {
       ${txt("name", "ناو")}${txt("shortName", "ناوی کورت (لە ڕستەکاندا)")}${txt("subtitle", "دێڕی ژێر ناو")}
       ${txt("welcomeTitle", "سەردێڕی بەخێرهاتن")}${txt("welcomeText", "دەقی بەخێرهاتن", 1)}${txt("aboutText", "دەقی دەربارە", 1)}</div>
     <div class="section"><h4>🔗 لینک و کەناڵەکان</h4>
-      ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}${txt("booksLink", "لینکی دوگمەی کتێبەکان (تێلیگرام)")}
+      ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}${txt("tgBooks", "ناوی کەناڵی تێلیگرامی کتێبەکان (دوای t.me/)")}
       <div class="muted" style="font-size:11px">پۆستەکانی تێلیگرام و ڤیدیۆکانی یوتیوب لە ماوەی ١٥ خولەکدا لە کەناڵە نوێیەکەوە دێن.</div></div>
     <div class="section"><h4>⬇️ دوگمەکانی خوارەوە</h4><div class="muted" style="font-size:12px;margin-bottom:8px">ناو بگۆڕە، بە ▲▼ ڕیزیان بکە، یان بیانشارەوە.</div>${list("tabs")}${addLinkForm("tabs")}</div>
     <div class="section"><h4>☰ دوگمەکانی مینیو</h4>${list("drawer")}
@@ -1271,7 +1298,7 @@ $("#keyOk").onclick = async () => {
 };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".dlg").classList.remove("on"));
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-yt],[data-snd],[data-cat],[data-book]");
+  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-tgb],[data-yt],[data-snd],[data-cat],[data-book]");
   if (!t) return;
   if (t.dataset.go) go(t.dataset.go);
   else if (t.dataset.link) { e.stopPropagation(); window.open(fixLink(t.dataset.link), "_blank"); }
@@ -1282,6 +1309,7 @@ document.addEventListener("click", e => {
   }
   else if (t.dataset.open) openFull(t.dataset.open, false);
   else if (t.dataset.tg) window.open(`https://t.me/${TG}/${t.dataset.tg}`, "_blank");
+  else if (t.dataset.tgb) window.open(`https://t.me/${TGB()}/${t.dataset.tgb}`, "_blank");
   else if (t.dataset.cat != null && !t.closest("#p-owner")) { bookCat = t.dataset.cat || null; renderBooks(); scrollTo(0, 0); }
   else if (t.dataset.book) { const b = books.find(x => x.id === t.dataset.book); if (b) window.open(bookUrl(b), "_blank"); }
   else if (t.dataset.yt) window.open(`https://www.youtube.com/watch?v=${t.dataset.yt}`, "_blank");
@@ -1304,7 +1332,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797724053";
+const SITE_VERSION = "1797724237";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
