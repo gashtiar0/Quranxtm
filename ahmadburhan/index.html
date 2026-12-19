@@ -826,6 +826,7 @@ const CFG_DEFAULT = {
   font: "vazirmatn", fontFile: "", fontTemp: "", fontName: "",
   colors: null,    // {bg:[c1,c2,grad,angle], card:[…], top:[…], accent:[…], text:c, muted:c}          // optional: Telegram username or link for each books button
   appLink: "https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk",
+  booksLink: "https://t.me/ktebakan_books/492",
   tabs: PAGES.map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
   drawer: ["posts", "yt", "tg", "books", "openYt", "openTg", "download", "settings", "owner", "about"].map(id => ({id, label: ITEM_DEFAULT[id], on: true})),
   pin: null
@@ -889,6 +890,7 @@ function itemAttrs(it) {
   if (it.id === "openYt") return `data-link="https://www.youtube.com/@${esc(CFG.yt)}"`;
   if (it.id === "openTg") return `data-link="https://t.me/${esc(CFG.tg)}"`;
   if (it.id === "download") return `data-link="${esc(CFG.appLink)}"`;
+  if (it.id === "books") return `data-link="${esc(CFG.booksLink || "https://t.me/ktebakan_books/492")}"`;
   return `data-go="${it.id}"`;
 }
 function applyConfig(c) {
@@ -985,7 +987,7 @@ function renderEdit() {
       ${txt("name", "ناو")}${txt("shortName", "ناوی کورت (لە ڕستەکاندا)")}${txt("subtitle", "دێڕی ژێر ناو")}
       ${txt("welcomeTitle", "سەردێڕی بەخێرهاتن")}${txt("welcomeText", "دەقی بەخێرهاتن", 1)}${txt("aboutText", "دەقی دەربارە", 1)}</div>
     <div class="section"><h4>🔗 لینک و کەناڵەکان</h4>
-      ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}
+      ${txt("tg", "ناوی کەناڵی تێلیگرام (دوای t.me/)")}${txt("yt", "ناوی کەناڵی یوتیوب (دوای @)")}${txt("appLink", "لینکی دابەزاندنی ئەپ")}${txt("booksLink", "لینکی دوگمەی کتێبەکان (تێلیگرام)")}
       <div class="muted" style="font-size:11px">پۆستەکانی تێلیگرام و ڤیدیۆکانی یوتیوب لە ماوەی ١٥ خولەکدا لە کەناڵە نوێیەکەوە دێن.</div></div>
     <div class="section"><h4>⬇️ دوگمەکانی خوارەوە</h4><div class="muted" style="font-size:12px;margin-bottom:8px">ناو بگۆڕە، بە ▲▼ ڕیزیان بکە، یان بیانشارەوە.</div>${list("tabs")}${addLinkForm("tabs")}</div>
     <div class="section"><h4>☰ دوگمەکانی مینیو</h4>${list("drawer")}
@@ -1302,7 +1304,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797541177";
+const SITE_VERSION = "1797724053";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
