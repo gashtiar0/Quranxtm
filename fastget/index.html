@@ -514,7 +514,7 @@ h4{color:var(--red);font-size:13px;margin:14px 4px 8px}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION = "36";
+const SITE_VERSION = "37";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const APP = typeof AndroidApp !== "undefined";
@@ -563,7 +563,7 @@ async function paste(){
 let busy=false;
 async function find(){
   const v=$("#link").value.trim(); if(!v||busy) return;
-  if(!APP) return toast("بۆ داگرتن ئەپەکە دابەزێنە");
+  if(!APP) return webFind(v);
   busy=true; $("#findBtn").innerHTML='<div class="spin"></div>'; $("#tips").style.display="none";
   $("#result").innerHTML='<div class="card"><div class="item"><div class="ic"><div class="spin"></div></div><div class="grow"><div class="t">دۆزینەوە…</div><div class="s">چەند چرکەیەک — یەکەمجار کەمێک زیاتر</div></div></div></div>';
   const r = await call("resolve", v);
@@ -603,6 +603,34 @@ async function find(){
     document.querySelectorAll("#result [data-i]").forEach(el=>el.onclick=()=>{ const f=r.files[el.dataset.i];
       if(A("startFile", f.url, f.name, f.mime||"", String(f.size))){ toast("⬇ دەستی پێکرد"); FG.kick(); tab("list") } else toast("دەستی پێ نەکرد") });
   }
+}
+/* ---------- web mode (PC / iPhone): own cobalt server, address kept in api.txt */
+let WAPI=null;
+async function wapi(){ if(WAPI!==null) return WAPI; try{ WAPI=(await (await fetch("api.txt?t="+Date.now(),{cache:"no-store"})).text()).trim().replace(/\/+$/,"") }catch(e){ WAPI="" } if(!/^https:\/\//.test(WAPI)) WAPI=""; return WAPI }
+async function webFind(v){
+  if(!/^https?:\/\//i.test(v)) return toast("لینکێکی دروست دابنێ");
+  if(!await wapi()) return toast("بۆ داگرتن ئەپەکە دابەزێنە");
+  let q="1080"; $("#tips").style.display="none";
+  const QL=[["1080","🎬 1080p"],["720","📺 720p"],["480","📱 480p"],["audio","🎵 MP3"]];
+  $("#result").innerHTML=`<div class="card"><div class="t" style="word-break:break-all;font-size:13px;opacity:.8">${esc(v)}</div>
+    <div class="s" style="margin:12px 4px 6px">کوالیتی</div><div class="qs" id="wq" style="margin-top:0">${QL.map(([k,l])=>`<button data-q="${k}">${l}</button>`).join("")}</div>
+    <button class="btn r" id="wgo" style="width:100%;margin-top:16px;height:54px;font-size:17px">⬇ دابەزێنە</button><div id="wout"></div></div>`;
+  const draw=()=>document.querySelectorAll("#wq button").forEach(b=>b.classList.toggle("on",b.dataset.q===q));
+  document.querySelectorAll("#wq button").forEach(b=>b.onclick=()=>{ q=b.dataset.q; draw() }); draw();
+  $("#wgo").onclick=()=>webGo(v,q);
+}
+async function webGo(v,q){
+  const b=$("#wgo"), out=$("#wout"); if(b.disabled) return; b.disabled=true; b.innerHTML='<div class="spin"></div>'; out.innerHTML="";
+  const body={url:v, filenameStyle:"pretty", audioFormat:"mp3", videoQuality:q==="audio"?"1080":q, downloadMode:q==="audio"?"audio":"auto"};
+  let r=null, err="";
+  for(let i=0;i<2&&!r;i++){ try{ const res=await fetch(WAPI+"/",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(body)}); r=await res.json() }catch(e){ err=String(e); if(i===0) await new Promise(z=>setTimeout(z,4000)) } }
+  b.disabled=false; b.innerHTML="⬇ دابەزێنە";
+  if(!r){ out.innerHTML='<div class="card err" style="margin-top:12px">سێرڤەر وەڵامی نەدایەوە. چەند چرکەیەکی تر دووبارە هەوڵ بدەوە.</div>'; return }
+  if(r.status==="error"){ const c=(r.error&&r.error.code)||"";
+    const why=/link\.(invalid|unsupported)|service\.unsupported/.test(c)?"ئەم لینکە یان ئەم ماڵپەڕە پشتگیری ناکرێت.":/content\.(video\.unavailable|post\.unavailable|private)|fetch\.empty/.test(c)?"ڤیدیۆکە نەدۆزرایەوە، یان تایبەتە (Private).":/age|login|private/.test(c)?"ئەم ڤیدیۆیە پێویستی بە چوونەژوورەوە هەیە.":/rate/.test(c)?"داواکاری زۆرە، خولەکێکی تر هەوڵ بدەوە.":/youtube/.test(c)?"یوتیوب ئێستا ڕێگە نادات. لە ئەپی ئەندرۆید هەوڵ بدە.":"نەکرا ("+c+")";
+    out.innerHTML='<div class="card err" style="margin-top:12px">'+esc(why)+'</div>'; return }
+  const links = r.status==="picker" ? r.picker.map((p,i)=>({u:p.url, n:(p.type==="photo"?"🖼 وێنە ":"🎬 ڤیدیۆ ")+(i+1), t:p.thumb})).concat(r.audio?[{u:r.audio,n:"🎵 دەنگ"}]:[]) : [{u:r.url, n:r.filename||"فایل"}];
+  out.innerHTML='<div class="s" style="margin:14px 4px 6px">✓ ئامادەیە، کرتە بکە بۆ پاشەکەوتکردن:</div>'+links.map(l=>`<a class="btn" style="width:100%;margin-top:8px;height:48px;text-decoration:none;justify-content:center" href="${esc(l.u)}" target="_blank" rel="noopener" download>⬇ ${esc(l.n)}</a>`).join("");
 }
 function startV(u,k,t){ A("startVideo",u,k,t||"ڤیدیۆ"); FG.kick(); toast("⬇ دەستی پێکرد"); $("#result").innerHTML=""; $("#tips").style.display=""; tab("list") }
 function icon(m,n){ m=m||""; n=(n||"").toLowerCase();
@@ -1263,9 +1291,10 @@ function toJpeg(file){ return new Promise(res=>{ const im=new Image(); im.onload
   im.onerror=()=>res(null); im.src=URL.createObjectURL(file) }) }
 
 /* ---------- start */
-if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" id="dlApk" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
+if(!APP) $("#webonly").innerHTML='<div class="banner"><span style="font-size:28px">📲</span><div class="grow"><div class="t">ئەپی Kurdfast</div><div class="s" id="webS">بۆ داگرتن ئەپەکە دابەزێنە</div></div><a class="btn r" style="text-decoration:none;height:40px" id="dlApk" href="https://github.com/gashtiar0/Scannertext/releases?q=fastget">دابەزاندن</a></div>';
 renderTiles(); watch(); loadPosts(); refreshLive();
 if(APP && A("canPopUp")===false && !ls("fg_perm_asked",0)) setTimeout(()=>$("#permm").classList.add("on"), 4000); checkApp().then(()=>{ if(!APP&&latest&&$("#dlApk")) $("#dlApk").href=latest.url });
+if(!APP) wapi().then(a=>{ if(a&&$("#webS")) $("#webS").textContent="لێرەش دادەبەزێت · ئەپی ئەندرۆید خێراترە" });
 setTimeout(()=>{ const t=A("sharedText"); if(t){ $("#link").value=t; find() } }, 300);
 // stay fresh: reload when a new version of this site is published
 async function checkUpdate(){ try{ const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim(); if(v && v!==SITE_VERSION && sessionStorage.getItem("fgv")!==v){ sessionStorage.setItem("fgv",v); location.replace(location.pathname+"?v="+v) } }catch(e){} }
