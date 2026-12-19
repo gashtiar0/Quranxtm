@@ -592,7 +592,7 @@ function renderBooks() {
   const el = $("#p-books");
   if (!bookCat) {
     loadTgBooks();
-    el.innerHTML = tgBooksHtml() + `<button class="tbtn m" style="width:100%;margin-top:14px;font-size:13px" data-cat="pdf">📂 کتێبە PDFـەکانی ناو سایت</button>`;
+    el.innerHTML = tgBooksHtml();
     const r = $("#tgbRetry"); if (r) r.onclick = () => { tgbPosts = null; loadTgBooks(); renderBooks(); };
     return;
   }
@@ -1332,7 +1332,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797724237";
+const SITE_VERSION = "1797724418";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
