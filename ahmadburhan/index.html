@@ -322,7 +322,7 @@ const CTOPIC = "ahmadburhan-cm-5a922b0f0e2099a0bb57";
 const myUid = (() => { let u = store.get("uid", ""); if (!u) { u = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); store.set("uid", u); } return u; })();
 let CM = {c: {}, lu: {}, del: []}, cmKey = null;
 const lkN = k => (CM.lu[k] || []).length, cmN = k => (CM.c[k] || []).length, iLike = k => (CM.lu[k] || []).includes(myUid);
-const rxBar = k => `<div class="rx"><button data-lk="${esc(k)}" class="${iLike(k) ? "on" : ""}">${iLike(k) ? "❤️" : "🤍"} <span>${lkN(k)}</span></button><button data-cm="${esc(k)}">💬 <span>${cmN(k)}</span></button></div>`;
+const rxBar = k => `<div class="rx"><button data-lk="${esc(k)}" class="${iLike(k) ? "on" : ""}">${iLike(k) ? "❤️" : "🤍"} <span>${lkN(k)}</span></button></div>`;
 function toast(t) { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3200); }
 
 // ---------- crypto helpers ----------
@@ -1445,7 +1445,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797726346";
+const SITE_VERSION = "1797726643";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
