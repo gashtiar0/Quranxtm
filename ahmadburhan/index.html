@@ -317,6 +317,12 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("ab_" + k); return v == null ? d : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
   set(k, v) { mem[k] = v; try { localStorage.setItem("ab_" + k, JSON.stringify(v)); } catch {} }
 };
+// likes/comments state (used by the first render)
+const CTOPIC = "ahmadburhan-cm-5a922b0f0e2099a0bb57";
+const myUid = (() => { let u = store.get("uid", ""); if (!u) { u = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); store.set("uid", u); } return u; })();
+let CM = {c: {}, lu: {}, del: []}, cmKey = null;
+const lkN = k => (CM.lu[k] || []).length, cmN = k => (CM.c[k] || []).length, iLike = k => (CM.lu[k] || []).includes(myUid);
+const rxBar = k => `<div class="rx"><button data-lk="${esc(k)}" class="${iLike(k) ? "on" : ""}">${iLike(k) ? "❤️" : "🤍"} <span>${lkN(k)}</span></button><button data-cm="${esc(k)}">💬 <span>${cmN(k)}</span></button></div>`;
 function toast(t) { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3200); }
 
 // ---------- crypto helpers ----------
@@ -1344,27 +1350,7 @@ $("#shareSite").onclick = () => { const u = location.href.split("#")[0];
   if (navigator.share) navigator.share({title: CFG.name, url: u}).catch(() => {}); else navigator.clipboard.writeText(u).then(() => toast("لینکەکە کۆپی کرا")); };
 window.addEventListener("popstate", () => { if ($("#drawer").classList.contains("on")) closeDrawer(); });
 
-renderPosts(); badge(); loadPosts();
-// welcome animation, then fade away
-(() => {
-  const sp = $("#splash");
-  if (CFG.splash === false) { sp.remove(); return; }
-  setTimeout(() => { sp.classList.add("out"); setTimeout(() => sp.remove(), 800); }, 1900);
-  sp.onclick = () => { sp.classList.add("out"); setTimeout(() => sp.remove(), 800); };
-})();
-if (firstVisiblePage() !== "posts") go(firstVisiblePage());
-// ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797724925";
-async function checkUpdate() {
-  try {
-    const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
-    if (v && v !== SITE_VERSION) location.reload();
-  } catch {}
-}
 // ---------- likes and comments (visitors write to the comment topic; the data workflow keeps comments.json) ----------
-const CTOPIC = "ahmadburhan-cm-5a922b0f0e2099a0bb57";
-const myUid = (() => { let u = store.get("uid", ""); if (!u) { u = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); store.set("uid", u); } return u; })();
-let CM = {c: {}, lu: {}, del: []}, cmKey = null;
 function cmMerge(o, time, own) {
   const t = String(o.t || "");
   if (o.k === "cmdel") { CM.del.push(o.h); for (const l of Object.values(CM.c)) { const i = l.findIndex(c => c.id === o.h); if (i >= 0) l.splice(i, 1); } return; }
@@ -1382,8 +1368,6 @@ async function loadCM() {
   const ml = store.get("mylk", {}); for (const t in ml) cmMerge({k: "lk", t, u: myUid, v: ml[t]}, 0, false);
   cmPaint();
 }
-const lkN = k => (CM.lu[k] || []).length, cmN = k => (CM.c[k] || []).length, iLike = k => (CM.lu[k] || []).includes(myUid);
-const rxBar = k => `<div class="rx"><button data-lk="${esc(k)}" class="${iLike(k) ? "on" : ""}">${iLike(k) ? "❤️" : "🤍"} <span>${lkN(k)}</span></button><button data-cm="${esc(k)}">💬 <span>${cmN(k)}</span></button></div>`;
 function cmPaint() {
   document.querySelectorAll("[data-lk]").forEach(b => { const k = b.dataset.lk; b.classList.toggle("on", iLike(k)); b.innerHTML = `${iLike(k) ? "❤️" : "🤍"} <span>${lkN(k)}</span>`; });
   document.querySelectorAll("[data-cm]").forEach(b => b.innerHTML = `💬 <span>${cmN(b.dataset.cm)}</span>`);
@@ -1451,6 +1435,23 @@ async function cmDel(id) {
 }
 loadCM(); setInterval(() => { if (!document.hidden) loadCM(); }, 60000);
 
+renderPosts(); badge(); loadPosts();
+// welcome animation, then fade away
+(() => {
+  const sp = $("#splash");
+  if (CFG.splash === false) { sp.remove(); return; }
+  setTimeout(() => { sp.classList.add("out"); setTimeout(() => sp.remove(), 800); }, 1900);
+  sp.onclick = () => { sp.classList.add("out"); setTimeout(() => sp.remove(), 800); };
+})();
+if (firstVisiblePage() !== "posts") go(firstVisiblePage());
+// ---------- the page updates itself when the site is changed ----------
+const SITE_VERSION = "1797726346";
+async function checkUpdate() {
+  try {
+    const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
+    if (v && v !== SITE_VERSION) location.reload();
+  } catch {}
+}
 setInterval(checkUpdate, 120000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 window.appResume = () => { checkUpdate(); fetchNew(); };
