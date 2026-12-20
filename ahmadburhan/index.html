@@ -43,6 +43,20 @@ main{flex:1;padding:14px 14px 90px}
 .card h3{color:var(--gold);font-size:17px;margin:10px 14px 0}
 .card p{font-size:15px;line-height:1.75;margin:6px 14px 0;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .card .pic{display:block;width:100%;height:220px;object-fit:cover;margin-top:10px;background:var(--cardhi)}
+.rx{display:flex;gap:6px;padding:2px 10px 10px}
+.rx button{border:0;background:rgba(255,255,255,.06);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;display:flex;align-items:center;gap:6px}
+.rx button.on{background:rgba(255,80,100,.18);color:#FF6B81}
+#cmS{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.55);align-items:flex-end}
+#cmS.on{display:flex}
+#cmS .bx{background:var(--cardfill,#1b1b1b);width:100%;max-width:640px;margin:0 auto;border-radius:24px 24px 0 0;max-height:85vh;display:flex;flex-direction:column}
+#cmS .hd{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+#cmL{overflow:auto;padding:8px 14px;flex:1;min-height:140px}
+.cmi{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);margin:8px 0}
+.cmi b{font-size:13px;color:var(--gold)} .cmi small{color:var(--muted);font-size:11px;margin-inline-start:8px}
+.cmi p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.7}
+.cmi.own{border:1px solid var(--gold)}
+#cmS .ft{padding:10px 12px 16px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:8px}
+#cmS .ft input,#cmS .ft textarea{width:100%;border:0;border-radius:14px;padding:11px 13px;background:rgba(255,255,255,.07);color:var(--text);font:inherit}
 .card .foot{display:flex;align-items:center;padding:4px 8px 6px;gap:4px}
 .linkbtn{border:0;background:transparent;color:var(--blue);font-size:14px;padding:8px;display:flex;align-items:center;gap:6px}
 .muted{color:var(--muted)}
@@ -269,6 +283,9 @@ input[type=range]{accent-color:var(--gold)}
     <button class="btn gold" id="fOk">✓ تێگەیشتم</button>
   </div>
 </div>
+<div id="cmS"><div class="bx"><div class="hd"><b style="flex:1">💬 کۆمێنتەکان</b><button class="icon-btn" id="cmX" aria-label="داخستن">✕</button></div>
+<div id="cmL"></div><div class="ft"><input id="cmN" maxlength="40" placeholder="ناوت"><textarea id="cmT" rows="2" maxlength="600" placeholder="کۆمێنتێک بنووسە…"></textarea>
+<button class="tbtn" id="cmGo" style="height:46px;background:var(--gold);color:#1a1205;font-weight:700;border-radius:14px">ناردن</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -441,6 +458,7 @@ function renderPosts() {
       ${p.img ? `<img class="pic" src="${esc(p.img)}" alt="" onerror="this.remove()">` : ""}
       <div class="foot">${p.link ? `<button class="linkbtn" data-link="${esc(p.link)}">${isVideo(p.link) ? "▶ سەیرکردنی ڤیدیۆکە" : "🔗 کردنەوەی لینکەکە"}</button>` : ""}
         <span style="flex:1"></span><button class="linkbtn" style="color:var(--muted)" data-share="${esc(p.id)}">ناردن ⤴</button></div>
+      ${rxBar("p:" + p.id)}
     </div>`).join("");
 }
 
@@ -522,6 +540,7 @@ function renderYt() {
       <div class="meta" style="display:flex;gap:10px;padding:8px 14px 12px;color:var(--muted);font-size:12px">
         ${v.views ? `<span>👁 ${esc(v.views)}</span>` : ""}<span>${esc((v.time || "").slice(0, 10).replace(/-/g, "/"))}</span>
         <span style="margin-inline-start:auto;color:#FF5A4F;font-weight:700;font-size:13px">سەیرکردن ›</span></div>
+      ${rxBar("yt:" + v.id)}
     </div>`).join("");
 }
 
@@ -579,6 +598,7 @@ function tgCard(p, attr) {
       ${p.image ? `<img class="pic" style="margin-top:0;height:210px" src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${doc}
       ${p.text ? `<p style="margin-top:12px;-webkit-line-clamp:8">${esc(p.text)}</p>` : ""}
       <div class="meta">👁 ${esc(p.views)} <span style="margin-inline-start:12px">${esc((p.time || "").slice(0, 10).replace(/-/g, "/"))}</span><span class="go">بینین لە تێلیگرام ›</span></div>
+      ${attr === "data-tg" ? rxBar("tg:" + p.id) : ""}
     </div>`;
 }
 function tgBooksHtml() {
@@ -1298,8 +1318,10 @@ $("#keyOk").onclick = async () => {
 };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".dlg").classList.remove("on"));
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-open],[data-link],[data-share],[data-tg],[data-tgb],[data-yt],[data-snd],[data-cat],[data-book]");
+  const t = e.target.closest("[data-lk],[data-cm],[data-go],[data-open],[data-link],[data-share],[data-tg],[data-tgb],[data-yt],[data-snd],[data-cat],[data-book]");
   if (!t) return;
+  if (t.dataset.lk) { e.stopPropagation(); toggleLike(t.dataset.lk); return; }
+  if (t.dataset.cm) { e.stopPropagation(); openCM(t.dataset.cm); return; }
   if (t.dataset.go) go(t.dataset.go);
   else if (t.dataset.link) { e.stopPropagation(); window.open(fixLink(t.dataset.link), "_blank"); }
   else if (t.dataset.share != null) {
@@ -1332,13 +1354,103 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797724418";
+const SITE_VERSION = "1797724925";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
     if (v && v !== SITE_VERSION) location.reload();
   } catch {}
 }
+// ---------- likes and comments (visitors write to the comment topic; the data workflow keeps comments.json) ----------
+const CTOPIC = "ahmadburhan-cm-5a922b0f0e2099a0bb57";
+const myUid = (() => { let u = store.get("uid", ""); if (!u) { u = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); store.set("uid", u); } return u; })();
+let CM = {c: {}, lu: {}, del: []}, cmKey = null;
+function cmMerge(o, time, own) {
+  const t = String(o.t || "");
+  if (o.k === "cmdel") { CM.del.push(o.h); for (const l of Object.values(CM.c)) { const i = l.findIndex(c => c.id === o.h); if (i >= 0) l.splice(i, 1); } return; }
+  if (!/^(p|tg|yt):[A-Za-z0-9_-]{1,40}$/.test(t)) return;
+  if (o.k === "lk") { const set = new Set(CM.lu[t] || []); o.v ? set.add(o.u) : set.delete(o.u); CM.lu[t] = [...set]; }
+  if (o.k === "cm" && o.h && o.b && !CM.del.includes(o.h)) { const l = CM.c[t] ||= []; if (!l.some(c => c.id === o.h)) l.push({id: o.h, n: own ? "" : String(o.n || "").slice(0, 40), c: String(o.b).slice(0, 600), ts: time, o: own ? 1 : 0}); }
+}
+async function loadCM() {
+  try { const d = await (await fetch(PHOTO_URL + "comments.json?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"})).json(); CM = {c: d.c || {}, lu: d.lu || {}, del: d.del || []}; } catch {}
+  try {
+    const txt = await (await fetch(`${NTFY}/${CTOPIC}/json?poll=1&since=12h`)).text();
+    for (const line of txt.split("\n")) { try { const ev = JSON.parse(line); const o = JSON.parse(ev.message || ""); const own = o.s ? !!(await verify(ev.message)) : false; if (o.k === "cmdel" && !own) continue; cmMerge(o, ev.time, own); } catch {} }
+  } catch {}
+  for (const p of store.get("mycm", [])) if (!CM.del.includes(p.h)) cmMerge(p, p.time, !!p.s);
+  const ml = store.get("mylk", {}); for (const t in ml) cmMerge({k: "lk", t, u: myUid, v: ml[t]}, 0, false);
+  cmPaint();
+}
+const lkN = k => (CM.lu[k] || []).length, cmN = k => (CM.c[k] || []).length, iLike = k => (CM.lu[k] || []).includes(myUid);
+const rxBar = k => `<div class="rx"><button data-lk="${esc(k)}" class="${iLike(k) ? "on" : ""}">${iLike(k) ? "❤️" : "🤍"} <span>${lkN(k)}</span></button><button data-cm="${esc(k)}">💬 <span>${cmN(k)}</span></button></div>`;
+function cmPaint() {
+  document.querySelectorAll("[data-lk]").forEach(b => { const k = b.dataset.lk; b.classList.toggle("on", iLike(k)); b.innerHTML = `${iLike(k) ? "❤️" : "🤍"} <span>${lkN(k)}</span>`; });
+  document.querySelectorAll("[data-cm]").forEach(b => b.innerHTML = `💬 <span>${cmN(b.dataset.cm)}</span>`);
+  if (cmKey) cmList();
+}
+async function cmSend(o) {
+  try { const r = await fetch(NTFY, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({topic: CTOPIC, message: JSON.stringify(o)})}); if (!r.ok) throw 0; return true; }
+  catch { return false; }
+}
+async function ghComments(fn) {          // owner on a network that blocks the push server: edit comments.json directly
+  if (!ghTok() && !(await ghSetup())) return false;
+  const h = {Authorization: "Bearer " + ghTok(), Accept: "application/vnd.github+json"};
+  for (let i = 0; i < 3; i++) {
+    const g = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/comments.json?ref=${GH_BRANCH}`, {headers: h, cache: "no-store"});
+    let d = {c: {}, lu: {}, del: []}, sha;
+    if (g.ok) { const j = await g.json(); sha = j.sha; d = JSON.parse(new TextDecoder().decode(b64d(j.content.replace(/\s/g, "")))); }
+    fn(d);
+    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/comments.json`, {method: "PUT", headers: h, body: JSON.stringify({message: "comments", branch: GH_BRANCH, sha, content: ghB64(new TextEncoder().encode(JSON.stringify(d)))})});
+    if (r.ok) return true;
+  }
+  return false;
+}
+async function toggleLike(k) {
+  const v = iLike(k) ? 0 : 1, ml = store.get("mylk", {}); ml[k] = v; store.set("mylk", ml);
+  cmMerge({k: "lk", t: k, u: myUid, v}, 0, false); cmPaint();
+  if (!(await cmSend({k: "lk", t: k, u: myUid, v}))) toast("ئینتەرنێتەکەت ڕێگە نادات — دواتر هەوڵ بدەوە");
+}
+const isOwner = () => !!store.get("ownerKey", "");
+function cmList() {
+  const l = (CM.c[cmKey] || []).slice().sort((a, b) => a.ts - b.ts);
+  $("#cmL").innerHTML = l.length ? l.map(c => `<div class="cmi ${c.o ? "own" : ""}"><b>${c.o ? "✔ " + esc(CFG.name) : esc(c.n || "بەکارهێنەر")}</b><small>${c.ts ? fmt(c.ts * 1000) : ""}</small>
+      ${isOwner() ? `<button class="linkbtn" style="float:left;padding:0 4px;color:var(--muted)" data-cmdel="${esc(c.id)}">🗑</button>` : ""}<p>${esc(c.c)}</p></div>`).join("")
+    : `<div class="center muted" style="padding:30px 0">هێشتا کۆمێنت نییە. یەکەم کەس بە 🙂</div>`;
+  $("#cmL").querySelectorAll("[data-cmdel]").forEach(b => b.onclick = () => cmDel(b.dataset.cmdel));
+}
+function openCM(k) {
+  cmKey = k; $("#cmN").value = store.get("cmname", ""); $("#cmN").style.display = isOwner() ? "none" : "";
+  cmList(); $("#cmS").classList.add("on"); $("#cmL").scrollTop = 1e6;
+}
+$("#cmX").onclick = () => { cmKey = null; $("#cmS").classList.remove("on"); };
+$("#cmS").onclick = e => { if (e.target.id === "cmS") $("#cmX").onclick(); };
+$("#cmGo").onclick = async () => {
+  const b = $("#cmT").value.trim(), n = $("#cmN").value.trim(); if (!b) return;
+  if (!isOwner() && !n) { toast("سەرەتا ناوت بنووسە"); $("#cmN").focus(); return; }
+  store.set("cmname", n);
+  const o = {ts: String(Date.now()), k: "cm", t: cmKey, b, l: "", snd: "", h: "c" + Date.now().toString(36) + myUid.slice(0, 4)};
+  if (isOwner()) await sign(o); else o.n = n;
+  const btn = $("#cmGo"); btn.disabled = true;
+  let ok = await cmSend(o);
+  if (!ok && isOwner()) ok = await ghComments(d => { const l = (d.c[o.t] ||= []); l.push({id: o.h, n: "", c: b, ts: Math.floor(Date.now() / 1000), o: 1}); });
+  btn.disabled = false;
+  if (!ok) { toast("نەنێردرا — ئینتەرنێت بپشکنە"); return; }
+  const my = store.get("mycm", []); my.push({...o, time: Math.floor(Date.now() / 1000)}); store.set("mycm", my.slice(-50));
+  cmMerge(o, Math.floor(Date.now() / 1000), isOwner()); $("#cmT").value = ""; cmPaint(); $("#cmL").scrollTop = 1e6;
+};
+async function cmDel(id) {
+  if (!confirm("ئەم کۆمێنتە بسڕدرێتەوە؟")) return;
+  if (isOwner()) {
+    const o = await sign({ts: String(Date.now()), k: "cmdel", t: "", b: "", l: "", snd: "", h: id});
+    let ok = await cmSend(o);
+    if (!ok) ok = await ghComments(d => { d.del = [...(d.del || []), id]; for (const l of Object.values(d.c)) { const i = l.findIndex(c => c.id === id); if (i >= 0) l.splice(i, 1); } });
+    if (!ok) { toast("نەسڕایەوە — دووبارە هەوڵ بدەوە"); return; }
+  } else return;
+  cmMerge({k: "cmdel", h: id}, 0, true); store.set("mycm", store.get("mycm", []).filter(c => c.h !== id)); cmPaint(); toast("🗑 سڕایەوە");
+}
+loadCM(); setInterval(() => { if (!document.hidden) loadCM(); }, 60000);
+
 setInterval(checkUpdate, 120000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 window.appResume = () => { checkUpdate(); fetchNew(); };
