@@ -371,7 +371,7 @@ async function sign(o) {
 let posts = store.get("posts", []);       // newest first: {id,time,title,body,link,sound,img}
 const isRead = id => store.get("read", []).includes(id);
 function markRead(id) { const r = store.get("read", []); if (!r.includes(id)) { r.push(id); store.set("read", r.slice(-300)); } badge(); }
-function badge() { const n = posts.filter(p => !isRead(p.id)).length; const b = $("#badge"); b.hidden = !n; b.textContent = n; }
+function badge() { const n = posts.filter(p => !isRead(p.id) && okSrc(p)).length; const b = $("#badge"); b.hidden = !n; b.textContent = n; }
 const fmt = t => { const d = new Date(t), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} · ${z(d.getHours())}:${z(d.getMinutes())}`; };
 const isVideo = l => /youtu|tiktok|vimeo|fb\.watch|facebook\.com\/.*video|instagram\.com\/(reel|tv)|\.mp4/i.test(l);
 const fixLink = l => { l = (l || "").trim(); return !l ? "" : /^[a-z][a-z0-9+.-]*:/i.test(l) ? l : "https://" + l; };
@@ -426,13 +426,13 @@ async function handle(ev, live) {
   if (o.h && att) {
     try { const buf = await (await fetch(att)).arrayBuffer(); if (await sha256(buf) === o.h) img = att; } catch {}
   }
-  const p = {id: ev.id, time: Number(o.ts) || ev.time * 1000, title: o.t || "", body: o.b || "", link: o.l || "", sound: o.snd || "", img, align: o.a || ""};
+  const p = {id: ev.id, time: Number(o.ts) || ev.time * 1000, title: o.t || "", body: o.b || "", link: o.l || "", sound: o.snd || "", img, align: o.a || "", src: /^(tg|yt)$/.test(o.src || "") ? o.src : ""};
   const pe = store.get("pendingEdits", {})[ev.id];
   if (pe) { p.title = pe.t || ""; p.body = pe.b || ""; p.link = pe.l || ""; if (pe.a) p.align = pe.a; p.edited = pe.ts; }
   posts = [p, ...posts].sort((a, b) => b.time - a.time).slice(0, 100);
   store.set("posts", posts);
   renderPosts(); badge();
-  if (live && !IN_APP && setting.live()) openFull(p.id, true);
+  if (live && !IN_APP && setting.live() && okSrc(p)) openFull(p.id, true);
 }
 
 async function loadPosts() {
@@ -449,6 +449,7 @@ function live() {
   } catch {}
 }
 
+const okSrc = p => !(p.src && store.get("hide_" + p.src, false));   // the visitor can switch off the automatic Telegram / YouTube posts
 function renderPosts() {
   const el = $("#p-posts");
   if (!posts.length) {
@@ -456,7 +457,7 @@ function renderPosts() {
       <h2>${esc(CFG.welcomeTitle)}</h2><p class="muted" style="padding:0 16px;line-height:1.8;white-space:pre-wrap">${esc(CFG.welcomeText)}</p></div>`;
     return;
   }
-  el.innerHTML = posts.map(p => `
+  el.innerHTML = posts.filter(okSrc).map(p => `
     <div class="card ${isRead(p.id) ? "" : "unread"}" data-open="${esc(p.id)}">
       <div class="head"><div class="avatar" style="width:36px;height:36px"><img src="ahmad.jpg" alt=""></div>
         <div><b>${esc(CFG.name)}</b><small>${fmt(p.time)}</small></div>${isRead(p.id) ? "" : `<span class="new">نوێ</span>`}</div>
@@ -566,11 +567,15 @@ function renderSettings() {
     <button class="tbtn" data-link="https://github.com/gashtiar0/Scannertext/releases/download/ahmadburhan-v1.0.6/AhmadBurhan.apk">⬇ دابەزاندنی دوایین وەشان</button></div>`;
   html += row("sLive", "📨 پۆستی نوێ یەکسەر بێتە سەر شاشە", "کاتێک " + CFG.shortName + " پۆستێک دەنێرێت، پڕ بە شاشە دەکرێتەوە. ئەگەر بیکوژێنیتەوە، پۆستەکان تەنها لێرە لە لیستەکەدا دەمێنن.", setting.live());
   html += row("sSound", "🔊 دەنگی پۆست", "کاتێک پۆستی نوێ دێت، دەنگ لێ بدات.", !setting.muted());
+  html += row("sAutoTg", "📢 پۆستەکانی تێلیگرام", "هەر پۆستێکی نوێی کەناڵی تێلیگرام وەک پۆست دەربکەوێت.", !store.get("hide_tg", false));
+  html += row("sAutoYt", "▶ ڤیدیۆکانی یوتیوب", "هەر ڤیدیۆیەکی نوێی یوتیوب وەک پۆست دەربکەوێت.", !store.get("hide_yt", false));
   if (BRIDGE && !BRIDGE.canPopUp()) html += `<div class="banner">بۆ ئەوەی پۆست خۆی بێتە سەر شاشە، ڕێگە بدە بە «پیشاندان لەسەر ئەپەکانی تر».<br><button class="tbtn" id="sPerm">ڕێگەدان</button></div>`;
   $("#p-settings").innerHTML = html;
   $("#sLive").onchange = e => { setting.setLive(e.target.checked); toast(e.target.checked ? "✓ پۆست یەکسەر دێتە سەر شاشە" : "پۆست ئیتر نایەتە سەر شاشە"); };
   $("#sSound").onchange = e => { setting.setMuted(!e.target.checked); toast(e.target.checked ? "🔊 دەنگ کرایەوە" : "🔇 دەنگ کوژایەوە"); };
   if ($("#sPerm")) $("#sPerm").onclick = () => BRIDGE.askPopUp();
+  $("#sAutoTg").onchange = e => { store.set("hide_tg", !e.target.checked); renderPosts(); badge(); toast(e.target.checked ? "✓ پۆستەکانی تێلیگرام دەردەکەون" : "پۆستەکانی تێلیگرام کوژانەوە"); };
+  $("#sAutoYt").onchange = e => { store.set("hide_yt", !e.target.checked); renderPosts(); badge(); toast(e.target.checked ? "✓ ڤیدیۆکانی یوتیوب دەردەکەون" : "ڤیدیۆکانی یوتیوب کوژانەوە"); };
 }
 
 // ---------- books ----------
@@ -681,6 +686,17 @@ function renderOwner() {
     <button class="btn" style="background:var(--cardhi);color:var(--text);border:1px dashed var(--gold);margin-bottom:10px;height:52px;font-size:16px" id="oTest">🧪 تێست — بزانە لای بەکارهێنەر چۆن دەردەکەوێت</button>
     <button class="btn gold" id="oSend">➤ ناردن بۆ هەمووان</button>
     <div style="height:18px"></div>
+    <div class="section"><h4>🤖 پۆستی خۆکار (تێلیگرام و یوتیوب)</h4>
+      <div class="muted" id="apSt" style="font-size:13px;line-height:1.9">پشکنین…</div>
+      <div id="apSteps" style="display:none;font-size:13px;line-height:2;margin-top:6px">
+        ١. ئەم دوگمەیە دابگرە بۆ کۆپیکردنی کلیلەکە:<br>
+        <button class="chip" id="apCopy" style="color:var(--gold)">📋 کۆپیکردنی کلیلی خاوەن</button><br>
+        ٢. ئەم لینکە بکەرەوە (بە gashtiar0 بچۆ ژوورەوە):<br>
+        <a class="chip" style="text-decoration:none;display:inline-block" href="https://github.com/gashtiar0/Scannertext/settings/secrets/actions/new" target="_blank" rel="noopener">🔗 GitHub ← New secret</a><br>
+        ٣. لە <b>Name</b> بنووسە: <b style="direction:ltr;display:inline-block">AB_PRIV</b><br>
+        ٤. لە <b>Secret</b> کلیلەکە دابنێ (Paste)، پاشان <b>Add secret</b>.<br>
+        <span class="muted" style="font-size:11px">🔒 کلیلەکە بۆ کەس مەنێرە. لە GitHub شاراوەیە و کەس نایبینێت.</span></div>
+    </div>
     <button class="tbtn m" style="width:100%" id="oExit">🔒 دەرچوون لە پرۆفایل</button>
 `;
   bindOwnerHeader();
@@ -690,6 +706,12 @@ function renderOwner() {
   $("#oOwn").onclick = () => pickFile("audio/*", sendOwnSound);
   $("#oExit").onclick = () => { store.set("ownerKey", ""); go("posts"); };
   $("#oSend").onclick = sendPost;
+  $("#apCopy").onclick = async () => { try { await navigator.clipboard.writeText(store.get("ownerKey", "")); toast("✓ کۆپی کرا — لە GitHub دایبنێ"); } catch { toast("کۆپی نەکرا"); } };
+  fetch(PHOTO_URL + "autopost.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => {
+    if (!$("#apSt")) return;
+    if (d.on) { $("#apSt").innerHTML = "✅ کار دەکات — هەر پۆستێکی نوێی تێلیگرام و یوتیوب خۆکارانە پڕ بە شاشە دەنێردرێت."; }
+    else { $("#apSt").textContent = "⚪ هێشتا کار ناکات — تەنها یەکجار ئەم ٤ هەنگاوە بکە:"; $("#apSteps").style.display = ""; }
+  });
   $("#oTest").onclick = () => {          // shown only here, nothing is sent
     const t = $("#oTitle").value.trim(), b = $("#oBody").value.trim(), l = fixLink($("#oLink").value);
     if (!t && !b && !draftImg) { toast("سەرەتا شتێک بنووسە"); return; }
@@ -1445,7 +1467,7 @@ renderPosts(); badge(); loadPosts();
 })();
 if (firstVisiblePage() !== "posts") go(firstVisiblePage());
 // ---------- the page updates itself when the site is changed ----------
-const SITE_VERSION = "1797726643";
+const SITE_VERSION = "1797728007";
 async function checkUpdate() {
   try {
     const v = (await (await fetch("version.txt?t=" + Date.now(), {cache: "no-store"})).text()).trim();
