@@ -267,6 +267,7 @@ textarea.fld{min-height:120px;resize:vertical}
   <button class="ditem" onclick="closeDrawer();tab('contact')"><span class="ic">📞</span><span data-t="contact"></span></button>
   <button class="ditem" onclick="closeDrawer();openChat()"><span class="ic">💬</span><span data-t="chat"></span><b class="badge" id="chatBdg" hidden style="position:static;margin-inline-start:auto"></b></button>
   <button class="ditem" onclick="closeDrawer();openPay()"><span class="ic" style="font-weight:900;color:#22c55e">$</span><span data-t="pay"></span></button>
+  <button class="ditem" onclick="closeDrawer();openApps()"><span class="ic">🧩</span><span data-t="apps"></span></button>
   <button class="ditem" onclick="closeDrawer();openSettings()"><span class="ic">⚙️</span><span data-t="settings"></span></button>
 <div id="dlS" hidden></div>
   <button class="ditem" onclick="closeDrawer();shareApp()"><span class="ic">💌</span><span data-t="share"></span></button>
@@ -280,7 +281,8 @@ textarea.fld{min-height:120px;resize:vertical}
 <div class="ov" id="ownOv"><div class="ovh"><button class="ib" onclick="closeOv('ownOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="owner"></span></div><div class="ovb" id="owner"></div></div>
 
 <div class="ov" id="payOv"><div class="ovh"><button class="ib" onclick="closeOv('payOv');payOk=false"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="pay"></span></div><div class="ovb" id="pay"></div></div>
-<div class="modal" id="paym"><div class="sheet" style="text-align:center"><div style="font-size:40px">🔒</div><div class="t" style="margin:6px 0" data-t="payCode"></div>
+<div class="ov" id="appsOv"><div class="ovh"><button class="ib" onclick="closeOv('appsOv')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span data-t="apps"></span></div><div class="ovb" id="apps"></div></div>
+<div class="modal" id="paym"><div class="sheet" style="text-align:center"><div style="font-size:40px">🔒</div><div class="t" id="payCodeT" style="margin:6px 0" data-t="payCode"></div>
   <div class="dots" id="pd"></div><div class="pad" id="ppad"></div></div></div>
 <div class="ov" id="chatOv"><div class="ovh"><button class="ib" onclick="closeOv('chatOv');try{chatES&&chatES.close()}catch(e){}"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span class="grow" id="chatTitle"></span></div>
   <div class="ovb" id="chatBody" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -306,7 +308,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="13";
+const SITE_VERSION="14";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -349,6 +351,10 @@ en:{name:"English",service:"Repairs",stW:"Not started",stP:"In progress",stD:"Do
  permT:"Let new posts appear full screen",permB:"So every new product and post shows up on your screen right away — even when the app is closed.",allow:"Allow",later:"Later",
  upd:"New version available",latestv:"Latest version",getapp:"Get the Dubra app",code:"Enter the code",wrong:"Wrong code",sent:"✓ Sent",saved:"✓ Saved",
  copied:"✓ Copied",shareTxt:"📱 Dubra — phones & electronics. Get their app:",price:"Price",now:"now",min:"min ago",hr:"h ago",day:"d ago",welcome:"Welcome to"}};
+Object.assign(L.ckb,{apps:"بەرنامەکان",appsCode:"کۆدی بەرنامەکان بنووسە",appsS:"هەمیشە کۆتا ڤێرژن لێرەیە",newv:"نوێ",install:"دابەزاندن",noApp:"دابەزاندن سەرکەوتوو نەبوو"});
+Object.assign(L.kmr,{apps:"بەرنامە",appsCode:"کۆدێ بەرنامەیان بنڤیسە",appsS:"هەردەم دوماهی ڤەشان ل ڤێرەیە",newv:"نوو",install:"داگرتن",noApp:"داگرتن ب سەرنەکەفت"});
+Object.assign(L.ar,{apps:"التطبيقات",appsCode:"اكتب رمز التطبيقات",appsS:"آخر إصدار دائماً هنا",newv:"جديد",install:"تحميل",noApp:"فشل التحميل"});
+Object.assign(L.en,{apps:"Apps",appsCode:"Enter the apps code",appsS:"Always the latest version",newv:"New",install:"Download",noApp:"Download failed"});
 let lang=ls("db_lang","ckb");
 const T=k=>(L[lang]&&L[lang][k])||L.ckb[k]||k;
 function applyLang(){
@@ -556,7 +562,7 @@ const FG=window.FG={
   onResume(){ renderFeed(); badge(); if($("#setOv").classList.contains("on")) renderSettings(); checkUpdate() },
   back(){ for(const id of ["pop","full"]) if($("#"+id).classList.contains("on")){ id==="pop"?$("#popOk").click():closeFull(); return true }
     for(const id of ["paym","permm"]) if($("#"+id).classList.contains("on")){ closeModal(id); return true }
-    for(const id of ["chatOv","regOv","payOv","ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); if(id==="payOv") payOk=false; return true }
+    for(const id of ["appsOv","chatOv","regOv","payOv","ownOv","setOv","notesOv"]) if($("#"+id).classList.contains("on")){ closeOv(id); if(id==="payOv") payOk=false; return true }
     if($("#drawer").classList.contains("on")){ closeDrawer(); return true }
     if(cur!=="home"){ tab("home"); return true } return false }
 };
@@ -630,7 +636,7 @@ function copyPay(n){ doCopy(n) }
 function doCopy(n){ const done=()=>toast(T("payOk")+" · "+n);
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done,()=>fallbackCopy(n,done)); else fallbackCopy(n,done) }
 function fallbackCopy(n,done){ const t=document.createElement("textarea"); t.value=n; t.style.cssText="position:fixed;opacity:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy") }catch(e){} t.remove(); done() }
-function askPayCode(ok,check){ let pin="", busy=false; const m=$("#paym"); m.classList.add("on");
+function askPayCode(ok,check,title){ let pin="", busy=false; const m=$("#paym"); $("#payCodeT").textContent=T(title||"payCode"); m.classList.add("on");
   $("#ppad").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("");
   const draw=()=>{ $("#pd").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
   m.onclick=e=>{ if(e.target===m) m.classList.remove("on") };
@@ -862,14 +868,64 @@ async function appDownload(){
   if(!latest) await checkApp(); if(!latest) return toast("…");
   if(!APP){ location.href=latest.url; return }
   if(!(vnum(latest.v)>vnum(A("appVersion")||""))){ shareApp(); return }
-  if(!A("updateApp",latest.url)) return;
+  installApk(latest.url,latest.v) }
+/* download inside the app with progress, then Android asks to install */
+function installApk(url,label){
+  if(!A("updateApp",url)) return toast(T("noApp"));
   const ov=$("#updov"); ov.classList.add("on");
   const tick=()=>{ let u={}; try{ u=JSON.parse(A("updateProgress")||"{}") }catch(e){}
-    if(u.status==="run"){ $("#uPct").textContent=Math.round((u.p||0)*100)+"%"; $("#uFill").style.height=((u.p||0)*100)+"%"; $("#uMsg").textContent=latest.v; setTimeout(tick,500) }
+    if(u.status==="run"){ $("#uPct").textContent=Math.round((u.p||0)*100)+"%"; $("#uFill").style.height=((u.p||0)*100)+"%"; $("#uMsg").textContent=label; setTimeout(tick,500) }
     else if(u.status==="done"){ $("#uPct").textContent="100%"; $("#uFill").style.height="100%"; setTimeout(()=>ov.classList.remove("on"),1200); A("installUpdate") }
     else { ov.classList.remove("on"); toast("✕") } }; tick() }
 function shareText(t){ if(APP&&A("bridgeVersion")!=null) A("shareText",t); else if(navigator.share) navigator.share({text:t}).catch(()=>{}); else { navigator.clipboard&&navigator.clipboard.writeText(t); toast(T("copied")) } }
 function shareApp(){ shareText(T("shareTxt")+"\n"+SITE) }
+
+/* ===================== my apps =====================
+   To add an app, add one line. The newest release is found by itself, so a new version replaces the old one here.
+   repo, tag prefix, file: where its releases are · v: last known version, used when GitHub cannot be asked · url: a fixed link */
+const APPS=[
+ {n:"کۆپیکار",i:"📋",c:"#0E7C66",d:"کۆپی و سکانی نووسین، ژمارە و بارکۆد",repo:"Scannertext",tag:"kopikar-v",f:"Kopikar.apk",v:"1.4.31"},
+ {n:"دووبرا",i:"📱",c:"#B8860B",d:"ئەپی دوکانەکەمان",repo:"Scannertext",tag:"dubra-v",f:"Dubra.apk",v:"1.0.1"},
+ {n:"Kurdfast",i:"⚡",c:"#DC2626",d:"داگرتنی ڤیدیۆ، دەنگ و فایل",repo:"Scannertext",tag:"fastget-v",f:"FastGet.apk",v:"1.0.17"},
+ {n:"Kurdcat",i:"🎬",c:"#7C3AED",d:"ئیدیتی ڤیدیۆ بە کوردی",repo:"Kurdcat",tag:"v",f:"Kurdcat.apk",v:"2.0.11"},
+ {n:"Skechup",i:"📐",c:"#2563EB",d:"دیزاینی سێ ڕەهەندی (3D)",repo:"-Sketchupandroid",tag:"v",f:"Skechup-v{v}.apk",v:"1.0.21"},
+ {n:"ProfessorAcademy",i:"🎓",c:"#0891B2",d:"فێربوونی ئینگلیزی بۆ کورد",repo:"EnglishAcedmy",tag:"v",f:"ProfessorAcademy.apk",v:"1.0.16"},
+ {n:"سایبەر ئەکادیمی",i:"🛡️",c:"#334155",d:"فێربوونی سایبەر سکیوریتی",url:"https://github.com/gashtiar0/Syberpro/raw/apk-build/dist/Syberpro.apk"},
+ {n:"پڕۆفیسۆربۆرد",i:"⌨️",c:"#4F46E5",d:"کیبۆردی کوردی",url:"https://github.com/gashtiar0/Professorboard/releases/download/latest/Professorboard.apk"},
+ {n:"Wifi+",i:"📶",c:"#059669",d:"بەڕێوەبردنی هۆتسپۆت و کۆنترۆڵی خێزان",repo:"Wifi-",tag:"v",f:"WifiPlus.apk",v:"3"},
+ {n:"ختمی ئاسان",i:"📖",c:"#15803D",d:"ئەپی قورئان و خەتم",repo:"Quranxtm",tag:"v",f:"KhatmiAsan.apk",v:"1.0.41"},
+ {n:"ئەحمەد بورهان",i:"🕌",c:"#92400E",d:"پۆست و وانەکان",repo:"Scannertext",tag:"ahmadburhan-v",f:"AhmadBurhan.apk",v:"1.0.6"},
+ {n:"Smart Scanner",i:"🔳",c:"#0F766E",d:"سکان و دروستکردنی QR و بارکۆد",repo:"Scannertext",tag:"v",f:"SmartScanner.apk",v:"1.0.26"},
+ {n:"سکانی خێرا",i:"🔘",c:"#0369A1",d:"FloatScan: دوگمەی سکانی سەر شاشە",repo:"Scannertext",tag:"floatscan-v",f:"FloatScan.apk",v:"1.0.4"},
+ {n:"سکانی سادە",i:"◉",c:"#475569",d:"SadaScan: سکانی نووسین و بارکۆد",repo:"Scannertext",tag:"sadascan-v",f:"SadaScan.apk",v:"1.0.3"},
+ {n:"وەرگێڕ",i:"🌍",c:"#1D4ED8",d:"وەرگێڕان بۆ هەموو زمانەکان",repo:"Scannertext",tag:"wergeran-v",f:"Wergeran.apk",v:"1.0.1"},
+ {n:"وەرگێڕی شاشە",i:"💬",c:"#9333EA",d:"SubTrans: ژێرنووسی ڤیدیۆ بە کوردی",repo:"Scannertext",tag:"subtrans-v",f:"SubTrans.apk",v:"1.0.11"},
+ {n:"پۆستی خێرا",i:"📨",c:"#BE185D",d:"ئەپی تاقیکردنەوە",repo:"Scannertext",tag:"posttest-v",f:"PostTest.apk",v:"1.0.8"}];
+const GH="https://github.com/gashtiar0/";
+let appNew=ls("db_apps",{t:0,m:{}});
+function appInfo(a){ if(a.url) return {url:a.url}; const x=appNew.m[a.repo+a.tag];
+  if(x&&vnum(x.v)>=vnum(a.v)) return x;
+  return {v:a.v,url:`${GH}${a.repo}/releases/download/${a.tag}${a.v}/${a.f.replace("{v}",a.v)}`} }
+async function loadApps(){
+  if(Date.now()-appNew.t<600000) return;
+  const m={...appNew.m}, repos=[...new Set(APPS.filter(a=>a.repo).map(a=>a.repo))]; let ok=0;
+  await Promise.all(repos.map(async repo=>{ try{
+    const r=await fetch(`https://api.github.com/repos/gashtiar0/${repo}/releases?per_page=100`); if(!r.ok) return; const rels=await r.json(); ok++;
+    for(const a of APPS.filter(a=>a.repo===repo)){ let best=null;
+      for(const x of rels){ if(x.draft||!x.tag_name.startsWith(a.tag)) continue; const v=x.tag_name.slice(a.tag.length); if(!/^[\d.]+$/.test(v)) continue;
+        const f=(x.assets||[]).find(y=>y.name===a.f.replace("{v}",v)); if(!f) continue;
+        if(!best||vnum(v)>vnum(best.v)) best={v,url:f.browser_download_url,mb:Math.round(f.size/1048576),at:Date.parse(x.published_at)} }
+      if(best) m[repo+a.tag]=best } }catch(e){} }));
+  if(ok){ appNew={t:ok===repos.length?Date.now():0,m}; lss("db_apps",appNew) } }
+function drawApps(){
+  $("#apps").innerHTML=`<div class="s" style="margin:4px 4px 12px">${T("appsS")}</div>`+APPS.map((a,i)=>{ const x=appInfo(a), nw=x.at&&Date.now()-x.at<7*864e5;
+    return `<div class="card row"><span class="ic" style="background:${a.c};color:#fff;font-size:22px">${a.i}</span>
+      <div class="grow"><div class="t">${esc(a.n)}${nw?` <span class="price gold" style="font-size:11px;padding:2px 8px">${T("newv")}</span>`:""}</div><div class="s">${esc(a.d)}</div>
+      <div class="s" style="direction:ltr;text-align:start">${[x.v?"v"+x.v:"",x.mb?x.mb+" MB":""].filter(Boolean).join(" · ")}</div></div>
+      <button class="btn gold" data-app="${i}" style="flex:none;font-size:13px;padding:0 14px">${T("install")}</button></div>` }).join("");
+  document.querySelectorAll("#apps [data-app]").forEach(b=>b.onclick=()=>{ const a=APPS[b.dataset.app], x=appInfo(a);
+    if(APP) installApk(x.url,a.n+(x.v?" "+x.v:"")); else location.href=x.url }) }
+function openApps(){ askPayCode(async()=>{ drawApps(); $("#appsOv").classList.add("on"); await loadApps(); drawApps() },null,"appsCode") }
 
 /* ===================== owner profile ===================== */
 let ownTab="new", draftImg=null, sound="alarm", align="r";
