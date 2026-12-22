@@ -308,7 +308,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="14";
+const SITE_VERSION="15";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -902,30 +902,71 @@ const APPS=[
  {n:"وەرگێڕی شاشە",i:"💬",c:"#9333EA",d:"SubTrans: ژێرنووسی ڤیدیۆ بە کوردی",repo:"Scannertext",tag:"subtrans-v",f:"SubTrans.apk",v:"1.0.11"},
  {n:"پۆستی خێرا",i:"📨",c:"#BE185D",d:"ئەپی تاقیکردنەوە",repo:"Scannertext",tag:"posttest-v",f:"PostTest.apk",v:"1.0.8"}];
 const GH="https://github.com/gashtiar0/";
-let appNew=ls("db_apps",{t:0,m:{}});
+let appNew=ls("db_apps",{t:0,m:{}}), appEdit=false, appPin="";
+/* The owner's own changes are kept in the shop settings: add = new apps, hide = names of built-in apps taken off */
+const appCfg=()=>({add:[],hide:[],...(CFG.apps||{})});
+const appList=()=>{ const c=appCfg(); return c.add.concat(APPS.filter(a=>!c.hide.includes(a.n))) };
 function appInfo(a){ if(a.url) return {url:a.url}; const x=appNew.m[a.repo+a.tag];
   if(x&&vnum(x.v)>=vnum(a.v)) return x;
   return {v:a.v,url:`${GH}${a.repo}/releases/download/${a.tag}${a.v}/${a.f.replace("{v}",a.v)}`} }
 async function loadApps(){
   if(Date.now()-appNew.t<600000) return;
-  const m={...appNew.m}, repos=[...new Set(APPS.filter(a=>a.repo).map(a=>a.repo))]; let ok=0;
+  const m={...appNew.m}, repos=[...new Set(appList().filter(a=>a.repo).map(a=>a.repo))]; let ok=0;
   await Promise.all(repos.map(async repo=>{ try{
     const r=await fetch(`https://api.github.com/repos/gashtiar0/${repo}/releases?per_page=100`); if(!r.ok) return; const rels=await r.json(); ok++;
-    for(const a of APPS.filter(a=>a.repo===repo)){ let best=null;
+    for(const a of appList().filter(a=>a.repo===repo)){ let best=null;
       for(const x of rels){ if(x.draft||!x.tag_name.startsWith(a.tag)) continue; const v=x.tag_name.slice(a.tag.length); if(!/^[\d.]+$/.test(v)) continue;
         const f=(x.assets||[]).find(y=>y.name===a.f.replace("{v}",v)); if(!f) continue;
         if(!best||vnum(v)>vnum(best.v)) best={v,url:f.browser_download_url,mb:Math.round(f.size/1048576),at:Date.parse(x.published_at)} }
       if(best) m[repo+a.tag]=best } }catch(e){} }));
   if(ok){ appNew={t:ok===repos.length?Date.now():0,m}; lss("db_apps",appNew) } }
-function drawApps(){
-  $("#apps").innerHTML=`<div class="s" style="margin:4px 4px 12px">${T("appsS")}</div>`+APPS.map((a,i)=>{ const x=appInfo(a), nw=x.at&&Date.now()-x.at<7*864e5;
-    return `<div class="card row"><span class="ic" style="background:${a.c};color:#fff;font-size:22px">${a.i}</span>
+function drawApps(){ const list=appList(), hid=APPS.filter(a=>appCfg().hide.includes(a.n));
+  $("#apps").innerHTML=`<div class="row" style="margin:4px 4px 12px"><span class="s grow">${T("appsS")}</span><button class="btn ${appEdit?"gold":"g"}" id="apEd" style="height:40px;font-size:13px">${appEdit?"✓ تەواو":"✎ دەستکاری"}</button></div>`
+    +(appEdit?`<button class="btn gold full" id="apAdd" style="margin-bottom:12px">＋ زیادکردنی بەرنامە</button><div id="apForm"></div>`:"")
+    +(list.length?"":`<div class="empty">${T("nores")}</div>`)+list.map((a,i)=>{ const x=appInfo(a), nw=x.at&&Date.now()-x.at<7*864e5;
+    return `<div class="card row"><span class="ic" style="background:${esc(a.c||"#334155")};color:#fff;font-size:22px">${esc(a.i||"📦")}</span>
       <div class="grow"><div class="t">${esc(a.n)}${nw?` <span class="price gold" style="font-size:11px;padding:2px 8px">${T("newv")}</span>`:""}</div><div class="s">${esc(a.d)}</div>
-      <div class="s" style="direction:ltr;text-align:start">${[x.v?"v"+x.v:"",x.mb?x.mb+" MB":""].filter(Boolean).join(" · ")}</div></div>
-      <button class="btn gold" data-app="${i}" style="flex:none;font-size:13px;padding:0 14px">${T("install")}</button></div>` }).join("");
-  document.querySelectorAll("#apps [data-app]").forEach(b=>b.onclick=()=>{ const a=APPS[b.dataset.app], x=appInfo(a);
-    if(APP) installApk(x.url,a.n+(x.v?" "+x.v:"")); else location.href=x.url }) }
-function openApps(){ askPayCode(async()=>{ drawApps(); $("#appsOv").classList.add("on"); await loadApps(); drawApps() },null,"appsCode") }
+      <div class="s" style="direction:ltr;text-align:start">${esc([x.v?"v"+x.v:"",x.mb?x.mb+" MB":""].filter(Boolean).join(" · "))}</div></div>
+      ${appEdit?`<button class="btn g" data-apdel="${i}" style="flex:none;font-size:13px;padding:0 14px;color:#fca5a5">🗑 سڕینەوە</button>`
+        :`<button class="btn gold" data-app="${i}" style="flex:none;font-size:13px;padding:0 14px">${T("install")}</button>`}</div>` }).join("")
+    +(appEdit&&hid.length?`<div class="lbl">سڕاوەکان</div>`+hid.map(a=>`<div class="card row" style="opacity:.75"><span class="ic">${a.i}</span><span class="grow t">${esc(a.n)}</span><button class="btn g" data-apback="${esc(a.n)}" style="flex:none;font-size:13px;padding:0 14px">↺ گەڕاندنەوە</button></div>`).join(""):"");
+  document.querySelectorAll("#apps [data-app]").forEach(b=>b.onclick=()=>{ const a=list[b.dataset.app], x=appInfo(a);
+    if(!APP) location.href=x.url; else if(x.url.startsWith(GH)) installApk(x.url,a.n+(x.v?" "+x.v:"")); else A("open",x.url) });
+  $("#apEd").onclick=()=>{ appEdit=!appEdit; drawApps() };
+  if(!appEdit) return;
+  $("#apAdd").onclick=appForm;
+  document.querySelectorAll("#apps [data-apdel]").forEach(b=>b.onclick=()=>{ const a=list[b.dataset.apdel]; if(!confirm("«"+a.n+"» لەم لیستە بسڕدرێتەوە؟")) return;
+    const c=appCfg(); if(c.add.some(y=>y.n===a.n)) c.add=c.add.filter(y=>y.n!==a.n); else c.hide=c.hide.concat(a.n); saveApps(c,b) });
+  document.querySelectorAll("#apps [data-apback]").forEach(b=>b.onclick=()=>{ const c=appCfg(); c.hide=c.hide.filter(n=>n!==b.dataset.apback); saveApps(c,b) }) }
+function appForm(){
+  $("#apForm").innerHTML=`<div class="card"><input class="fld" id="apN" placeholder="ناوی بەرنامە"><input class="fld" id="apD" placeholder="کارەکەی چییە؟ (کورت)">
+    <input class="fld" id="apU" placeholder="لینکی دابەزاندن (GitHub یان هەر لینکێک)" style="direction:ltr"><input class="fld" id="apI" placeholder="ئیمۆجی بۆ ئایکۆن، وەک 🎮" maxlength="8">
+    <div class="s" style="margin:4px 4px 10px;line-height:1.8">ئەگەر لینکەکە هی GitHub ـی خۆت بێت، ڤێرژنی نوێ خۆی دەردەکەوێت.</div>
+    <div style="display:flex;gap:8px"><button class="btn gold" style="flex:1" id="apSave">زیادکردن</button><button class="btn g" id="apX">پاشگەزبوونەوە</button></div></div>`;
+  $("#apX").onclick=()=>{ $("#apForm").innerHTML="" };
+  $("#apSave").onclick=async()=>{ const n=$("#apN").value.trim(), b=$("#apSave"); if(!n) return toast("ناوەکە بنووسە");
+    if(appCfg().add.concat(APPS).some(a=>a.n===n)) return toast("ئەم ناوە هەیە");
+    b.disabled=true; let src=null; try{ src=await appSource($("#apU").value.trim()) }catch(e){} b.disabled=false;
+    if(!src) return toast("لینکەکە دروست نییە یان APK ـی تێدا نییە");
+    const c=appCfg(); c.add=[{n,d:$("#apD").value.trim(),i:$("#apI").value.trim()||"📦",...src}].concat(c.add); saveApps(c,b) } }
+/* Turns a pasted link into where the app lives. Own GitHub links are followed to every newer release. */
+async function appSource(u){ if(u&&!/^[a-z]+:/i.test(u)) u="https://"+u; let x; try{ x=new URL(u) }catch(e){ return null } if(x.protocol!=="https:") return null;
+  const follow=(repo,tag,file)=>{ const m=/^(.*?)(\d+(?:\.\d+)*)$/.exec(tag); return m?{repo,tag:m[1],v:m[2],f:file.split(m[2]).join("{v}")}:null };
+  const m=/^\/gashtiar0\/([\w.-]+)(?:\/(.*))?$/i.exec(x.pathname); if(x.hostname!=="github.com"||!m) return {url:x.href};
+  const d=/^releases\/download\/([^/]+)\/([^/]+)$/.exec(m[2]||""); if(d) return follow(m[1],decodeURIComponent(d[1]),decodeURIComponent(d[2]))||{url:x.href};
+  if(m[2]&&!/^releases(\/|$)/.test(m[2])) return {url:x.href};
+  const want=(/^releases\/tag\/([^/]+)/.exec(m[2]||"")||[])[1];
+  const rels=await (await fetch(`https://api.github.com/repos/gashtiar0/${m[1]}/releases?per_page=100`)).json();
+  for(const r of rels){ if(r.draft||want&&r.tag_name!==decodeURIComponent(want)) continue; const f=(r.assets||[]).find(y=>/\.apk$/i.test(y.name)); if(f) return follow(m[1],r.tag_name,f.name)||{url:f.browser_download_url} }
+  return null }
+async function saveApps(c,b){ const old=b.innerHTML; b.disabled=true; b.innerHTML='<div class="spin"></div>';
+  try{ if(!ownerKey){ const k=await unlockOwner(appPin); if(!k) throw 0; ownerKey=k.sign; ownerDH=k.dh }
+    const ts=String(Date.now()), n=Object.assign({},CFG,{apps:c,ts:Number(ts)}), blob=new Blob([JSON.stringify(n)],{type:"application/json"});
+    await publish(await signMsg({k:"config",ts,h:await sha256(await blob.arrayBuffer())}),blob,"config.json");
+    CFG=n; lss("db_cfg",CFG); lss("db_cfg_ts",n.ts); appNew.t=0; toast(T("saved")); drawApps(); await loadApps(); drawApps() }
+  catch(e){ b.disabled=false; b.innerHTML=old; toast("نەکرا"+(e&&e.message?" — "+e.message:" — ئینتەرنێت بپشکنە")) } }
+function openApps(){ askPayCode(null,async pin=>{ if(await sha256("pay:"+pin)!==PAY_HASH) return false; appPin=pin; appEdit=false;
+  setTimeout(async()=>{ drawApps(); $("#appsOv").classList.add("on"); await loadApps(); if(!appEdit) drawApps() },50); return true },"appsCode") }
 
 /* ===================== owner profile ===================== */
 let ownTab="new", draftImg=null, sound="alarm", align="r";
