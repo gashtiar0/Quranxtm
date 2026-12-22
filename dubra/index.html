@@ -308,7 +308,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="15";
+const SITE_VERSION="16";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -640,8 +640,9 @@ function askPayCode(ok,check,title){ let pin="", busy=false; const m=$("#paym");
   $("#ppad").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("");
   const draw=()=>{ $("#pd").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
   m.onclick=e=>{ if(e.target===m) m.classList.remove("on") };
-  $("#ppad").querySelectorAll("button").forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
+  $("#ppad").querySelectorAll("button").forEach(b=>b.onclick=async()=>{ let k=b.dataset.k;
     if(busy) return;
+    if(/\d/.test(k)&&pin.length<4){ pin+=k; draw(); if(pin.length<4) return; k="✓" }
     if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return;
       busy=true; $("#pd").innerHTML='<div class="spin" style="color:var(--acc);width:28px;height:28px"></div>';
       const good = check ? await check(pin) : await sha256("pay:"+pin)===PAY_HASH; busy=false;
@@ -976,9 +977,12 @@ function ownerPin(){ let pin="";
     <div class="t" style="font-size:20px;margin-top:14px">${T("owner")}</div><div class="s">${T("code")}</div></div><div class="dots" id="od"></div>
     <div class="pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button data-k="${k}" class="${k==="✓"?"go":""}">${k}</button>`).join("")}</div>`;
   const draw=()=>{ $("#od").innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("") }; draw();
-  document.querySelectorAll("#owner .pad button").forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
+  let busy=false;
+  document.querySelectorAll("#owner .pad button").forEach(b=>b.onclick=async()=>{ let k=b.dataset.k;
+    if(busy) return;
+    if(/\d/.test(k)&&pin.length<4){ pin+=k; draw(); if(pin.length<4) return; k="✓" }
     if(k==="⌫") pin=pin.slice(0,-1); else if(k==="✓"){ if(pin.length<4) return; $("#od").innerHTML='<div class="spin" style="color:var(--acc)"></div>';
-      const kk=await unlockOwner(pin); if(kk){ ownerKey=kk.sign; ownerDH=kk.dh; rememberOwner(); return renderOwner() } pin=""; draw(); $("#od").classList.add("bad"); setTimeout(()=>$("#od").classList.remove("bad"),400); toast(T("wrong")); return }
+      busy=true; const kk=await unlockOwner(pin); busy=false; if(kk){ ownerKey=kk.sign; ownerDH=kk.dh; rememberOwner(); return renderOwner() } pin=""; draw(); $("#od").classList.add("bad"); setTimeout(()=>$("#od").classList.remove("bad"),400); toast(T("wrong")); return }
     else if(pin.length<8) pin+=k; draw() }) }
 function renderOwner(){
   $("#owner").innerHTML=`<div class="seg"><button data-o="new">📝 پۆستی نوێ</button><button data-o="mine">🗂 پۆستەکانم</button><button data-o="edit">🎨 دەستکاری گشتی</button><button data-o="inbox">💬 نامەکان</button><button data-o="custs">👥 موشتەرییەکان</button><button data-o="jobs">🔧 خزمەتگوزاری</button></div><div id="op"></div>
