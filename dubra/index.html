@@ -308,7 +308,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="16";
+const SITE_VERSION="17";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -896,17 +896,19 @@ const APPS=[
  {n:"Wifi+",i:"📶",c:"#059669",d:"بەڕێوەبردنی هۆتسپۆت و کۆنترۆڵی خێزان",repo:"Wifi-",tag:"v",f:"WifiPlus.apk",v:"3"},
  {n:"ختمی ئاسان",i:"📖",c:"#15803D",d:"ئەپی قورئان و خەتم",repo:"Quranxtm",tag:"v",f:"KhatmiAsan.apk",v:"1.0.41"},
  {n:"ئەحمەد بورهان",i:"🕌",c:"#92400E",d:"پۆست و وانەکان",repo:"Scannertext",tag:"ahmadburhan-v",f:"AhmadBurhan.apk",v:"1.0.6"},
- {n:"Smart Scanner",i:"🔳",c:"#0F766E",d:"سکان و دروستکردنی QR و بارکۆد",repo:"Scannertext",tag:"v",f:"SmartScanner.apk",v:"1.0.26"},
- {n:"سکانی خێرا",i:"🔘",c:"#0369A1",d:"FloatScan: دوگمەی سکانی سەر شاشە",repo:"Scannertext",tag:"floatscan-v",f:"FloatScan.apk",v:"1.0.4"},
- {n:"سکانی سادە",i:"◉",c:"#475569",d:"SadaScan: سکانی نووسین و بارکۆد",repo:"Scannertext",tag:"sadascan-v",f:"SadaScan.apk",v:"1.0.3"},
- {n:"وەرگێڕ",i:"🌍",c:"#1D4ED8",d:"وەرگێڕان بۆ هەموو زمانەکان",repo:"Scannertext",tag:"wergeran-v",f:"Wergeran.apk",v:"1.0.1"},
- {n:"وەرگێڕی شاشە",i:"💬",c:"#9333EA",d:"SubTrans: ژێرنووسی ڤیدیۆ بە کوردی",repo:"Scannertext",tag:"subtrans-v",f:"SubTrans.apk",v:"1.0.11"},
- {n:"پۆستی خێرا",i:"📨",c:"#BE185D",d:"ئەپی تاقیکردنەوە",repo:"Scannertext",tag:"posttest-v",f:"PostTest.apk",v:"1.0.8"}];
+ {off:1,n:"Smart Scanner",i:"🔳",c:"#0F766E",d:"سکان و دروستکردنی QR و بارکۆد",repo:"Scannertext",tag:"v",f:"SmartScanner.apk",v:"1.0.26"},
+ {off:1,n:"سکانی خێرا",i:"🔘",c:"#0369A1",d:"FloatScan: دوگمەی سکانی سەر شاشە",repo:"Scannertext",tag:"floatscan-v",f:"FloatScan.apk",v:"1.0.4"},
+ {off:1,n:"سکانی سادە",i:"◉",c:"#475569",d:"SadaScan: سکانی نووسین و بارکۆد",repo:"Scannertext",tag:"sadascan-v",f:"SadaScan.apk",v:"1.0.3"},
+ {off:1,n:"وەرگێڕ",i:"🌍",c:"#1D4ED8",d:"وەرگێڕان بۆ هەموو زمانەکان",repo:"Scannertext",tag:"wergeran-v",f:"Wergeran.apk",v:"1.0.1"},
+ {off:1,n:"وەرگێڕی شاشە",i:"💬",c:"#9333EA",d:"SubTrans: ژێرنووسی ڤیدیۆ بە کوردی",repo:"Scannertext",tag:"subtrans-v",f:"SubTrans.apk",v:"1.0.11"},
+ {off:1,n:"پۆستی خێرا",i:"📨",c:"#BE185D",d:"ئەپی تاقیکردنەوە",repo:"Scannertext",tag:"posttest-v",f:"PostTest.apk",v:"1.0.8"}];
 const GH="https://github.com/gashtiar0/";
 let appNew=ls("db_apps",{t:0,m:{}}), appEdit=false, appPin="";
-/* The owner's own changes are kept in the shop settings: add = new apps, hide = names of built-in apps taken off */
-const appCfg=()=>({add:[],hide:[],...(CFG.apps||{})});
-const appList=()=>{ const c=appCfg(); return c.add.concat(APPS.filter(a=>!c.hide.includes(a.n))) };
+/* The owner's own changes are kept in the shop settings: add = new apps, hide = names of built-in apps taken off,
+   show = names of off:1 apps brought back */
+const appCfg=()=>({add:[],hide:[],show:[],...(CFG.apps||{})});
+const appGone=(a,c)=>a.off?!c.show.includes(a.n):c.hide.includes(a.n);
+const appList=()=>{ const c=appCfg(); return c.add.concat(APPS.filter(a=>!appGone(a,c))) };
 function appInfo(a){ if(a.url) return {url:a.url}; const x=appNew.m[a.repo+a.tag];
   if(x&&vnum(x.v)>=vnum(a.v)) return x;
   return {v:a.v,url:`${GH}${a.repo}/releases/download/${a.tag}${a.v}/${a.f.replace("{v}",a.v)}`} }
@@ -921,7 +923,7 @@ async function loadApps(){
         if(!best||vnum(v)>vnum(best.v)) best={v,url:f.browser_download_url,mb:Math.round(f.size/1048576),at:Date.parse(x.published_at)} }
       if(best) m[repo+a.tag]=best } }catch(e){} }));
   if(ok){ appNew={t:ok===repos.length?Date.now():0,m}; lss("db_apps",appNew) } }
-function drawApps(){ const list=appList(), hid=APPS.filter(a=>appCfg().hide.includes(a.n));
+function drawApps(){ const list=appList(), hid=APPS.filter(a=>appGone(a,appCfg()));
   $("#apps").innerHTML=`<div class="row" style="margin:4px 4px 12px"><span class="s grow">${T("appsS")}</span><button class="btn ${appEdit?"gold":"g"}" id="apEd" style="height:40px;font-size:13px">${appEdit?"✓ تەواو":"✎ دەستکاری"}</button></div>`
     +(appEdit?`<button class="btn gold full" id="apAdd" style="margin-bottom:12px">＋ زیادکردنی بەرنامە</button><div id="apForm"></div>`:"")
     +(list.length?"":`<div class="empty">${T("nores")}</div>`)+list.map((a,i)=>{ const x=appInfo(a), nw=x.at&&Date.now()-x.at<7*864e5;
@@ -937,8 +939,8 @@ function drawApps(){ const list=appList(), hid=APPS.filter(a=>appCfg().hide.incl
   if(!appEdit) return;
   $("#apAdd").onclick=appForm;
   document.querySelectorAll("#apps [data-apdel]").forEach(b=>b.onclick=()=>{ const a=list[b.dataset.apdel]; if(!confirm("«"+a.n+"» لەم لیستە بسڕدرێتەوە؟")) return;
-    const c=appCfg(); if(c.add.some(y=>y.n===a.n)) c.add=c.add.filter(y=>y.n!==a.n); else c.hide=c.hide.concat(a.n); saveApps(c,b) });
-  document.querySelectorAll("#apps [data-apback]").forEach(b=>b.onclick=()=>{ const c=appCfg(); c.hide=c.hide.filter(n=>n!==b.dataset.apback); saveApps(c,b) }) }
+    const c=appCfg(); if(c.add.some(y=>y.n===a.n)) c.add=c.add.filter(y=>y.n!==a.n); else if(a.off) c.show=c.show.filter(n=>n!==a.n); else c.hide=c.hide.concat(a.n); saveApps(c,b) });
+  document.querySelectorAll("#apps [data-apback]").forEach(b=>b.onclick=()=>{ const c=appCfg(); const n0=b.dataset.apback; if(APPS.find(a=>a.n===n0).off) c.show=c.show.concat(n0); else c.hide=c.hide.filter(n=>n!==n0); saveApps(c,b) }) }
 function appForm(){
   $("#apForm").innerHTML=`<div class="card"><input class="fld" id="apN" placeholder="ناوی بەرنامە"><input class="fld" id="apD" placeholder="کارەکەی چییە؟ (کورت)">
     <input class="fld" id="apU" placeholder="لینکی دابەزاندن (GitHub یان هەر لینکێک)" style="direction:ltr"><input class="fld" id="apI" placeholder="ئیمۆجی بۆ ئایکۆن، وەک 🎮" maxlength="8">
