@@ -308,7 +308,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="18";
+const SITE_VERSION="19";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -885,6 +885,7 @@ function shareApp(){ shareText(T("shareTxt")+"\n"+SITE) }
    To add an app, add one line. The newest release is found by itself, so a new version replaces the old one here.
    repo, tag prefix, file: where its releases are · v: last known version, used when GitHub cannot be asked · url: a fixed link · pc:1 = a computer program */
 const APPS=[
+ {pc:1,n:"کۆپیکار بۆ کۆمپیوتەر",i:"📋",c:"#0E7C66",d:"کۆپی نووسین، ژمارە و بارکۆد لە شاشە (Windows 10 و 11)",repo:"Scannertext",tag:"kopikarpc-v",f:"KopikarSetup.exe",v:"1.0.36"},
  {n:"کۆپیکار",i:"📋",c:"#0E7C66",d:"کۆپی و سکانی نووسین، ژمارە و بارکۆد",repo:"Scannertext",tag:"kopikar-v",f:"Kopikar.apk",v:"1.4.31"},
  {n:"دووبرا",i:"📱",c:"#B8860B",d:"ئەپی دوکانەکەمان",repo:"Scannertext",tag:"dubra-v",f:"Dubra.apk",v:"1.0.1"},
  {n:"Kurdfast",i:"⚡",c:"#DC2626",d:"داگرتنی ڤیدیۆ، دەنگ و فایل",repo:"Scannertext",tag:"fastget-v",f:"FastGet.apk",v:"1.0.17"},
