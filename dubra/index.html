@@ -308,7 +308,7 @@ textarea.fld{min-height:120px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const SITE_VERSION="17";
+const SITE_VERSION="18";
 const TOPIC="dubra-0117a396cb820305d907b2d9", NTFY="https://ntfy.sh";
 const DATA="https://raw.githubusercontent.com/gashtiar0/Scannertext/dubra-data/";
 const PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETPW5i+/9mlgwISPAg89GopaM1BReI1Mw9DC4XCRjQQAZ7+HlL56t7hv1HRctk+fve4NKCt47cqLl7+63OLaPBA==";
@@ -351,10 +351,10 @@ en:{name:"English",service:"Repairs",stW:"Not started",stP:"In progress",stD:"Do
  permT:"Let new posts appear full screen",permB:"So every new product and post shows up on your screen right away — even when the app is closed.",allow:"Allow",later:"Later",
  upd:"New version available",latestv:"Latest version",getapp:"Get the Dubra app",code:"Enter the code",wrong:"Wrong code",sent:"✓ Sent",saved:"✓ Saved",
  copied:"✓ Copied",shareTxt:"📱 Dubra — phones & electronics. Get their app:",price:"Price",now:"now",min:"min ago",hr:"h ago",day:"d ago",welcome:"Welcome to"}};
-Object.assign(L.ckb,{apps:"بەرنامەکان",appsCode:"کۆدی بەرنامەکان بنووسە",appsS:"هەمیشە کۆتا ڤێرژن لێرەیە",newv:"نوێ",install:"دابەزاندن",noApp:"دابەزاندن سەرکەوتوو نەبوو"});
-Object.assign(L.kmr,{apps:"بەرنامە",appsCode:"کۆدێ بەرنامەیان بنڤیسە",appsS:"هەردەم دوماهی ڤەشان ل ڤێرەیە",newv:"نوو",install:"داگرتن",noApp:"داگرتن ب سەرنەکەفت"});
-Object.assign(L.ar,{apps:"التطبيقات",appsCode:"اكتب رمز التطبيقات",appsS:"آخر إصدار دائماً هنا",newv:"جديد",install:"تحميل",noApp:"فشل التحميل"});
-Object.assign(L.en,{apps:"Apps",appsCode:"Enter the apps code",appsS:"Always the latest version",newv:"New",install:"Download",noApp:"Download failed"});
+Object.assign(L.ckb,{appsM:"بەرنامەی مۆبایل",appsC:"بەرنامەی کۆمپیوتەر",noPc:"هێشتا هیچ بەرنامەیەکی کۆمپیوتەر دانەنراوە",apps:"بەرنامەکان",appsCode:"کۆدی بەرنامەکان بنووسە",appsS:"هەمیشە کۆتا ڤێرژن لێرەیە",newv:"نوێ",install:"دابەزاندن",noApp:"دابەزاندن سەرکەوتوو نەبوو"});
+Object.assign(L.kmr,{appsM:"بەرنامەیێن مۆبایلێ",appsC:"بەرنامەیێن کۆمپیوتەرێ",noPc:"هێشتا چ بەرنامەیێن کۆمپیوتەرێ نینن",apps:"بەرنامە",appsCode:"کۆدێ بەرنامەیان بنڤیسە",appsS:"هەردەم دوماهی ڤەشان ل ڤێرەیە",newv:"نوو",install:"داگرتن",noApp:"داگرتن ب سەرنەکەفت"});
+Object.assign(L.ar,{appsM:"تطبيقات الهاتف",appsC:"برامج الكمبيوتر",noPc:"لا توجد برامج كمبيوتر بعد",apps:"التطبيقات",appsCode:"اكتب رمز التطبيقات",appsS:"آخر إصدار دائماً هنا",newv:"جديد",install:"تحميل",noApp:"فشل التحميل"});
+Object.assign(L.en,{appsM:"Mobile apps",appsC:"Computer apps",noPc:"No computer apps yet",apps:"Apps",appsCode:"Enter the apps code",appsS:"Always the latest version",newv:"New",install:"Download",noApp:"Download failed"});
 let lang=ls("db_lang","ckb");
 const T=k=>(L[lang]&&L[lang][k])||L.ckb[k]||k;
 function applyLang(){
@@ -883,7 +883,7 @@ function shareApp(){ shareText(T("shareTxt")+"\n"+SITE) }
 
 /* ===================== my apps =====================
    To add an app, add one line. The newest release is found by itself, so a new version replaces the old one here.
-   repo, tag prefix, file: where its releases are · v: last known version, used when GitHub cannot be asked · url: a fixed link */
+   repo, tag prefix, file: where its releases are · v: last known version, used when GitHub cannot be asked · url: a fixed link · pc:1 = a computer program */
 const APPS=[
  {n:"کۆپیکار",i:"📋",c:"#0E7C66",d:"کۆپی و سکانی نووسین، ژمارە و بارکۆد",repo:"Scannertext",tag:"kopikar-v",f:"Kopikar.apk",v:"1.4.31"},
  {n:"دووبرا",i:"📱",c:"#B8860B",d:"ئەپی دوکانەکەمان",repo:"Scannertext",tag:"dubra-v",f:"Dubra.apk",v:"1.0.1"},
@@ -903,7 +903,7 @@ const APPS=[
  {off:1,n:"وەرگێڕی شاشە",i:"💬",c:"#9333EA",d:"SubTrans: ژێرنووسی ڤیدیۆ بە کوردی",repo:"Scannertext",tag:"subtrans-v",f:"SubTrans.apk",v:"1.0.11"},
  {off:1,n:"پۆستی خێرا",i:"📨",c:"#BE185D",d:"ئەپی تاقیکردنەوە",repo:"Scannertext",tag:"posttest-v",f:"PostTest.apk",v:"1.0.8"}];
 const GH="https://github.com/gashtiar0/";
-let appNew=ls("db_apps",{t:0,m:{}}), appEdit=false, appPin="";
+let appNew=ls("db_apps",{t:0,m:{}}), appEdit=false, appPin="", appTab="mob";
 /* The owner's own changes are kept in the shop settings: add = new apps, hide = names of built-in apps taken off,
    show = names of off:1 apps brought back */
 const appCfg=()=>({add:[],hide:[],show:[],...(CFG.apps||{})});
@@ -923,10 +923,10 @@ async function loadApps(){
         if(!best||vnum(v)>vnum(best.v)) best={v,url:f.browser_download_url,mb:Math.round(f.size/1048576),at:Date.parse(x.published_at)} }
       if(best) m[repo+a.tag]=best } }catch(e){} }));
   if(ok){ appNew={t:ok===repos.length?Date.now():0,m}; lss("db_apps",appNew) } }
-function drawApps(){ const list=appList(), hid=APPS.filter(a=>appGone(a,appCfg()));
-  $("#apps").innerHTML=`<div class="row" style="margin:4px 4px 12px"><span class="s grow">${T("appsS")}</span><button class="btn ${appEdit?"gold":"g"}" id="apEd" style="height:40px;font-size:13px">${appEdit?"✓ تەواو":"✎ دەستکاری"}</button></div>`
+function drawApps(){ const mine=a=>!!a.pc===(appTab==="pc"), list=appList().filter(mine), hid=APPS.filter(a=>mine(a)&&appGone(a,appCfg()));
+  $("#apps").innerHTML=`<div class="seg" style="margin-bottom:12px">${[["mob","📱 "+T("appsM")],["pc","💻 "+T("appsC")]].map(([k,l])=>`<button data-aptab="${k}" class="${k===appTab?"on":""}">${l}</button>`).join("")}</div><div class="row" style="margin:4px 4px 12px"><span class="s grow">${T("appsS")}</span><button class="btn ${appEdit?"gold":"g"}" id="apEd" style="height:40px;font-size:13px">${appEdit?"✓ تەواو":"✎ دەستکاری"}</button></div>`
     +(appEdit?`<button class="btn gold full" id="apAdd" style="margin-bottom:12px">＋ زیادکردنی بەرنامە</button><div id="apForm"></div>`:"")
-    +(list.length?"":`<div class="empty">${T("nores")}</div>`)+list.map((a,i)=>{ const x=appInfo(a), nw=x.at&&Date.now()-x.at<7*864e5;
+    +(list.length?"":`<div class="empty">${T(appTab==="pc"?"noPc":"nores")}</div>`)+list.map((a,i)=>{ const x=appInfo(a), nw=x.at&&Date.now()-x.at<7*864e5;
     return `<div class="card row"><span class="ic" style="background:${esc(a.c||"#334155")};color:#fff;font-size:22px">${esc(a.i||"📦")}</span>
       <div class="grow"><div class="t">${esc(a.n)}${nw?` <span class="price gold" style="font-size:11px;padding:2px 8px">${T("newv")}</span>`:""}</div><div class="s">${esc(a.d)}</div>
       <div class="s" style="direction:ltr;text-align:start">${esc([x.v?"v"+x.v:"",x.mb?x.mb+" MB":""].filter(Boolean).join(" · "))}</div></div>
@@ -934,33 +934,34 @@ function drawApps(){ const list=appList(), hid=APPS.filter(a=>appGone(a,appCfg()
         :`<button class="btn gold" data-app="${i}" style="flex:none;font-size:13px;padding:0 14px">${T("install")}</button>`}</div>` }).join("")
     +(appEdit&&hid.length?`<div class="lbl">سڕاوەکان</div>`+hid.map(a=>`<div class="card row" style="opacity:.75"><span class="ic">${a.i}</span><span class="grow t">${esc(a.n)}</span><button class="btn g" data-apback="${esc(a.n)}" style="flex:none;font-size:13px;padding:0 14px">↺ گەڕاندنەوە</button></div>`).join(""):"");
   document.querySelectorAll("#apps [data-app]").forEach(b=>b.onclick=()=>{ const a=list[b.dataset.app], x=appInfo(a);
-    if(!APP) location.href=x.url; else if(x.url.startsWith(GH)) installApk(x.url,a.n+(x.v?" "+x.v:"")); else A("open",x.url) });
+    if(!APP) location.href=x.url; else if(x.url.startsWith(GH)&&!a.pc) installApk(x.url,a.n+(x.v?" "+x.v:"")); else A("open",x.url) });
+  document.querySelectorAll("#apps [data-aptab]").forEach(b=>b.onclick=()=>{ appTab=b.dataset.aptab; drawApps() });
   $("#apEd").onclick=()=>{ appEdit=!appEdit; drawApps() };
   if(!appEdit) return;
   $("#apAdd").onclick=appForm;
   document.querySelectorAll("#apps [data-apdel]").forEach(b=>b.onclick=()=>{ const a=list[b.dataset.apdel]; if(!confirm("«"+a.n+"» لەم لیستە بسڕدرێتەوە؟")) return;
     const c=appCfg(); if(c.add.some(y=>y.n===a.n)) c.add=c.add.filter(y=>y.n!==a.n); else if(a.off) c.show=c.show.filter(n=>n!==a.n); else c.hide=c.hide.concat(a.n); saveApps(c,b) });
   document.querySelectorAll("#apps [data-apback]").forEach(b=>b.onclick=()=>{ const c=appCfg(); const n0=b.dataset.apback; if(APPS.find(a=>a.n===n0).off) c.show=c.show.concat(n0); else c.hide=c.hide.filter(n=>n!==n0); saveApps(c,b) }) }
-function appForm(){
-  $("#apForm").innerHTML=`<div class="card"><input class="fld" id="apN" placeholder="ناوی بەرنامە"><input class="fld" id="apD" placeholder="کارەکەی چییە؟ (کورت)">
+function appForm(){ const pc=appTab==="pc";
+  $("#apForm").innerHTML=`<div class="card"><input class="fld" id="apN" placeholder="${pc?"ناوی بەرنامەی کۆمپیوتەر":"ناوی بەرنامەی مۆبایل"}"><input class="fld" id="apD" placeholder="کارەکەی چییە؟ (کورت)">
     <input class="fld" id="apU" placeholder="لینکی دابەزاندن (GitHub یان هەر لینکێک)" style="direction:ltr"><input class="fld" id="apI" placeholder="ئیمۆجی بۆ ئایکۆن، وەک 🎮" maxlength="8">
     <div class="s" style="margin:4px 4px 10px;line-height:1.8">ئەگەر لینکەکە هی GitHub ـی خۆت بێت، ڤێرژنی نوێ خۆی دەردەکەوێت.</div>
     <div style="display:flex;gap:8px"><button class="btn gold" style="flex:1" id="apSave">زیادکردن</button><button class="btn g" id="apX">پاشگەزبوونەوە</button></div></div>`;
   $("#apX").onclick=()=>{ $("#apForm").innerHTML="" };
   $("#apSave").onclick=async()=>{ const n=$("#apN").value.trim(), b=$("#apSave"); if(!n) return toast("ناوەکە بنووسە");
     if(appCfg().add.concat(APPS).some(a=>a.n===n)) return toast("ئەم ناوە هەیە");
-    b.disabled=true; let src=null; try{ src=await appSource($("#apU").value.trim()) }catch(e){} b.disabled=false;
-    if(!src) return toast("لینکەکە دروست نییە یان APK ـی تێدا نییە");
-    const c=appCfg(); c.add=[{n,d:$("#apD").value.trim(),i:$("#apI").value.trim()||"📦",...src}].concat(c.add); saveApps(c,b) } }
+    b.disabled=true; let src=null; try{ src=await appSource($("#apU").value.trim(),pc) }catch(e){} b.disabled=false;
+    if(!src) return toast("لینکەکە دروست نییە یان فایلی بەرنامەی تێدا نییە");
+    const c=appCfg(); c.add=[{n,d:$("#apD").value.trim(),i:$("#apI").value.trim()||(pc?"💻":"📦"),...(pc?{pc:1}:{}),...src}].concat(c.add); saveApps(c,b) } }
 /* Turns a pasted link into where the app lives. Own GitHub links are followed to every newer release. */
-async function appSource(u){ if(u&&!/^[a-z]+:/i.test(u)) u="https://"+u; let x; try{ x=new URL(u) }catch(e){ return null } if(x.protocol!=="https:") return null;
+async function appSource(u,pc){ if(u&&!/^[a-z]+:/i.test(u)) u="https://"+u; let x; try{ x=new URL(u) }catch(e){ return null } if(x.protocol!=="https:") return null;
   const follow=(repo,tag,file)=>{ const m=/^(.*?)(\d+(?:\.\d+)*)$/.exec(tag); return m?{repo,tag:m[1],v:m[2],f:file.split(m[2]).join("{v}")}:null };
   const m=/^\/gashtiar0\/([\w.-]+)(?:\/(.*))?$/i.exec(x.pathname); if(x.hostname!=="github.com"||!m) return {url:x.href};
   const d=/^releases\/download\/([^/]+)\/([^/]+)$/.exec(m[2]||""); if(d) return follow(m[1],decodeURIComponent(d[1]),decodeURIComponent(d[2]))||{url:x.href};
   if(m[2]&&!/^releases(\/|$)/.test(m[2])) return {url:x.href};
   const want=(/^releases\/tag\/([^/]+)/.exec(m[2]||"")||[])[1];
   const rels=await (await fetch(`https://api.github.com/repos/gashtiar0/${m[1]}/releases?per_page=100`)).json();
-  for(const r of rels){ if(r.draft||want&&r.tag_name!==decodeURIComponent(want)) continue; const f=(r.assets||[]).find(y=>/\.apk$/i.test(y.name)); if(f) return follow(m[1],r.tag_name,f.name)||{url:f.browser_download_url} }
+  for(const r of rels){ if(r.draft||want&&r.tag_name!==decodeURIComponent(want)) continue; const f=(r.assets||[]).find(y=>(pc?/\.(exe|msi|zip)$/i:/\.apk$/i).test(y.name)); if(f) return follow(m[1],r.tag_name,f.name)||{url:f.browser_download_url} }
   return null }
 async function saveApps(c,b){ const old=b.innerHTML; b.disabled=true; b.innerHTML='<div class="spin"></div>';
   try{ if(!ownerKey){ const k=await unlockOwner(appPin); if(!k) throw 0; ownerKey=k.sign; ownerDH=k.dh }
@@ -968,7 +969,7 @@ async function saveApps(c,b){ const old=b.innerHTML; b.disabled=true; b.innerHTM
     await publish(await signMsg({k:"config",ts,h:await sha256(await blob.arrayBuffer())}),blob,"config.json");
     CFG=n; lss("db_cfg",CFG); lss("db_cfg_ts",n.ts); appNew.t=0; toast(T("saved")); drawApps(); await loadApps(); drawApps() }
   catch(e){ b.disabled=false; b.innerHTML=old; toast("نەکرا"+(e&&e.message?" — "+e.message:" — ئینتەرنێت بپشکنە")) } }
-function openApps(){ askPayCode(null,async pin=>{ if(await sha256("pay:"+pin)!==PAY_HASH) return false; appPin=pin; appEdit=false;
+function openApps(){ askPayCode(null,async pin=>{ if(await sha256("pay:"+pin)!==PAY_HASH) return false; appPin=pin; appEdit=false; appTab="mob";
   setTimeout(async()=>{ drawApps(); $("#appsOv").classList.add("on"); await loadApps(); if(!appEdit) drawApps() },50); return true },"appsCode") }
 
 /* ===================== owner profile ===================== */
